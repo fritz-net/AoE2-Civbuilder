@@ -2765,7 +2765,7 @@ void Civbuilder::createNewUnits() {
             civ.Units[siegeTowers[i]].Type50.AccuracyPercent = 90;
             civ.Units[siegeTowers[i]].Type50.AccuracyDispersion = 0;
             civ.Units[siegeTowers[i]].Type50.ReloadTime = 4;
-            civ.Units[siegeTowers[i]].Type50.DisplayedReloadTime = 2;
+            civ.Units[siegeTowers[i]].Type50.DisplayedReloadTime = 4;
             civ.Units[siegeTowers[i]].Type50.BlastAttackLevel = 3;
             civ.Units[siegeTowers[i]].Type50.Attacks.push_back(attack0);
             civ.Units[siegeTowers[i]].Type50.Attacks.push_back(attack1);
