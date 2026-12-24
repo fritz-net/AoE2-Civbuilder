@@ -1196,7 +1196,7 @@ void Civbuilder::restoreUniqueTechRequirements() {
 }
 
 // Has to run before the techs are taken from the civs of the game
-void Civbuilder::findVanillaSpecialUnits() {
+void Civbuilder::findVanillaUnits() {
     for (int civID = 1; civID < (int)this->df->Civs.size(); civID++) {
         if (isChroniclesCiv(civID)) {
             continue;
@@ -1218,10 +1218,17 @@ void Civbuilder::findVanillaSpecialUnits() {
             }
             for (const EffectCommand &ec : this->df->Effects[tech.EffectID].EffectCommands) {
                 if (ec.Type == 2 && ec.B == 1) {
-                    this->vanillaSpecialUnits[civID].insert(ec.A);
+                    this->vanillaUnits[civID].insert(ec.A);
                 } else if (ec.Type == 3) {
-                    this->vanillaSpecialUnits[civID].insert({ec.A, ec.B});
+                    this->vanillaUnits[civID].insert({ec.A, ec.B});
                 }
+            }
+        }
+        // Common units like the Hulk line. The game doesn't show common buildings that a civ can't build, for example the Palisade Wall.
+        ButtonLayout layout(this->df, this->hotkeys, civID, Value(arrayValue), {}, {}, this->df->Civs[civID].Units.size(), this->df->Techs.size());
+        for (int id : layout.findUnits()) {
+            if (this->df->Civs[civID].Units[id].Type != genie::UT_Building) {
+                this->vanillaUnits[civID].insert(id);
             }
         }
     }
@@ -1230,7 +1237,7 @@ void Civbuilder::findVanillaSpecialUnits() {
 void Civbuilder::setupData() {
     this->restoreUniqueTechRequirements();
 
-    this->findVanillaSpecialUnits();
+    this->findVanillaUnits();
 
     // Deactivate all civ bonuses tied to techs
     for (Tech &tech : this->df->Techs) {
@@ -6618,7 +6625,7 @@ void Civbuilder::assignButtons() {
         ButtonLayout layout(this->df, this->hotkeys, getCivID(i), this->config["button_layout"][i], uniqueUnits, {UNIT_CONDOTTIERO_1, UNIT_GENITOUR},
                             this->numOriginalUnits, this->numOriginalTechs);
         layout.resolve();
-        layout.hideUnits(this->vanillaSpecialUnits[getCivID(i)]);
+        layout.hideUnits(this->vanillaUnits[getCivID(i)]);
         this->buttonLayouts.append(layout.toJson());
     }
 }

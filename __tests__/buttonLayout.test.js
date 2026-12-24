@@ -283,6 +283,41 @@ describe("Button layout", () => {
     );
   });
 
+  test("hides common units that are switched off", () => {
+    const LINES = {
+      GALLEY: [539, 21, 442],
+      FIRE_GALLEY: [1103, 529, 532],
+      HULK: [2626, 2627, 2628],
+      DEMOLITION_RAFT: [1104, 527, 528],
+      CANNON_GALLEON: [420, 691],
+    };
+    // One civ without any of the ships, one for each line that has only its first ship, and one with everything
+    run([
+      { tree: treeWith(KNIGHT) },
+      ...Object.values(LINES).map(([first]) => ({
+        tree: treeWith(KNIGHT, first),
+      })),
+      { tree: FULL_TREE },
+    ]);
+    const linesIn = (civ) => {
+      const ids = trainedIn(civ, DOCK);
+      return Object.keys(LINES).filter((line) =>
+        LINES[line].some((id) => ids.includes(id)),
+      );
+    };
+    expect(linesIn(1)).toEqual([]);
+    // Not all of the replaced civs have the Cannon Galleon, then the game doesn't show it either
+    Object.keys(LINES).forEach((line, i) =>
+      expect(
+        linesIn(i + 2).filter(
+          (other) => other === line || other !== "CANNON_GALLEON",
+        ),
+      ).toEqual([line]),
+    );
+    expect(linesIn(7)).toEqual(Object.keys(LINES));
+    expect(trainedIn(1, STABLE)).toContain(KNIGHT);
+  });
+
   test("keeps units that an ally can bring", () => {
     // Italians, their Condottiero comes from a team bonus
     const CONDOTTIERO = 882;
