@@ -926,6 +926,10 @@ function interperateLanguage(json_path, txt_path) {
 			stringStream.write(civIDs[i] + 120149 + ' "' + getCivType(civs.techtree[i]) + " civilization \\n\\n");
 		}
 
+		// In the civ picker of the game, civs with nothing between the first line and "Unique Unit:" had no text at all
+		if (civs.civ_bonus[i].length === 0) {
+			stringStream.write("• No civilization bonuses \\n");
+		}
 		for (var j = 0; j < civs.civ_bonus[i].length; j++) {
 			if (!Array.isArray(civs.civ_bonus[i][j])) {
 				stringStream.write("• " + civBonusStrings[civs.civ_bonus[i][j]] + " \\n");
