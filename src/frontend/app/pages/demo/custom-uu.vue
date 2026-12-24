@@ -54,10 +54,10 @@
         <section class="doc-section">
           <h3>Unit Types</h3>
           <ul>
-            <li><strong>Infantry:</strong> Melee units trained in barracks</li>
-            <li><strong>Cavalry:</strong> Fast mounted units from stables</li>
-            <li><strong>Archer:</strong> Ranged units from archery range</li>
-            <li><strong>Siege:</strong> Heavy weapons from workshop</li>
+            <li><strong>Infantry:</strong> Melee units</li>
+            <li><strong>Cavalry:</strong> Fast mounted units</li>
+            <li><strong>Archer:</strong> Ranged units</li>
+            <li><strong>Siege:</strong> Heavy weapons</li>
           </ul>
         </section>
 

@@ -28,6 +28,9 @@ const vector<int> disableIDs = {74, 13, 545, 45, 70, 72};
 const vector<int> palisadeGates = {789, 790, 791, 792, 793, 794, 795, 796, 797, 798, 799, 800, 801, 802, 803, 804};
 const vector<int> enablingTechs = {414, 339, 391, 410, 411, 413};
 
+// Chronicles civs in the dat. The game crashes if they are changed or moved, so mod civs skip them.
+const vector<int> chroniclesCivIDs = {46, 47, 48, 54, 55, 56};
+
 const vector<int> techTreeIDs = {254, 258, 259, 262, 255, 257, 256, 260, 261, 263, 276, 277,  275,  446,  447, 449, 448,
                                  504, 10,  1,   3,   5,   7,   31,  48,  42,  37,  646, 648,  650,  652,  706, 708, 710,
                                  712, 782, 784, 801, 803, 838, 840, 842, 890, 925, 927, 1028, 1030, 1026, 986, 988};
@@ -73,6 +76,9 @@ EffectCommand createEC(int type, int A, int B, int C, float D);
 int getJsonInt(const Json::Value& value, int index = 0);
 int16_t getResearchLocation(const Tech &tech);
 void recalculateTechDiscounts(DatFile *df);
+bool isChroniclesCiv(int civID);
+int getCivID(int civIndex);
+int getCustomUnitStringID(int civIndex, int type);
 void copyArchitecture(DatFile *df, int copyFrom, int copyTo);
 void giveClassNewBonus(DatFile *df, int classID, int bonusID);
 void giveUnitsNewBonus(DatFile *df, vector<int> unitIDs, int bonusID);
@@ -82,6 +88,8 @@ void addAttacktoUnits(DatFile *df, int effectID, int attackAmount, vector<int> u
 void setUnitCosts(DatFile *df, vector<int> costs, int civID, int unitID);
 void setUnitCosts(DatFile *df, vector<int> unitIDs, vector<int> costs);
 void allocateRequirements(DatFile *df, int techID, int civID);
+// {civ, tech} -> the copy that civ got because another civ already owned the tech
+extern map<pair<int, int>, int> allocatedCopies;
 int allocateTech(DatFile *df, int techID, int civID);
 void multiplyAllEffects(DatFile *df, vector<vector<int>> multipliedEffects);
 void multiplyEffects(DatFile *df, int techID, int multiplier);

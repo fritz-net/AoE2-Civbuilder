@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 /**
  * E2E tests for Custom Unique Unit Editor in Build Mode
@@ -49,10 +49,10 @@ test.describe('Custom UU Editor - Autosave Persistence', () => {
     await expect(unitNameInput).toBeVisible({ timeout: 10000 });
     await unitNameInput.fill('PersistWarrior');
     
-    // Wait for autosave to trigger (check localStorage is set)
+    // Wait for autosave to save the name, selecting the unit type already triggers an earlier save
     await page.waitForFunction(() => {
       const key = 'aoe2-custom-uu-build';
-      return localStorage.getItem(key) !== null;
+      return localStorage.getItem(key)?.includes('PersistWarrior');
     }, { timeout: 5000 });
     
     // Step 5: Reload the page to test persistence
@@ -208,5 +208,78 @@ test.describe('Custom UU Editor - Draft Mode Persistence', () => {
     // Verify data persists
     await expect(unitNameInput).toBeVisible({ timeout: 10000 });
     await expect(unitNameInput).toHaveValue('DraftArcher');
+  });
+});
+
+test.describe('Custom UU Editor - Civ Builder', () => {
+  const next = (page: Page) => page.getByRole('button', { name: /Next →/i }).click();
+
+  /** Starts a civ and opens the custom unit editor in the unique unit step */
+  async function openEditor(page: Page) {
+    await page.goto('/v2/build');
+    await page.getByPlaceholder(/Enter civilization name/i).fill('CustomUnitCiv');
+    await next(page);
+    await next(page);
+    await page.getByLabel(/Use Custom Unique Unit Designer/i).check();
+  }
+
+  /** Clicks through the remaining steps and returns the unique unit sent to the server */
+  async function createMod(page: Page) {
+    const requestPromise = page.waitForRequest('**/create');
+    await page.route('**/create', (route) => route.abort());
+    for (let step = 2; step < 7; step++) await next(page);
+    await page.getByRole('button', { name: /Create Mod/i }).click();
+    const presets = JSON.parse(new URLSearchParams((await requestPromise).postData()!).get('presets')!);
+    return presets.presets[0].bonuses[1];
+  }
+
+  test('should send the unit with the selected base unit', async ({ page }) => {
+    await openEditor(page);
+    await page.getByTestId('type-button-cavalry').click();
+    await page.getByLabel('Unit Name').fill('Iron Rider');
+    await page.getByRole('button', { name: 'Cataphract' }).click();
+    await expect(page.getByTestId('base-unit-note')).toContainText('12 less bonus damage');
+    await page.getByTestId('health-input').fill('130');
+
+    const [unit] = await createMod(page);
+    expect(unit).toMatchObject({ type: 'custom', name: 'Iron Rider', baseUnit: 40, health: 130 });
+  });
+
+  test('should open a saved civ with its custom unit in the editor', async ({ page }) => {
+    // Saved before the base unit IDs were corrected, 706 is the Saboteur
+    const unit = {
+      type: 'custom', unitType: 'siege', baseUnit: 706, name: 'Old Ram', health: 160, attack: 12, meleeArmor: -3, pierceArmor: 7,
+      attackSpeed: 2, speed: 0.7, range: 0, minRange: 0, cost: { food: 0, wood: 135, stone: 0, gold: 40 }, trainTime: 36,
+      lineOfSight: 5, heroMode: false, attackBonuses: [],
+    };
+    await page.goto('/v2/build');
+    await page.locator('input[type="file"][accept*="json"]').setInputFiles({
+      name: 'civ.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ alias: 'SavedCiv', bonuses: [[], [unit], [], [], []] })),
+    });
+    await expect(page.getByPlaceholder(/Enter civilization name/i)).toHaveValue('SavedCiv');
+    await next(page);
+    await next(page);
+    await expect(page.getByLabel('Unit Name')).toHaveValue('Old Ram');
+    await expect(page.locator('.base-unit-option.selected')).toHaveText('Battering Ram');
+
+    const [sent] = await createMod(page);
+    expect(sent).toMatchObject({ name: 'Old Ram', baseUnit: 1258, health: 160 });
+  });
+
+  test('should not create a mod with an invalid unit', async ({ page }) => {
+    await openEditor(page);
+    await page.getByTestId('type-button-infantry').click();
+    await page.getByLabel('Wood').fill('20');
+    for (let step = 2; step < 7; step++) await next(page);
+
+    const dialogPromise = page.waitForEvent('dialog');
+    const click = page.getByRole('button', { name: /Create Mod/i }).click();
+    const dialog = await dialogPromise;
+    expect(dialog.message()).toContain('at most two different resources');
+    await dialog.accept();
+    await click;
+    await expect(page.getByLabel('Unit Name')).toBeVisible();
   });
 });

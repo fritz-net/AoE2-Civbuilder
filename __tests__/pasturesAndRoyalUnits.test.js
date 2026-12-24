@@ -7,188 +7,62 @@ describe('Pastures and Royal Units Techtree Generation', () => {
   let testDir;
 
   beforeEach(() => {
-    // Create a temporary directory for test outputs
     testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'civbuilder-pasture-test-'));
   });
 
   afterEach(() => {
-    // Clean up test directory
-    if (fs.existsSync(testDir)) {
-      fs.rmSync(testDir, { recursive: true, force: true });
+    fs.rmSync(testDir, { recursive: true, force: true });
+  });
+
+  // selected: indices of the basic techtree that the civ has
+  function generateTree(civBonuses, selected = []) {
+    const dataPath = path.join(testDir, 'data.json');
+    const outputDir = path.join(testDir, 'CivTechTrees');
+    fs.writeFileSync(dataPath, JSON.stringify({
+      techtree: [Array.from({ length: 169 }, (_, i) => (selected.includes(i) ? 1 : 0))],
+      civ_bonus: [civBonuses],
+      team_bonus: [[0]],
+    }));
+    fs.writeFileSync(path.join(testDir, 'techtree-ids.json'), JSON.stringify({ civs: [{}] }));
+
+    createTechtreeJson(dataPath, outputDir);
+
+    return JSON.parse(fs.readFileSync(path.join(outputDir, 'BRITONS.json'), 'utf8'));
+  }
+
+  const findNode = (nodes, name) => nodes.find((node) => node.Name === name);
+
+  test('should generate techtree with pastures (bonus 356)', () => {
+    // 122-124: farm techs, 139: Farm
+    const civ = generateTree([356], [122, 123, 124, 139]);
+
+    // Like the Khitans: the Mill stays, the Farm and its techs are greyed out
+    expect(findNode(civ.civ_techs_buildings, 'Mill')['Node Status']).toBe('ResearchedCompleted');
+    expect(findNode(civ.civ_techs_buildings, 'Pasture')['Node Status']).toBe('ResearchedCompleted');
+    expect(findNode(civ.civ_techs_buildings, 'Farm')['Node Status']).toBe('NotAvailable');
+    for (const name of ['Horse Collar', 'Heavy Plow', 'Crop Rotation']) {
+      expect(findNode(civ.civ_techs_units, name)['Node Status']).toBe('NotAvailable');
+    }
+    for (const name of ['Domestication', 'Pastoralism', 'Transhumance']) {
+      expect(findNode(civ.civ_techs_units, name)['Node Status']).toBe('ResearchedCompleted');
     }
   });
 
-  test('should generate techtree with pastures (bonus 356)', () => {
-    const testDataPath = path.join(testDir, 'test-data.json');
-    const outputPath = path.join(testDir, 'civTechTrees.json');
+  test('should link the Market and the farm techs to the Folwark (bonus 280)', () => {
+    const civ = generateTree([[280, 1]]);
 
-    // Create test data with pastures bonus (356)
-    const testData = {
-      name: ["TestCiv"],
-      description: ["A test civilization with pastures"],
-      techtree: [
-        // Basic techtree array with all zeros (simplified for test)
-        new Array(200).fill(0)
-      ],
-      castletech: [[0]],
-      imptech: [[0]],
-      civ_bonus: [[356]], // Pastures bonus
-      team_bonus: [[0]],
-      architecture: [1],
-      language: [0],
-      castle: [0],
-      wonder: [0],
-      modifiers: {
-        randomCosts: false,
-        hp: 1,
-        speed: 1,
-        blind: false,
-        infinity: false,
-        building: 1,
-      },
-      modifyDat: true
-    };
-
-    fs.writeFileSync(testDataPath, JSON.stringify(testData, null, 2));
-
-    // Execute the techtree generation
-    createTechtreeJson(testDataPath, outputPath);
-
-    // Check that output file was created
-    expect(fs.existsSync(outputPath)).toBe(true);
-
-    // Parse and validate the output
-    const techtreeData = JSON.parse(fs.readFileSync(outputPath, 'utf8'));
-    
-    // Verify the techtree structure
-    expect(techtreeData).toHaveProperty('civs');
-    expect(techtreeData.civs).toHaveLength(1);
-    
-    const civ = techtreeData.civs[0];
-    
-    // Check that Mill and Farm are removed from buildings
-    const buildingNames = civ.civ_techs_buildings.map(b => b.Name);
-    expect(buildingNames).not.toContain('Mill');
-    expect(buildingNames).not.toContain('Farm');
-    
-    // Check that Pasture is added
-    expect(buildingNames).toContain('Pasture');
-    
-    // Check that farm upgrades are removed from units/techs
-    const techNames = civ.civ_techs_units.map(t => t.Name);
-    expect(techNames).not.toContain('Horse Collar');
-    expect(techNames).not.toContain('Heavy Plow');
-    expect(techNames).not.toContain('Crop Rotation');
-    
-    // Check that pasture upgrades are added
-    expect(techNames).toContain('Domestication');
-    expect(techNames).toContain('Pastoralism');
-    expect(techNames).toContain('Transhumance');
+    expect(findNode(civ.civ_techs_buildings, 'Mill')).toBeUndefined();
+    expect(findNode(civ.civ_techs_buildings, 'Market')['Link ID']).toBe(1734);
+    expect(findNode(civ.civ_techs_units, 'Horse Collar')['Building ID']).toBe(1734);
   });
 
   test('should generate techtree with royal battle elephants (bonus 309)', () => {
-    const testDataPath = path.join(testDir, 'test-data.json');
-    const outputPath = path.join(testDir, 'civTechTrees.json');
-
-    // Create test data with royal battle elephant bonus (309)
-    const testData = {
-      name: ["TestCiv"],
-      description: ["A test civilization with royal battle elephants"],
-      techtree: [
-        // Basic techtree array - set elite battle elephant to 1 (index 38)
-        Array.from({ length: 200 }, (_, i) => i === 38 ? 1 : 0)
-      ],
-      castletech: [[0]],
-      imptech: [[0]],
-      civ_bonus: [[309]], // Royal Battle Elephant bonus
-      team_bonus: [[0]],
-      architecture: [1],
-      language: [0],
-      castle: [0],
-      wonder: [0],
-      modifiers: {
-        randomCosts: false,
-        hp: 1,
-        speed: 1,
-        blind: false,
-        infinity: false,
-        building: 1,
-      },
-      modifyDat: true
-    };
-
-    fs.writeFileSync(testDataPath, JSON.stringify(testData, null, 2));
-
-    // Execute the techtree generation
-    createTechtreeJson(testDataPath, outputPath);
-
-    // Check that output file was created
-    expect(fs.existsSync(outputPath)).toBe(true);
-
-    // Parse and validate the output
-    const techtreeData = JSON.parse(fs.readFileSync(outputPath, 'utf8'));
-    
-    // Verify the techtree structure
-    expect(techtreeData).toHaveProperty('civs');
-    expect(techtreeData.civs).toHaveLength(1);
-    
-    const civ = techtreeData.civs[0];
-    
-    // Check that Royal Battle Elephant is added
-    const unitNames = civ.civ_techs_units.map(u => u.Name);
-    expect(unitNames).toContain('Royal Battle Elephant');
+    const civ = generateTree([309], [38]);
+    expect(findNode(civ.civ_techs_units, 'Royal Battle Elephant')['Node Status']).toBe('ResearchedCompleted');
   });
 
   test('should generate techtree with royal lancers (bonus 310)', () => {
-    const testDataPath = path.join(testDir, 'test-data.json');
-    const outputPath = path.join(testDir, 'civTechTrees.json');
-
-    // Create test data with royal lancer bonus (310)
-    const testData = {
-      name: ["TestCiv"],
-      description: ["A test civilization with royal lancers"],
-      techtree: [
-        // Basic techtree array - set elite steppe lancer to 1 (index 40)
-        Array.from({ length: 200 }, (_, i) => i === 40 ? 1 : 0)
-      ],
-      castletech: [[0]],
-      imptech: [[0]],
-      civ_bonus: [[310]], // Royal Lancer bonus
-      team_bonus: [[0]],
-      architecture: [1],
-      language: [0],
-      castle: [0],
-      wonder: [0],
-      modifiers: {
-        randomCosts: false,
-        hp: 1,
-        speed: 1,
-        blind: false,
-        infinity: false,
-        building: 1,
-      },
-      modifyDat: true
-    };
-
-    fs.writeFileSync(testDataPath, JSON.stringify(testData, null, 2));
-
-    // Execute the techtree generation
-    createTechtreeJson(testDataPath, outputPath);
-
-    // Check that output file was created
-    expect(fs.existsSync(outputPath)).toBe(true);
-
-    // Parse and validate the output
-    const techtreeData = JSON.parse(fs.readFileSync(outputPath, 'utf8'));
-    
-    // Verify the techtree structure
-    expect(techtreeData).toHaveProperty('civs');
-    expect(techtreeData.civs).toHaveLength(1);
-    
-    const civ = techtreeData.civs[0];
-    
-    // Check that Royal Lancer is added
-    const unitNames = civ.civ_techs_units.map(u => u.Name);
-    expect(unitNames).toContain('Royal Lancer');
+    const civ = generateTree([310], [40]);
+    expect(findNode(civ.civ_techs_units, 'Royal Lancer')['Node Status']).toBe('ResearchedCompleted');
   });
 });

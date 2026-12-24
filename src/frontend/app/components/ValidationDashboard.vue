@@ -158,9 +158,9 @@ const propertyRules = computed(() => {
       field: 'pierceArmor',
       label: 'Pierce Armor',
       current: props.unit.pierceArmor,
-      min: -3,
+      min: 0,
       max: 10,
-      status: props.unit.pierceArmor >= -3 && props.unit.pierceArmor <= 10 ? 'pass' : 'fail',
+      status: props.unit.pierceArmor >= 0 && props.unit.pierceArmor <= 10 ? 'pass' : 'fail',
       error: 'Out of range'
     },
     {

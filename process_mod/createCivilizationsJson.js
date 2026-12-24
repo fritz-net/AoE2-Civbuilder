@@ -1,144 +1,45 @@
 const fs = require("fs");
-const { iconids, techtreeNames, nameArr } = require("./constants.js");
+const { iconids } = require("./constants.js");
+const { loadVanillaCivilizations, getModCivIDs, loadDatIds } = require("./vanillaGameFiles.js");
 
 module.exports = {
 	createCivilizationsJson,
 };
 
-const internal_names = [
-	"Britons",
-	"Franks",
-	"Goths",
-	"Teutons",
-	"Japanese",
-	"Chinese",
-	"Byzantines",
-	"Persians",
-	"Saracens",
-	"Turks",
-	"Vikings",
-	"Mongols",
-	"Celts",
-	"Spanish",
-	"Aztecs",
-	"Mayans",
-	"Huns",
-	"Koreans",
-	"Italians",
-	"Indians",
-	"Incas",
-	"Magyars",
-	"Slavs",
-	"Portuguese",
-	"Ethiopians",
-	"Malians",
-	"Berbers",
-	"Khmer",
-	"Malay",
-	"Burmese",
-	"Vietnamese",
-	"Bulgarians",
-	"Tatars",
-	"Cumans",
-	"Lithuanians",
-	"Burgundians",
-	"Sicilians",
-	"Poles",
-	"Bohemians",
-	"Dravidians",
-	"Bengalis",
-	"Gurjaras",
-	"Romans",
-	"Armenians",
-	"Georgians",
-];
-const data_names = [
-	"BRITON-CIV",
-	"FRANKISH-CIV",
-	"GOTHIC-CIV",
-	"TEUTONIC-CIV",
-	"JAPANESE-CIV",
-	"CHINESE-CIV",
-	"BYZANTINE-CIV",
-	"PERSIAN-CIV",
-	"SARACEN-CIV",
-	"TURKISH-CIV",
-	"VIKING-CIV",
-	"MONGOL-CIV",
-	"CELTIC-CIV",
-	"SPANISH-CIV",
-	"AZTEC-CIV",
-	"MAYAN-CIV",
-	"HUN-CIV",
-	"KOREAN-CIV",
-	"ITALIAN-CIV",
-	"INDIAN-CIV",
-	"INCAN-CIV",
-	"MAGYAR-CIV",
-	"SLAVIC-CIV",
-	"PORTUGUESE-CIV",
-	"ETHIOPIAN-CIV",
-	"MALIAN-CIV",
-	"BERBERS-CIV",
-	"KHMER-CIV",
-	"MALAY-CIV",
-	"BURMESE-CIV",
-	"VIETNAMESE-CIV",
-	"BULGARIANS-CIV",
-	"TATARS-CIV",
-	"CUMANS-CIV",
-	"LITHUANIANS-CIV",
-	"BURGUNDIANS-CIV",
-	"SICILIANS-CIV",
-	"POLES-CIV",
-	"BOHEMIANS-CIV",
-	"DRAVIDIANS-CIV",
-	"BENGALIS-CIV",
-	"GURJARAS-CIV",
-	"ROMANS-CIV",
-	"ARMENIANS-CIV",
-	"GEORGIANS-CIV",
-];
 const hud_styles = ["CivWest", "CivWest", "CivAsia", "CivOrie", "CivMeso", "CivMedi", "CivOrie", "CivSlav", "CivAfri", "CivSeas", "CivNomad"];
-const computer_name_string_table_offsets = [
-	4400, 4420, 4440, 4460, 4480, 4500, 4520, 4540, 4560, 4580, 4600, 4620, 4640, 5800, 5820, 5840, 5860, 5880, 5900, 5920, 5940, 5960, 5980, 106000, 106020,
-	106040, 106060, 106080, 106100, 106120, 106140, 106160, 106180, 106200, 106220, 106240, 106260, 106280, 106300, 106320, 106340, 106360, 106380, 106400,
-	106420,
-];
 
+/** Patch the civs of the mod into the game's civilizations.json. Has to run after create-data-mod. */
 function createCivilizationsJson(data_json, civilizations_json) {
-	let raw_data = fs.readFileSync(data_json);
-	let civ = JSON.parse(raw_data);
-
-	let civilizations = {
-		civilization_list: [
-			{
-				internal_name: "Gaia",
-				tech_tree_name: "GAIA",
-				data_name: "GAIA",
-				hud_style: "CivWest",
-				name_string_id: 10102,
-			},
-		],
-	};
+	const civ = JSON.parse(fs.readFileSync(data_json, "utf8"));
+	const datIds = loadDatIds(data_json);
+	const civilizations = loadVanillaCivilizations();
+	const civIDs = getModCivIDs();
 
 	for (let i = 0; i < civ.techtree.length; i++) {
-		let civilization = {};
+		const civilization = civilizations[civIDs[i]];
+		const { uniqueUnit, castletech, imptech } = datIds[i] ?? {};
 
-		civilization.internal_name = internal_names[i];
-		//civilization.tech_tree_name = civ.name[i];
-		civilization.tech_tree_name = techtreeNames[i];
-		civilization.data_name = data_names[i];
-		civilization.hud_style = hud_styles[civ.architecture[i]];
-		civilization.name_string_id = 10271 + i;
-		civilization.computer_name_string_table_offset = computer_name_string_table_offsets[i];
-		civilization.tech_tree_image_path = `/resources/civ_techtree/menu_techtree_${nameArr[i]}.png`;
+		civilization.hud_style = hud_styles[civ.architecture[i]] ?? civilization.hud_style;
 
-		civilization.unique_unit_image_paths = [];
-		civilization.unique_unit_image_paths.push(`/resources/uniticons/${iconids[civ.techtree[i][0]]}_50730.png`);
-
-		civilizations["civilization_list"].push(civilization);
+		// A custom unique unit uses the icon of the unit it is based on
+		const icon = civ.custom_units?.[i] ? uniqueUnit && String(uniqueUnit.base.icon).padStart(3, "0") : iconids[civ.techtree[i][0]];
+		if (icon !== undefined) {
+			civilization.unique_unit_image_paths = [`/resources/uniticons/${icon}_50730.png`];
+		}
+		if (uniqueUnit) {
+			const name = uniqueUnit.base.nameStringID;
+			civilization.unique_unit_id = uniqueUnit.base.id;
+			civilization.elite_unique_unit_id = uniqueUnit.elite.id;
+			civilization.unique_unit_upgrade_id = uniqueUnit.eliteTech;
+			civilization.unique_unit_string_ids = [{ name, description: name + 21000 }];
+		}
+		if (castletech?.length) {
+			civilization.unique_tech_id_1 = castletech[0].id;
+		}
+		if (imptech?.length) {
+			civilization.unique_tech_id_2 = imptech[0].id;
+		}
 	}
 
-	fs.writeFileSync(civilizations_json, JSON.stringify(civilizations, null, 2));
+	fs.writeFileSync(civilizations_json, JSON.stringify({ civilization_list: civilizations }, null, 2));
 }

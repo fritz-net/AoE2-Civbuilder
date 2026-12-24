@@ -60,6 +60,23 @@ test.describe('Combine Page - Multi-Civ Mod Creation', () => {
     await expect(createButton).toBeEnabled();
   });
 
+  test('should send the castle of each civilization', async ({ page }) => {
+    await page.goto('/v2/combine');
+    await page.locator('input[type="file"]').setInputFiles([
+      path.join(VANILLA_CIVS_DIR, 'Britons.json'),
+      path.join(VANILLA_CIVS_DIR, 'Franks.json'),
+    ]);
+
+    await page.route('**/create', route => route.abort());
+    page.on('dialog', dialog => dialog.accept());
+    const createRequest = page.waitForRequest('**/create');
+    await page.getByRole('button', { name: /Create Combined Mod/i }).click();
+
+    const body = new URLSearchParams((await createRequest).postData() ?? '');
+    const { presets } = JSON.parse(body.get('presets') ?? '{}');
+    expect(presets.map((civ: { castle: number }) => civ.castle)).toEqual([0, 1]);
+  });
+
   test('should remove individual civilizations', async ({ page }) => {
     await page.goto('/v2/combine');
     
@@ -940,11 +957,11 @@ test.describe('Build Page - Full Flow to Zip Download', () => {
     test.setTimeout(90000); // Build flow + mod creation can take time
     
     const projectRoot = path.join(__dirname, '../..');
-    const extractDir = path.join(projectRoot, 'test-downloads', `extract-build-${Date.now()}`);
+    const extractDir = path.join(projectRoot, 'test-downloads', 'build', `extract-build-${Date.now()}`);
     
     try {
       // Create temp downloads directory
-      const downloadsDir = path.join(projectRoot, 'test-downloads');
+      const downloadsDir = path.join(projectRoot, 'test-downloads', 'build');
       fs.mkdirSync(downloadsDir, { recursive: true });
       
       // Use BuildPage helper (Page Object Model)
@@ -1034,7 +1051,7 @@ test.describe('Build Page - Full Flow to Zip Download', () => {
     } finally {
       // Clean up downloaded files and extract directory
       try {
-        const downloadsDir = path.join(projectRoot, 'test-downloads');
+        const downloadsDir = path.join(projectRoot, 'test-downloads', 'build');
         if (fs.existsSync(downloadsDir)) {
           fs.rmSync(downloadsDir, { recursive: true, force: true });
           console.log('[Test] Cleaned up downloads directory');
@@ -1055,11 +1072,11 @@ test.describe('Build Page - Full Flow to Zip Download', () => {
     test.setTimeout(90000);
     
     const projectRoot = path.join(__dirname, '../..');
-    const extractDir = path.join(projectRoot, 'test-downloads', `extract-build-customuu-${Date.now()}`);
+    const extractDir = path.join(projectRoot, 'test-downloads', 'build-customuu', `extract-build-customuu-${Date.now()}`);
     
     try {
       // Create temp downloads directory
-      const downloadsDir = path.join(projectRoot, 'test-downloads');
+      const downloadsDir = path.join(projectRoot, 'test-downloads', 'build-customuu');
       fs.mkdirSync(downloadsDir, { recursive: true });
       
       // Use BuildPage helper
@@ -1159,7 +1176,7 @@ test.describe('Build Page - Full Flow to Zip Download', () => {
     } finally {
       // Cleanup downloaded files and extract directory
       try {
-        const downloadsDir = path.join(projectRoot, 'test-downloads');
+        const downloadsDir = path.join(projectRoot, 'test-downloads', 'build-customuu');
         if (fs.existsSync(downloadsDir)) {
           fs.rmSync(downloadsDir, { recursive: true, force: true });
           console.log('[Test] Cleaned up downloads directory');

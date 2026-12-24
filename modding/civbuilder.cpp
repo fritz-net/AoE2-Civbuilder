@@ -64,6 +64,22 @@ void Civbuilder::setResearchLocation(Tech& tech, int16_t locationID, int16_t res
     tech.ResearchLocations[0].HotKeyID = this->hotkeys.get(locationID, buttonID);
 }
 
+// The game only shows our text for string IDs that its own string table contains, new IDs are ignored.
+// The mod therefore takes over IDs of campaign narration. process_mod/modStrings.js writes the texts.
+// Like in the vanilla data, the other strings of a unit or tech are at fixed offsets from its name.
+void Civbuilder::setUnitStrings(Unit &unit, int nameStringID) {
+    unit.LanguageDLLName = nameStringID;
+    unit.LanguageDLLCreation = nameStringID + 1000;
+    unit.LanguageDLLHelp = nameStringID + 100000;
+}
+
+void Civbuilder::setTechStrings(Tech &tech, int nameStringID) {
+    tech.LanguageDLLName = nameStringID;
+    tech.LanguageDLLDescription = nameStringID + 1000;
+    tech.LanguageDLLHelp = nameStringID + 100000;
+    tech.LanguageDLLTechTree = nameStringID + 150000;
+}
+
 void Civbuilder::initialize() {
     // Log loaded dat file information
     cout << "[C++]: Dat file loaded with " << df->Civs.size() << " civilization slots" << endl;
@@ -449,6 +465,20 @@ void Civbuilder::configure() {
     this->cleanup();
 }
 
+// Write the IDs collected while assigning, so the tech tree files can refer to the units and techs that are really in the dat
+void Civbuilder::writeTechtreeIDs(const string &path) {
+    for (int i = 0; i < this->config["techtree"].size(); i++) {
+        for (const auto &[key, copyID] : allocatedCopies) {
+            const auto &[civID, techID] = key;
+            if (civID == getCivID(i)) {
+                this->techtreeIDs["civs"][i]["techCopies"][to_string(techID)] = copyID;
+            }
+        }
+    }
+    ofstream idFile(path);
+    idFile << this->techtreeIDs << endl;
+}
+
 void Civbuilder::createData() {
     this->createNewUnits();
     this->createUniqueTechs();
@@ -480,32 +510,34 @@ void Civbuilder::assignWonders() {
     cout << "[C++]: Assigning wonders for " << numPlayerCivs << " civs" << endl;
     
     // Create wonder graphic dictionary with bounds checking
-    for (int i = 0; i < numPlayerCivs; i++) {
-        if (i + 1 >= df->Civs.size()) {
-            cerr << "[C++]: WARNING - Cannot access Civ[" << (i+1) << "], only " 
+    for (int i = 0; i < numPlayerCivs - (int)chroniclesCivIDs.size(); i++) {
+        int civID = getCivID(i);
+        if (civID >= df->Civs.size()) {
+            cerr << "[C++]: WARNING - Cannot access Civ[" << civID << "], only " 
                  << df->Civs.size() << " civs available" << endl;
             break;
         }
-        if (df->Civs[i + 1].Units.size() <= 276) {
-            cerr << "[C++]: WARNING - Civ " << (i+1) << " has only " 
-                 << df->Civs[i + 1].Units.size() << " units (need >276 for wonder)" << endl;
+        if (df->Civs[civID].Units.size() <= 276) {
+            cerr << "[C++]: WARNING - Civ " << civID << " has only " 
+                 << df->Civs[civID].Units.size() << " units (need >276 for wonder)" << endl;
             continue;
         }
-        wonderGraphics.push_back(this->df->Civs[i + 1].Units[276]);
+        wonderGraphics.push_back(this->df->Civs[civID].Units[276]);
     }
 
     for (int i = 0; i < this->config["wonder"].size(); i++) {
-        if (i + 1 >= df->Civs.size()) {
-            cerr << "[C++]: WARNING - Cannot assign wonder to Civ[" << (i+1) << "]" << endl;
+        int civID = getCivID(i);
+        if (civID >= df->Civs.size()) {
+            cerr << "[C++]: WARNING - Cannot assign wonder to Civ[" << civID << "]" << endl;
             break;
         }
-        if (df->Civs[i + 1].Units.size() <= 276) {
-            cerr << "[C++]: WARNING - Cannot assign wonder to Civ " << (i+1) << endl;
+        if (df->Civs[civID].Units.size() <= 276) {
+            cerr << "[C++]: WARNING - Cannot assign wonder to Civ " << civID << endl;
             continue;
         }
         int wonderIndex = getJsonInt(this->config["wonder"][i]);
         if (wonderIndex >= 0 && wonderIndex < wonderGraphics.size()) {
-            this->df->Civs[i + 1].Units[276] = wonderGraphics[wonderIndex];
+            this->df->Civs[civID].Units[276] = wonderGraphics[wonderIndex];
         } else {
             cerr << "[C++]: WARNING - Invalid wonder index " << wonderIndex << endl;
         }
@@ -517,33 +549,35 @@ void Civbuilder::assignCastles() {
     cout << "[C++]: Assigning castles for " << numPlayerCivs << " civs" << endl;
     
     // Create castle graphic dictionary with bounds checking
-    for (int i = 0; i < numPlayerCivs; i++) {
-        if (i + 1 >= df->Civs.size()) {
-            cerr << "[C++]: WARNING - Cannot access Civ[" << (i+1) << "], only " 
+    for (int i = 0; i < numPlayerCivs - (int)chroniclesCivIDs.size(); i++) {
+        int civID = getCivID(i);
+        if (civID >= df->Civs.size()) {
+            cerr << "[C++]: WARNING - Cannot access Civ[" << civID << "], only " 
                  << df->Civs.size() << " civs available" << endl;
             break;
         }
-        if (df->Civs[i + 1].Units.size() <= 82) {
-            cerr << "[C++]: WARNING - Civ " << (i+1) << " has only " 
-                 << df->Civs[i + 1].Units.size() << " units (need >82 for castle)" << endl;
+        if (df->Civs[civID].Units.size() <= 82) {
+            cerr << "[C++]: WARNING - Civ " << civID << " has only " 
+                 << df->Civs[civID].Units.size() << " units (need >82 for castle)" << endl;
             continue;
         }
-        castleGraphics.push_back(this->df->Civs[i + 1].Units[82]);
+        castleGraphics.push_back(this->df->Civs[civID].Units[82]);
     }
 
     // Assign castles with bounds checking
     for (int i = 0; i < this->config["castle"].size(); i++) {
-        if (i + 1 >= df->Civs.size()) {
-            cerr << "[C++]: WARNING - Cannot assign castle to Civ[" << (i+1) << "]" << endl;
+        int civID = getCivID(i);
+        if (civID >= df->Civs.size()) {
+            cerr << "[C++]: WARNING - Cannot assign castle to Civ[" << civID << "]" << endl;
             break;
         }
-        if (df->Civs[i + 1].Units.size() <= 82) {
-            cerr << "[C++]: WARNING - Cannot assign castle to Civ " << (i+1) << endl;
+        if (df->Civs[civID].Units.size() <= 82) {
+            cerr << "[C++]: WARNING - Cannot assign castle to Civ " << civID << endl;
             continue;
         }
         int castleIndex = getJsonInt(this->config["castle"][i]);
         if (castleIndex >= 0 && castleIndex < castleGraphics.size()) {
-            this->df->Civs[i + 1].Units[82] = castleGraphics[castleIndex];
+            this->df->Civs[civID].Units[82] = castleGraphics[castleIndex];
         } else {
             cerr << "[C++]: WARNING - Invalid castle index " << castleIndex << endl;
         }
@@ -560,10 +594,10 @@ void Civbuilder::assignLanguages() {
         for (int j = 0; j < this->df->Sounds.size(); j++) {
             int soundSize = this->df->Sounds[j].Items.size();
             for (int k = 0; k < soundSize; k++) {
-                if (this->df->Sounds[j].Items[k].Civilization == (getJsonInt(this->config["language"][i]) + 1)) {
+                if (this->df->Sounds[j].Items[k].Civilization == getCivID(getJsonInt(this->config["language"][i]))) {
                     // Make a copy, but change its civilization so that it doesn't get re-copied
                     SoundItem copySound = this->df->Sounds[j].Items[k];
-                    copySound.Civilization = i + 1 + civOffset;
+                    copySound.Civilization = getCivID(i) + civOffset;
                     this->df->Sounds[j].Items.push_back(copySound);
                 }
             }
@@ -573,7 +607,8 @@ void Civbuilder::assignLanguages() {
     // Remove all the old sound items
     for (int i = 0; i < this->df->Sounds.size(); i++) {
         for (int j = 0; j < this->df->Sounds[i].Items.size(); j++) {
-            if (this->df->Sounds[i].Items[j].Civilization<civOffset &&this->df->Sounds[i].Items[j].Civilization> 0) {
+            int civID = this->df->Sounds[i].Items[j].Civilization;
+            if (civID < civOffset && civID > 0 && !isChroniclesCiv(civID)) {
                 this->df->Sounds[i].Items.erase(this->df->Sounds[i].Items.begin() + j);
                 j--;
             }
@@ -602,7 +637,7 @@ void Civbuilder::assignArchitectures() {
     
     cout << "[C++]: Config has " << dest.size() << " architecture entries" << endl;
     
-    while (dest.size() < this->numPlayerCivs) {
+    while (dest.size() < this->numPlayerCivs - chroniclesCivIDs.size()) {
         dest.push_back(1);
     }
     
@@ -625,12 +660,13 @@ void Civbuilder::assignArchitectures() {
                      << " out of range, skipping" << endl;
                 continue;
             }
-            if ((i + 1) >= df->Civs.size()) {
-                cerr << "[C++]: WARNING - Target civ " << (i+1) 
+            int civID = getCivID(i);
+            if (civID >= df->Civs.size()) {
+                cerr << "[C++]: WARNING - Target civ " << civID 
                      << " out of range, skipping" << endl;
                 continue;
             }
-            copyArchitecture(df, repArch[archIndex], (i + 1));
+            copyArchitecture(df, repArch[archIndex], civID);
         }
     }
     
@@ -722,7 +758,7 @@ void Civbuilder::assignArchitectures() {
 
 // Create a unique tech given parameters and an effect
 // type 0 = castle age, type 1 = imperial age UT
-void Civbuilder::createUT(int civbuilderID, int type, Effect utEffect, string name, vector<int> techCosts, int techTime, int techDLL) {
+void Civbuilder::createUT(int civbuilderID, int type, Effect utEffect, string name, vector<int> techCosts, int techTime, int nameStringID) {
     this->df->Effects.push_back(utEffect);
     Tech ut = Tech();
     ut.Name = name;
@@ -748,9 +784,7 @@ void Civbuilder::createUT(int civbuilderID, int type, Effect utEffect, string na
         }
     }
 
-    ut.LanguageDLLName = techDLL;
-    ut.LanguageDLLDescription = techDLL + 1000;
-    ut.LanguageDLLHelp = techDLL + 100000;
+    setTechStrings(ut, nameStringID);
 
     ut.EffectID = (int)(this->df->Effects.size() - 1);
     this->df->Techs.push_back(ut);
@@ -789,7 +823,7 @@ void Civbuilder::createTeamBonus(int civbuilderID, Effect e, string name) {
 }
 
 // Create a unique unit and an elite version
-void Civbuilder::createUU(int civbuilderID, int baseID, string name, vector<int> techCosts, int techTime, int techDLL) {
+void Civbuilder::createUU(int civbuilderID, int baseID, string name, vector<int> techCosts, int techTime, UniqueUnitStrings strings) {
     int uuTechID;
     int eliteTechID;
 
@@ -808,6 +842,10 @@ void Civbuilder::createUU(int civbuilderID, int baseID, string name, vector<int>
     }
     int uuID = ((int)(this->df->Civs[0].Units.size())) - 2;
     int eID = ((int)(this->df->Civs[0].Units.size())) - 1;
+    for (Civ &civ : this->df->Civs) {
+        setUnitStrings(civ.Units[uuID], strings.base);
+        setUnitStrings(civ.Units[eID], strings.elite);
+    }
 
     // Tech to make unique unit available
     Effect uuAvailable = Effect();
@@ -852,9 +890,7 @@ void Civbuilder::createUU(int civbuilderID, int baseID, string name, vector<int>
     // Set research location using the new helper method
     setResearchLocation(eliteTech, 82, techTime, 6);
 
-    eliteTech.LanguageDLLName = techDLL;
-    eliteTech.LanguageDLLDescription = techDLL + 1000;
-    eliteTech.LanguageDLLHelp = techDLL + 1000 + 20000;
+    setTechStrings(eliteTech, strings.eliteTech);
     eliteTech.RequiredTechs.push_back(103);
     eliteTech.RequiredTechs.push_back((int)(this->df->Techs.size() - 1));
     eliteTech.RequiredTechCount = 2;
@@ -871,221 +907,250 @@ void Civbuilder::createUU(int civbuilderID, int baseID, string name, vector<int>
     this->unitClasses["unique"].push_back(eID);
 }
 
+struct CustomUnitStats {
+    int health;
+    int attack;
+    int meleeArmor;
+    int pierceArmor;
+    int range;
+};
+
+// The editor shows these stats, has to match calculateEliteStats in src/frontend/app/composables/useCustomUU.ts
+static CustomUnitStats getEliteStats(CustomUnitStats stats, const string &unitType) {
+    auto addHealth = [&stats](double factor) { stats.health = (int)floor(stats.health * factor + 0.5); };
+    if (unitType == "cavalry") {
+        addHealth(1.20);
+        stats.attack += 2;
+        stats.meleeArmor += 1;
+        stats.pierceArmor += 1;
+    } else if (unitType == "archer") {
+        addHealth(1.10);
+        stats.attack += 1;
+        stats.pierceArmor += 1;
+        stats.range += 1;
+    } else if (unitType == "siege") {
+        addHealth(1.25);
+        stats.attack += 3;
+        stats.pierceArmor += 1;
+        stats.range += stats.range > 0 ? 1 : 0;
+    } else {
+        addHealth(1.15);
+        stats.attack += 2;
+        stats.meleeArmor += 1;
+    }
+    return stats;
+}
+
+bool Civbuilder::hasCustomUnit(int civIndex) {
+    const Value &customUnits = this->config["custom_units"];
+    return customUnits.isArray() && civIndex < (int)customUnits.size() && !customUnits[civIndex].isNull();
+}
+
+// Key in uuTechIDs. Negative for custom units to avoid conflicts with the predefined ones.
+int Civbuilder::getCustomUnitIndex(int civIndex) {
+    return -1000 - civIndex;
+}
+
+int Civbuilder::getUniqueUnitIndex(int civIndex) {
+    return this->hasCustomUnit(civIndex) ? this->getCustomUnitIndex(civIndex) : this->config["techtree"][civIndex][0].asInt();
+}
+
 // Create a custom unique unit from JSON data
 void Civbuilder::createCustomUU(int civIndex, Value customData) {
     // Extract custom UU properties from JSON with defensive checks
     if (!customData.isMember("name") || !customData.isMember("baseUnit")) {
-        cerr << "[C++]: ERROR - Custom UU missing required fields (name, baseUnit) for civ " << civIndex << endl;
-        return;
+        throw invalid_argument("Custom unique unit without name or base unit for civ " + to_string(civIndex));
     }
-    
+
     string name = customData["name"].asString();
     int baseUnit = customData["baseUnit"].asInt();
-    
+    const vector<Unit> &units = this->df->Civs[getCivID(civIndex)].Units;
+    // 70 = combat units, everything else (dead units, projectiles, buildings) can't be trained
+    if (baseUnit < 0 || baseUnit >= (int)units.size() || units[baseUnit].Type != 70 || units[baseUnit].HitPoints <= 0) {
+        throw invalid_argument("Base unit " + to_string(baseUnit) + " of '" + name + "' is not a trainable unit");
+    }
+
     // Use get() with defaults for all fields to avoid crashes
-    int health = customData.get("health", 100).asInt();
-    int attack = customData.get("attack", 10).asInt();
-    int meleeArmor = customData.get("meleeArmor", 0).asInt();
-    int pierceArmor = customData.get("pierceArmor", 0).asInt();
+    CustomUnitStats base;
+    base.health = customData.get("health", 100).asInt();
+    base.attack = customData.get("attack", 10).asInt();
+    base.meleeArmor = customData.get("meleeArmor", 0).asInt();
+    // The game counts negative pierce armor as 10000
+    base.pierceArmor = max(0, customData.get("pierceArmor", 0).asInt());
+    base.range = customData.get("range", 0).asInt();
+    const CustomUnitStats elite = getEliteStats(base, customData.get("unitType", "infantry").asString());
+
     double speed = customData.get("speed", 1.0).asDouble();
     int trainTime = customData.get("trainTime", 30).asInt();
-    
-    // Cost extraction with defensive checks
-    int foodCost = 0, woodCost = 0, stoneCost = 0, goldCost = 0;
-    if (customData.isMember("cost") && customData["cost"].isObject()) {
-        foodCost = customData["cost"].get("food", 0).asInt();
-        woodCost = customData["cost"].get("wood", 0).asInt();
-        stoneCost = customData["cost"].get("stone", 0).asInt();
-        goldCost = customData["cost"].get("gold", 0).asInt();
-    }
-    
-    // Optional fields with defaults
     double attackSpeed = customData.get("attackSpeed", 2.0).asDouble();
-    int range = customData.get("range", 0).asInt();
+    int minRange = customData.get("minRange", 0).asInt();
     int lineOfSight = customData.get("lineOfSight", 5).asInt();
     bool heroMode = customData.get("heroMode", false).asBool();
-    
-    cout << "[C++]: Creating custom UU '" << name << "' for civ " << civIndex 
-         << " (base unit: " << baseUnit << ")" << endl;
-    
-    // Use negative civbuilderIDs for custom units to avoid conflicts with predefined UUs
-    // Start from -1000 and subtract civIndex
-    int customUUID = -1000 - civIndex;
-    
+
+    vector<int> costs = {0, 0, 0, 0}; // Resource types 0 to 3
+    if (customData.isMember("cost") && customData["cost"].isObject()) {
+        const vector<string> resources = {"food", "wood", "stone", "gold"};
+        for (int type = 0; type < 4; type++) {
+            costs[type] = customData["cost"].get(resources[type], 0).asInt();
+        }
+    }
+
+    cout << "[C++]: Creating custom UU '" << name << "' for civ " << civIndex << " (base unit: " << baseUnit << ")" << endl;
+
     // Default elite upgrade costs (can be customized later)
     vector<int> eliteCosts = {800, 0, 0, 800}; // Food, Wood, Stone, Gold
     int eliteResearchTime = 60;
-    int langDLL = 7700 + civIndex; // Use unique DLL range for custom units
-    
-    // Create the basic UU structure using existing createUU function
+
     // This creates both base and elite versions
-    createUU(customUUID, baseUnit, name, eliteCosts, eliteResearchTime, langDLL);
-    
-    // Get the IDs of the newly created units
+    const UniqueUnitStrings strings = {getCustomUnitStringID(civIndex, 0), getCustomUnitStringID(civIndex, 1), getCustomUnitStringID(civIndex, 2)};
+    createUU(getCustomUnitIndex(civIndex), baseUnit, name, eliteCosts, eliteResearchTime, strings);
     int uuID = (int)(this->df->Civs[0].Units.size() - 2);
     int eID = (int)(this->df->Civs[0].Units.size() - 1);
-    
-    cout << "[C++]: Custom UU created with IDs: base=" << uuID << ", elite=" << eID << endl;
-    
-    // Now customize the stats for all civs
+
+    if (heroMode) {
+        // Attribute 127 = 2: limited and can't be trained again after its death, 126: how many can be trained
+        Effect &available = this->df->Effects[this->df->Techs[this->uuTechIDs[getCustomUnitIndex(civIndex)].first].EffectID];
+        for (int unitID : {uuID, eID}) {
+            available.EffectCommands.push_back(createEC(0, unitID, -1, 126, 1));
+            available.EffectCommands.push_back(createEC(4, unitID, -1, 127, 2));
+        }
+    }
+
     for (Civ &civ : this->df->Civs) {
-        // Set unit names
-        civ.Units[uuID].Name = name;
-        civ.Units[eID].Name = "Elite " + name;
-        
-        // Get IconID from base unit (e.g., Teutonic Knight has IconID 45)
-        // This is used for display in game buildings when training units
-        int16_t baseUnitIconID = -1;
-        if (baseUnit > 0 && baseUnit < civ.Units.size()) {
-            baseUnitIconID = civ.Units[baseUnit].IconID;
-        }
-        
-        // Base unit stats
-        civ.Units[uuID].HitPoints = health;
-        civ.Units[uuID].Speed = speed;
-        civ.Units[uuID].LineOfSight = lineOfSight;
-        civ.Units[uuID].IconID = baseUnitIconID;  // Set IconID from base unit
-        setTrainTime(civ.Units[uuID].Creatable, trainTime);
-        civ.Units[uuID].Creatable.HeroMode = heroMode ? 1 : 0;
-        
-        // Elite unit stats (typically ~25% better)
-        civ.Units[eID].HitPoints = health + (health / 4);
-        civ.Units[eID].Speed = speed;
-        civ.Units[eID].LineOfSight = lineOfSight + 2;
-        civ.Units[eID].IconID = baseUnitIconID;  // Set IconID from base unit
-        setTrainTime(civ.Units[eID].Creatable, trainTime);
-        civ.Units[eID].Creatable.HeroMode = heroMode ? 1 : 0;
-        
-        // Hero mode: Unit can only be built once
-        // This is controlled via civ.Resources[29]
-        if (heroMode) {
-            // 19 = Total Units owned
-            civ.Resources[19] = 1;  // Enables hero mode for this civ
-        }
-        
-        // Set attack and armor for base unit
-        if (civ.Units[uuID].Type50.Attacks.size() > 0) {
-            civ.Units[uuID].Type50.Attacks[0].Amount = attack;
-            civ.Units[uuID].Type50.DisplayedAttack = attack;
-        }
-        if (civ.Units[uuID].Type50.Armours.size() > 2) {
-            civ.Units[uuID].Type50.Armours[0].Amount = meleeArmor;
-            civ.Units[uuID].Type50.DisplayedMeleeArmour = meleeArmor;
-            civ.Units[uuID].Creatable.DisplayedPierceArmour = pierceArmor;
-            // Find and set armor classes properly
-            // According to https://ageofempires.fandom.com/wiki/Armor_class_(Age_of_Empires_II)
-            for (auto &armor : civ.Units[uuID].Type50.Armours) {
+        for (int unitID : {uuID, eID}) {
+            const bool isElite = unitID == eID;
+            const CustomUnitStats &stats = isElite ? elite : base;
+            Unit &unit = civ.Units[unitID];
+
+            unit.Name = isElite ? "Elite " + name : name;
+
+            unit.HitPoints = stats.health;
+            unit.Speed = speed;
+            unit.LineOfSight = lineOfSight;
+            unit.Bird.SearchRadius = lineOfSight;
+            setTrainTime(unit.Creatable, trainTime);
+            unit.Creatable.HeroMode = heroMode ? 1 : 0;
+
+            for (auto &armor : unit.Type50.Armours) {
                 if (armor.Class == 3) {
-                    armor.Amount = pierceArmor; // Class 3 is pierce armor
+                    armor.Amount = stats.pierceArmor;
                 }
                 if (armor.Class == 4) {
-                    armor.Amount = meleeArmor; // Class 4 is melee armor
+                    armor.Amount = stats.meleeArmor;
                 }
             }
-        }
-        
-        // Set attack and armor for elite unit (+25% attack, +1 armor)
-        if (civ.Units[eID].Type50.Attacks.size() > 0) {
-            civ.Units[eID].Type50.Attacks[0].Amount = attack + (attack / 4);
-            civ.Units[eID].Type50.DisplayedAttack = attack + (attack / 4);
-        }
-        if (civ.Units[eID].Type50.Armours.size() > 2) {
-            civ.Units[eID].Type50.Armours[0].Amount = meleeArmor + 1;
-            civ.Units[eID].Type50.DisplayedMeleeArmour = meleeArmor + 1;
-            civ.Units[eID].Creatable.DisplayedPierceArmour = pierceArmor + 1;
-            for (auto &armor : civ.Units[eID].Type50.Armours) {
-                if (armor.Class == 3) {
-                    armor.Amount = pierceArmor + 1; // Class 3 is pierce armor
-                }
-                if (armor.Class == 4) {
-                    armor.Amount = meleeArmor + 1; // Class 4 is melee armor
+            unit.Type50.DisplayedMeleeArmour = stats.meleeArmor;
+            unit.Creatable.DisplayedPierceArmour = stats.pierceArmor;
+
+            // Pierce (3) or melee (4), whichever the base unit attacks with. Its own bonuses are not part of the
+            // design, so they are set to 0. The entries stay, because techs add to them.
+            auto &attacks = unit.Type50.Attacks;
+            int attackClass = 4;
+            int highest = 0;
+            for (const auto &attack : attacks) {
+                if ((attack.Class == 3 || attack.Class == 4) && attack.Amount > highest) {
+                    attackClass = attack.Class;
+                    highest = attack.Amount;
                 }
             }
-        }
-        
-        // Set attack speed if available
-        if (attackSpeed > 0) {
-            civ.Units[uuID].Type50.ReloadTime = attackSpeed;
-            civ.Units[uuID].Type50.DisplayedReloadTime = attackSpeed;
-            civ.Units[eID].Type50.ReloadTime = attackSpeed;
-            civ.Units[eID].Type50.DisplayedReloadTime = attackSpeed;
-        }
-        
-        // Set range for ranged units
-        if (range > 0) {
-            civ.Units[uuID].Type50.MaxRange = range;
-            civ.Units[uuID].Type50.DisplayedRange = range;
-            civ.Units[eID].Type50.MaxRange = range;
-            civ.Units[eID].Type50.DisplayedRange = range;
-        }
-        
-        // Set resource costs for base unit
-        // AoE2 uses resource types: 0=Food, 1=Wood, 2=Stone, 3=Gold
-        if (civ.Units[uuID].Creatable.ResourceCosts.size() >= 4) {
-            civ.Units[uuID].Creatable.ResourceCosts[0].Type = 0; // Food
-            civ.Units[uuID].Creatable.ResourceCosts[0].Amount = foodCost;
-            civ.Units[uuID].Creatable.ResourceCosts[0].Flag = foodCost > 0 ? 1 : 0;
-            
-            civ.Units[uuID].Creatable.ResourceCosts[1].Type = 1; // Wood
-            civ.Units[uuID].Creatable.ResourceCosts[1].Amount = woodCost;
-            civ.Units[uuID].Creatable.ResourceCosts[1].Flag = woodCost > 0 ? 1 : 0;
-            
-            civ.Units[uuID].Creatable.ResourceCosts[2].Type = 2; // Stone
-            civ.Units[uuID].Creatable.ResourceCosts[2].Amount = stoneCost;
-            civ.Units[uuID].Creatable.ResourceCosts[2].Flag = stoneCost > 0 ? 1 : 0;
-            
-            civ.Units[uuID].Creatable.ResourceCosts[3].Type = 3; // Gold
-            civ.Units[uuID].Creatable.ResourceCosts[3].Amount = goldCost;
-            civ.Units[uuID].Creatable.ResourceCosts[3].Flag = goldCost > 0 ? 1 : 0;
-        }
-        
-        // Set resource costs for elite unit (same as base)
-        if (civ.Units[eID].Creatable.ResourceCosts.size() >= 4) {
-            civ.Units[eID].Creatable.ResourceCosts[0].Type = 0; // Food
-            civ.Units[eID].Creatable.ResourceCosts[0].Amount = foodCost;
-            civ.Units[eID].Creatable.ResourceCosts[0].Flag = foodCost > 0 ? 1 : 0;
-            
-            civ.Units[eID].Creatable.ResourceCosts[1].Type = 1; // Wood
-            civ.Units[eID].Creatable.ResourceCosts[1].Amount = woodCost;
-            civ.Units[eID].Creatable.ResourceCosts[1].Flag = woodCost > 0 ? 1 : 0;
-            
-            civ.Units[eID].Creatable.ResourceCosts[2].Type = 2; // Stone
-            civ.Units[eID].Creatable.ResourceCosts[2].Amount = stoneCost;
-            civ.Units[eID].Creatable.ResourceCosts[2].Flag = stoneCost > 0 ? 1 : 0;
-            
-            civ.Units[eID].Creatable.ResourceCosts[3].Type = 3; // Gold
-            civ.Units[eID].Creatable.ResourceCosts[3].Amount = goldCost;
-            civ.Units[eID].Creatable.ResourceCosts[3].Flag = goldCost > 0 ? 1 : 0;
-        }
-        
-        // Handle attack bonuses if provided
-        if (customData.isMember("attackBonuses") && customData["attackBonuses"].isArray()) {
-            for (unsigned int i = 0; i < customData["attackBonuses"].size(); i++) {
-                int bonusClass = customData["attackBonuses"][i]["class"].asInt();
-                int bonusAmount = customData["attackBonuses"][i]["amount"].asInt();
-                
-                // Add attack bonus to base unit
-                unit::AttackOrArmor bonus;
-                bonus.Class = bonusClass;
-                bonus.Amount = bonusAmount;
-                civ.Units[uuID].Type50.Attacks.push_back(bonus);
-                
-                // Add enhanced attack bonus to elite unit
-                unit::AttackOrArmor eliteBonus;
-                eliteBonus.Class = bonusClass;
-                eliteBonus.Amount = bonusAmount + (bonusAmount / 2); // +50% for elite
-                civ.Units[eID].Type50.Attacks.push_back(eliteBonus);
+            for (auto &attack : attacks) {
+                attack.Amount = 0;
+            }
+            auto addAttack = [&attacks](int attackClass, int amount) {
+                for (auto &attack : attacks) {
+                    if (attack.Class == attackClass) {
+                        attack.Amount += amount;
+                        return;
+                    }
+                }
+                unit::AttackOrArmor attack;
+                attack.Class = attackClass;
+                attack.Amount = amount;
+                attacks.push_back(attack);
+            };
+            addAttack(attackClass, stats.attack);
+            unit.Type50.DisplayedAttack = stats.attack;
+            for (const Value &bonus : customData["attackBonuses"]) {
+                const int amount = bonus["amount"].asInt();
+                addAttack(bonus["class"].asInt(), isElite ? amount + amount / 2 : amount); // +50% for elite
+            }
+
+            // A charged attack (e.g. Samurai) would come on top of the attack of the design
+            if (unit.Creatable.ChargeType == 3) { // Area damage, only for the charged attack
+                unit.Type50.BlastWidth = 0;
+            }
+            unit.Creatable.MaxCharge = 0;
+            unit.Creatable.RechargeRate = 0;
+            unit.Creatable.ChargeEvent = 0;
+            unit.Creatable.ChargeType = 0;
+            unit.Creatable.ChargeTarget = 0;
+            unit.Creatable.ChargeProjectileUnit = -1;
+            if (unit.Creatable.SpecialAbility == 3) { // Charges at its target, with task 133
+                unit.Creatable.SpecialAbility = 0;
+            }
+            auto &tasks = unit.Bird.TaskList;
+            tasks.erase(remove_if(tasks.begin(), tasks.end(), [](const Task &task) { return task.ActionType == 133; }), tasks.end());
+
+            if (attackSpeed > 0) {
+                unit.Type50.ReloadTime = attackSpeed;
+                unit.Type50.DisplayedReloadTime = attackSpeed;
+            }
+            // 0 = melee, ranged base units keep their range then
+            if (stats.range > 0) {
+                unit.Type50.MinRange = minRange;
+                unit.Type50.MaxRange = stats.range;
+                unit.Type50.DisplayedRange = stats.range;
+            }
+
+            // A unit has three cost slots and one of them is the population, so only two resources fit
+            if (costs[0] + costs[1] + costs[2] + costs[3] > 0) {
+                vector<ResourceUsage<int16_t, int16_t, int16_t>> &slots = unit.Creatable.ResourceCosts;
+                int slot = 0;
+                for (int type = 0; type < 4 && slot < 2; type++) {
+                    if (costs[type] > 0) {
+                        slots[slot].Type = type;
+                        slots[slot].Amount = costs[type];
+                        slots[slot].Flag = 1;
+                        slot++;
+                    }
+                }
+                for (; slot < 2; slot++) {
+                    slots[slot].Type = -1;
+                    slots[slot].Amount = 0;
+                    slots[slot].Flag = 0;
+                }
             }
         }
     }
-    
-    cout << "[C++]: Custom UU '" << name << "' configured successfully" << endl;
+
+    cout << "[C++]: Custom UU '" << name << "' configured successfully, IDs: base=" << uuID << ", elite=" << eID << endl;
+}
+
+// Unique techs that no civ has anymore lost their requirements in the DAT but kept the count, so they never become available
+void Civbuilder::restoreUniqueTechRequirements() {
+    const auto restore = [this](const auto &uniqueTechIDs, int ageTech, uint8_t buttonID) {
+        for (const auto &[civbuilderID, techID] : uniqueTechIDs) {
+            Tech &tech = this->df->Techs[techID];
+            tech.ResearchLocations[0].ButtonID = buttonID;
+            auto &required = tech.RequiredTechs;
+            int validCount = count_if(required.begin(), required.end(), [](int requiredTech) { return requiredTech != -1; });
+            if (tech.RequiredTechCount > validCount) {
+                required.erase(remove(required.begin(), required.end(), -1), required.end());
+                required.push_back(ageTech);
+                tech.RequiredTechCount = required.size();
+            }
+        }
+    };
+    restore(this->castleUniqueTechIDs, 102, 7);
+    restore(this->impUniqueTechIDs, 103, 8);
 }
 
 void Civbuilder::setupData() {
+    this->restoreUniqueTechRequirements();
+
     // Deactivate all civ bonuses tied to techs
     for (Tech &tech : this->df->Techs) {
-        if (tech.Civ != -1) {
+        if (tech.Civ != -1 && !isChroniclesCiv(tech.Civ)) {
             tech.Civ = 99;  // Setting civ = 99 is equivalent to making so that no civ gets it
         }
     }
@@ -1124,7 +1189,7 @@ void Civbuilder::setupData() {
     // Set up AI config file
     for (int i = 0; i < this->config["name"].size(); i++) {
         this->ai["civs"][i]["nm"] = this->config["name"][i];
-        this->ai["civs"][i]["id"] = (i + 1);
+        this->ai["civs"][i]["id"] = getCivID(i);
         Value emptyArray;
         emptyArray.append(Value::null);
         emptyArray.clear();
@@ -1418,7 +1483,7 @@ void Civbuilder::setupData() {
 
 void Civbuilder::createNewUnits() {
     // Crusader Knights
-    this->createUU(UU_CRUSADER_KNIGHT, 1723, "Crusader Knight", {600, 0, 0, 1200}, 45, 7604);
+    this->createUU(UU_CRUSADER_KNIGHT, 1723, "Crusader Knight", {600, 0, 0, 1200}, 45, {5610, 201452, 201501});
     int uuID = (int)(this->df->Civs[0].Units.size() - 2);
     int eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
@@ -1426,28 +1491,22 @@ void Civbuilder::createNewUnits() {
         civ.Units[uuID].Type50.DisplayedAttack = 16;
         civ.Units[uuID].Type50.Armours[0].Amount = 3;
         civ.Units[uuID].Type50.Armours[2].Amount = 3;
-        civ.Units[uuID].Type50.DisplayedMeleeArmour = 2;
-        civ.Units[uuID].Creatable.DisplayedPierceArmour = 2;
+        civ.Units[uuID].Type50.DisplayedMeleeArmour = 3;
+        civ.Units[uuID].Creatable.DisplayedPierceArmour = 3;
         civ.Units[uuID].HitPoints = 90;
 
         civ.Units[eID].Name = "ECRUSADERKNIGHT";
-        civ.Units[eID].LanguageDLLName = 5243;
-        civ.Units[eID].LanguageDLLCreation = 6243;
-        civ.Units[eID].LanguageDLLHelp = 105243;
 
         civ.Units[uuID].Creatable.HeroMode = 2;
         civ.Units[eID].Creatable.HeroMode = 2;
     }
 
     // Xolotl Warriors
-    createUU(UU_XOLOTL_WARRIOR, 1570, "Xolotl Warrior", {800, 0, 0, 800}, 60, 7605);
+    createUU(UU_XOLOTL_WARRIOR, 1570, "Xolotl Warrior", {800, 0, 0, 800}, 60, {5040, 201502, 201503});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[eID].Name = "EAZTRAIDER";
-        civ.Units[eID].LanguageDLLName = 5244;
-        civ.Units[eID].LanguageDLLCreation = 6244;
-        civ.Units[eID].LanguageDLLHelp = 105244;
 
         civ.Units[uuID].Type50.ReloadTime = 0.9;
         civ.Units[uuID].Type50.DisplayedReloadTime = 0.9;
@@ -1472,16 +1531,13 @@ void Civbuilder::createNewUnits() {
     }
 
     // Saboteur
-    createUU(UU_SABOTEUR, 706, "Saboteur", {0, 600, 600, 0}, 40, 7606);
+    createUU(UU_SABOTEUR, 706, "Saboteur", {0, 600, 600, 0}, 40, {201551, 201552, 201553});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     this->unitClasses["explosive"].push_back(uuID);
     this->unitClasses["explosive"].push_back(eID);
     for (Civ &civ : this->df->Civs) {
         civ.Units[eID].Name = "EHDSQD";
-        civ.Units[eID].LanguageDLLName = 5245;
-        civ.Units[eID].LanguageDLLCreation = 6245;
-        civ.Units[eID].LanguageDLLHelp = 105245;
         civ.Units[eID].Type50.Armours[2].Amount = 5;
         civ.Units[eID].Creatable.DisplayedPierceArmour = 5;
         civ.Units[eID].HitPoints = 70;
@@ -1512,15 +1568,12 @@ void Civbuilder::createNewUnits() {
     }
     setUnitCosts(this->df, {uuID, eID}, {0, 0, 50, 50});
     // Ninja
-    createUU(UU_NINJA, 1145, "Ninja", {0, 500, 0, 600}, 100, 7607);
+    createUU(UU_NINJA, 1145, "Ninja", {0, 500, 0, 600}, 100, {5016, 201554, 202105});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     int ninjaID = uuID;
     for (Civ &civ : this->df->Civs) {
         civ.Units[eID].Name = "ENINJA";
-        civ.Units[eID].LanguageDLLName = 5286;
-        civ.Units[eID].LanguageDLLCreation = 6286;
-        civ.Units[eID].LanguageDLLHelp = 105286;
         unit::AttackOrArmor uu_bonus = unit::AttackOrArmor();
         uu_bonus.Class = 19;
         uu_bonus.Amount = 5;
@@ -1542,14 +1595,11 @@ void Civbuilder::createNewUnits() {
         civ.Units[eID].Type50.BreakOffCombat = 1;
     }
     // Flamethrower
-    createUU(UU_FLAMETHROWER, 188, "Flamethrower", {0, 1000, 0, 1000}, 75, 7608);
+    createUU(UU_FLAMETHROWER, 188, "Flamethrower", {0, 1000, 0, 1000}, 75, {5118, 202106, 202107});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[eID].Name = "EMPCAV";
-        civ.Units[eID].LanguageDLLName = 5801;
-        civ.Units[eID].LanguageDLLCreation = 6801;
-        civ.Units[eID].LanguageDLLHelp = 26801;
         unit::AttackOrArmor ram_bonus = unit::AttackOrArmor();
         ram_bonus.Class = 17;
         ram_bonus.Amount = 8;
@@ -1571,14 +1621,11 @@ void Civbuilder::createNewUnits() {
     }
     setUnitCosts(this->df, {uuID, eID}, {0, 125, 0, 50});
     // Photonman
-    createUU(UU_PHOTONMAN, 1577, "Photonman", {1000, 0, 0, 1000}, 120, 7609);
+    createUU(UU_PHOTONMAN, 1577, "Photonman", {1000, 0, 0, 1000}, 120, {202203, 202204, 202303});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[eID].Name = "EPHOTON";
-        civ.Units[eID].LanguageDLLName = 5802;
-        civ.Units[eID].LanguageDLLCreation = 6802;
-        civ.Units[eID].LanguageDLLHelp = 105802;
         civ.Units[uuID].Type50.ReloadTime = 5.5;
         civ.Units[uuID].Type50.DisplayedReloadTime = 5.5;
         civ.Units[eID].Type50.ReloadTime = 5.5;
@@ -1593,12 +1640,13 @@ void Civbuilder::createNewUnits() {
         civ.Units[eID].Speed = 0.9;
         civ.Units[uuID].Type50.Armours[0].Amount = -3;
         civ.Units[uuID].Type50.DisplayedMeleeArmour = -3;
-        civ.Units[uuID].Type50.Armours[2].Amount = -3;
-        civ.Units[uuID].Creatable.DisplayedPierceArmour = -3;
+        // The game shows a pierce armor of 10000 if it is negative, no unit of the game has that
+        civ.Units[uuID].Type50.Armours[2].Amount = 0;
+        civ.Units[uuID].Creatable.DisplayedPierceArmour = 0;
         civ.Units[eID].Type50.Armours[0].Amount = -3;
         civ.Units[eID].Type50.DisplayedMeleeArmour = -3;
-        civ.Units[eID].Type50.Armours[2].Amount = -3;
-        civ.Units[eID].Creatable.DisplayedPierceArmour = -3;
+        civ.Units[eID].Type50.Armours[2].Amount = 0;
+        civ.Units[eID].Creatable.DisplayedPierceArmour = 0;
         civ.Units[uuID].HitPoints = 30;
         civ.Units[eID].HitPoints = 30;
         unit::AttackOrArmor ramAttack = unit::AttackOrArmor();
@@ -1624,15 +1672,12 @@ void Civbuilder::createNewUnits() {
         shockPowerUpTask.WorkRange = 2;
         shockPowerUpTasks.push_back(shockPowerUpTask);
     }
-    createUU(UU_APUKISPAY, 1074, "Apukispay", {800, 0, 0, 900}, 70, 7643);
+    createUU(UU_APUKISPAY, 1074, "Apukispay", {800, 0, 0, 900}, 70, {202304, 202305, 202306});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "APU";
         civ.Units[eID].Name = "EAPU";
-        civ.Units[eID].LanguageDLLName = 5836;
-        civ.Units[eID].LanguageDLLCreation = 6836;
-        civ.Units[eID].LanguageDLLHelp = 105836;
         civ.Units[uuID].Speed = 1.15;
         civ.Units[eID].Speed = 1.3;
         civ.Units[uuID].HitPoints = 70;
@@ -1650,14 +1695,11 @@ void Civbuilder::createNewUnits() {
     setCombatStats(this->df, uuID, {{4, 9}}, {{4, 1}, {3, 0}, {19, 0}});
     setCombatStats(this->df, eID, {{4, 12}}, {{4, 2}, {3, 0}, {19, 0}});
     // Monkey Boy
-    createUU(UU_MONKEY_BOY, 860, "Monkey Boy", {2000, 0, 0, 0}, 60, 7612);
+    createUU(UU_MONKEY_BOY, 860, "Monkey Boy", {2000, 0, 0, 0}, 60, {202403, 202504, 203101});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[eID].Name = "emkyby";
-        civ.Units[eID].LanguageDLLName = 5805;
-        civ.Units[eID].LanguageDLLCreation = 6805;
-        civ.Units[eID].LanguageDLLHelp = 105805;
         civ.Units[uuID].Creatable.ResourceCosts[0].Amount = 90;
         civ.Units[uuID].Creatable.ResourceCosts[1].Amount = 20;
         civ.Units[uuID].Creatable.ResourceCosts[1].Type = 3;
@@ -1686,14 +1728,11 @@ void Civbuilder::createNewUnits() {
         civ.Units[eID].Bird.TaskList.push_back(civ.Units[1723].Bird.TaskList[4]);
     }
     // Amazon Warrior
-    createUU(UU_AMAZON_WARRIOR, 825, "Amazon Warrior", {600, 0, 0, 1000}, 70, 7613);
+    createUU(UU_AMAZON_WARRIOR, 825, "Amazon Warrior", {600, 0, 0, 1000}, 70, {5303, 203102, 203103});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[eID].Name = "Elite Amazon Warrior";
-        civ.Units[eID].LanguageDLLName = 5806;
-        civ.Units[eID].LanguageDLLCreation = 6806;
-        civ.Units[eID].LanguageDLLHelp = 106806;
         civ.Units[uuID].Creatable.ResourceCosts[0].Amount = 50;
         civ.Units[uuID].Creatable.ResourceCosts[1].Amount = 15;
         civ.Units[eID].Creatable.ResourceCosts[0].Amount = 50;
@@ -1717,7 +1756,7 @@ void Civbuilder::createNewUnits() {
         civ.Units[eID].Speed = 1.2;
     }
     // Amazon Archer
-    createUU(UU_AMAZON_ARCHER, 850, "Amazon Archer", {600, 0, 0, 400}, 60, 7614);
+    createUU(UU_AMAZON_ARCHER, 850, "Amazon Archer", {600, 0, 0, 400}, 60, {5304, 203104, 203151});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     this->unitClasses["footArcher"].push_back(uuID);
@@ -1727,12 +1766,10 @@ void Civbuilder::createNewUnits() {
     animal_bonus.Amount = 5;
     for (Civ &civ : this->df->Civs) {
         civ.Units[eID].Name = "Elite Amazon Archer";
-        civ.Units[eID].LanguageDLLName = 5807;
-        civ.Units[eID].LanguageDLLCreation = 6807;
-        civ.Units[eID].LanguageDLLHelp = 105807;
         civ.Units[uuID].Type50.Armours[2].Amount = 0;
         civ.Units[eID].Type50.Armours[2].Amount = 0;
         civ.Units[uuID].Creatable.DisplayedPierceArmour = 0;
+        civ.Units[eID].Creatable.DisplayedPierceArmour = 0;
         civ.Units[uuID].Type50.Attacks[2].Class = 10;
         civ.Units[uuID].Type50.Attacks[2].Amount = 5;
         civ.Units[uuID].Type50.Attacks.push_back(animal_bonus);
@@ -1753,14 +1790,11 @@ void Civbuilder::createNewUnits() {
         civ.Units[eID].Creatable.ResourceCosts[1].Amount = 35;
     }
     // Iroquois Warrior
-    createUU(UU_IROQUOIS_WARRIOR, 1374, "Iroquois Warrior", {800, 0, 0, 700}, 70, 7615);
+    createUU(UU_IROQUOIS_WARRIOR, 1374, "Iroquois Warrior", {800, 0, 0, 700}, 70, {5011, 203152, 203201});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[eID].Name = "EIRWAR";
-        civ.Units[eID].LanguageDLLName = 5808;
-        civ.Units[eID].LanguageDLLCreation = 6808;
-        civ.Units[eID].LanguageDLLHelp = 105808;
         civ.Units[uuID].Type50.Attacks[1].Amount = 5;
         civ.Units[eID].Type50.Attacks[1].Amount = 10;
         unit::AttackOrArmor castle_bonus = unit::AttackOrArmor();
@@ -1786,15 +1820,12 @@ void Civbuilder::createNewUnits() {
         civ.Units[eID].HitPoints = 80;
     }
     // Varangian Guard
-    createUU(UU_VARANGIAN_GUARD, 1681, "Varangian Guard", {900, 0, 0, 900}, 90, 7616);
+    createUU(UU_VARANGIAN_GUARD, 1681, "Varangian Guard", {900, 0, 0, 900}, 90, {203202, 203251, 203252});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "VARANG";
         civ.Units[eID].Name = "EVARANG";
-        civ.Units[eID].LanguageDLLName = 5809;
-        civ.Units[eID].LanguageDLLCreation = 6809;
-        civ.Units[eID].LanguageDLLHelp = 105809;
         civ.Units[uuID].Creatable.HeroMode = 0;
         civ.Units[eID].Creatable.HeroMode = 0;
         civ.Units[uuID].HitPoints = 80;
@@ -1824,15 +1855,12 @@ void Civbuilder::createNewUnits() {
     }
     setUnitCosts(this->df, {uuID, eID}, {70, 0, 0, 45});
     // Gendarme
-    createUU(UU_GENDARME, 1281, "Gendarme", {1000, 0, 0, 850}, 110, 7617);
+    createUU(UU_GENDARME, 1281, "Gendarme", {1000, 0, 0, 850}, 110, {203253, 203301, 203302});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "GENDARME";
         civ.Units[eID].Name = "EGENDARME";
-        civ.Units[eID].LanguageDLLName = 5810;
-        civ.Units[eID].LanguageDLLCreation = 6810;
-        civ.Units[eID].LanguageDLLHelp = 105810;
         civ.Units[uuID].HitPoints = 75;
         civ.Units[eID].HitPoints = 100;
         civ.Units[uuID].Speed = 1.3;
@@ -1844,15 +1872,12 @@ void Civbuilder::createNewUnits() {
     setCombatStats(this->df, uuID, {{4, 10}}, {{3, 5}, {4, 5}, {8, 0}, {19, 0}});
     setCombatStats(this->df, eID, {{4, 13}}, {{3, 7}, {4, 7}, {8, 0}, {19, 0}});
     // Cuahchiqueh
-    createUU(UU_CUAHCHIQUEH, 1067, "Cuahchiqueh", {600, 0, 0, 900}, 60, 7618);
+    createUU(UU_CUAHCHIQUEH, 1067, "Cuahchiqueh", {600, 0, 0, 900}, 60, {203351, 203352, 203401});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "CCQ";
         civ.Units[eID].Name = "ECCQ";
-        civ.Units[eID].LanguageDLLName = 5811;
-        civ.Units[eID].LanguageDLLCreation = 6811;
-        civ.Units[eID].LanguageDLLHelp = 105811;
         civ.Units[uuID].HitPoints = 80;
         civ.Units[eID].HitPoints = 105;
         civ.Units[uuID].Type50.ReloadTime = 0.9;
@@ -1865,18 +1890,15 @@ void Civbuilder::createNewUnits() {
         civ.Units[eID].Speed = 1.1;
     }
     setUnitCosts(this->df, {uuID, eID}, {40, 0, 0, 30});
-    setCombatStats(this->df, uuID, {{29, 5}, {21, 1}, {1, 5}, {4, 6}, {8, 0}, {32, 5}}, {{4, 1}, {3, -1}, {19, 0}});
-    setCombatStats(this->df, eID, {{29, 7}, {21, 1}, {1, 5}, {4, 8}, {8, 0}, {32, 5}}, {{4, 1}, {3, -1}, {19, 0}});
+    setCombatStats(this->df, uuID, {{29, 5}, {21, 1}, {1, 5}, {4, 6}, {8, 0}, {32, 5}}, {{4, 1}, {3, 0}, {19, 0}});
+    setCombatStats(this->df, eID, {{29, 7}, {21, 1}, {1, 5}, {4, 8}, {8, 0}, {32, 5}}, {{4, 1}, {3, 0}, {19, 0}});
     // Ritterbruder
-    createUU(UU_RITTERBRUDER, 1727, "Ritterbruder", {850, 0, 0, 850}, 60, 7619);
+    createUU(UU_RITTERBRUDER, 1727, "Ritterbruder", {850, 0, 0, 850}, 60, {203402, 203451, 203452});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "SUPERTEUTONIC";
         civ.Units[eID].Name = "ESUPERTEUTONIC";
-        civ.Units[eID].LanguageDLLName = 5812;
-        civ.Units[eID].LanguageDLLCreation = 6812;
-        civ.Units[eID].LanguageDLLHelp = 105812;
         civ.Units[uuID].HitPoints = 125;
         civ.Units[eID].HitPoints = 150;
         civ.Units[uuID].Speed = 1.3;
@@ -1888,15 +1910,12 @@ void Civbuilder::createNewUnits() {
     setCombatStats(this->df, uuID, {{4, 11}}, {{3, 1}, {4, 6}, {8, 0}, {19, 0}});
     setCombatStats(this->df, eID, {{4, 13}}, {{3, 2}, {4, 11}, {8, 0}, {19, 0}});
     // Kazak
-    createUU(UU_KAZAK, 1269, "Kazak", {0, 1100, 0, 500}, 70, 7620);
+    createUU(UU_KAZAK, 1269, "Kazak", {0, 1100, 0, 500}, 70, {203501, 203502, 203503});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "KAZAK";
         civ.Units[eID].Name = "EKAZAK";
-        civ.Units[eID].LanguageDLLName = 5813;
-        civ.Units[eID].LanguageDLLCreation = 6813;
-        civ.Units[eID].LanguageDLLHelp = 105813;
         civ.Units[uuID].HitPoints = 80;
         civ.Units[eID].HitPoints = 100;
         civ.Units[uuID].Speed = 1.35;
@@ -1926,15 +1945,12 @@ void Civbuilder::createNewUnits() {
     monkPowerUpTask.ClassID = -1;
     monkPowerUpTask.UnitID = 1811;
     monkPowerUpTasks.push_back(monkPowerUpTask);
-    createUU(UU_SZLACHCIC, 1721, "Szlachcic", {750, 0, 0, 650}, 60, 7621);
+    createUU(UU_SZLACHCIC, 1721, "Szlachcic", {750, 0, 0, 650}, 60, {203551, 203552, 203601});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "SZLACH";
         civ.Units[eID].Name = "ESZLACH";
-        civ.Units[eID].LanguageDLLName = 5814;
-        civ.Units[eID].LanguageDLLCreation = 6814;
-        civ.Units[eID].LanguageDLLHelp = 105814;
         civ.Units[uuID].HitPoints = 115;
         civ.Units[eID].HitPoints = 145;
         setTrainTime(civ.Units[uuID].Creatable, 18);
@@ -1950,15 +1966,12 @@ void Civbuilder::createNewUnits() {
     setCombatStats(this->df, uuID, {{4, 10}}, {{4, 4}, {3, 1}, {8, 0}, {19, 0}});
     setCombatStats(this->df, eID, {{4, 12}}, {{4, 5}, {3, 2}, {8, 0}, {19, 0}});
     // Cuirassier
-    createUU(UU_CUIRASSIER, 1186, "Cuirassier", {650, 0, 0, 800}, 60, 7622);
+    createUU(UU_CUIRASSIER, 1186, "Cuirassier", {650, 0, 0, 800}, 60, {203602, 203603, 203651});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "CHEVAL";
         civ.Units[eID].Name = "ECHEVAL";
-        civ.Units[eID].LanguageDLLName = 5815;
-        civ.Units[eID].LanguageDLLCreation = 6815;
-        civ.Units[eID].LanguageDLLHelp = 105815;
         civ.Units[uuID].Speed = 1.55;
         civ.Units[eID].Speed = 1.55;
         civ.Units[uuID].HitPoints = 50;
@@ -1981,15 +1994,12 @@ void Civbuilder::createNewUnits() {
         camelPowerUpTask.WorkRange = 3;
         camelPowerUpTasks.push_back(camelPowerUpTask);
     }
-    createUU(UU_RAJPUT, 1184, "Rajput", {750, 0, 0, 750}, 55, 7623);
+    createUU(UU_RAJPUT, 1184, "Rajput", {750, 0, 0, 750}, 55, {203652, 203653, 203654});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "RAJPUT";
         civ.Units[eID].Name = "ERAJPUT";
-        civ.Units[eID].LanguageDLLName = 5816;
-        civ.Units[eID].LanguageDLLCreation = 6816;
-        civ.Units[eID].LanguageDLLHelp = 105816;
         civ.Units[uuID].Speed = 1.52;
         civ.Units[eID].Speed = 1.52;
         civ.Units[uuID].HitPoints = 95;
@@ -2007,15 +2017,12 @@ void Civbuilder::createNewUnits() {
     setCombatStats(this->df, uuID, {{4, 9}}, {{4, 0}, {3, 1}, {8, 0}, {19, 0}});
     setCombatStats(this->df, eID, {{4, 11}}, {{4, 0}, {3, 2}, {8, 0}, {19, 0}});
     // Seljuk Archer
-    createUU(UU_SELJUK_ARCHER, 943, "Seljuk Archer", {0, 800, 0, 700}, 65, 7624);
+    createUU(UU_SELJUK_ARCHER, 943, "Seljuk Archer", {0, 800, 0, 700}, 65, {204153, 204203, 204303});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "SELJUK";
         civ.Units[eID].Name = "ESELJUK";
-        civ.Units[eID].LanguageDLLName = 5817;
-        civ.Units[eID].LanguageDLLCreation = 6817;
-        civ.Units[eID].LanguageDLLHelp = 105817;
         civ.Units[uuID].Speed = 1.4;
         civ.Units[eID].Speed = 1.4;
         civ.Units[uuID].HitPoints = 50;
@@ -2031,15 +2038,12 @@ void Civbuilder::createNewUnits() {
     setCombatStats(this->df, uuID, {{3, 7}}, {{28, 0}, {4, -2}, {3, 0}, {15, 0}, {8, 0}, {19, 0}});
     setCombatStats(this->df, eID, {{3, 9}}, {{28, 0}, {4, -2}, {3, 1}, {15, 0}, {8, 0}, {19, 0}});
     // Numidian Javelinman
-    createUU(UU_NUMIDIAN_JAVELINMAN, 1036, "Numidian Javelinman", {0, 600, 0, 400}, 45, 7625);
+    createUU(UU_NUMIDIAN_JAVELINMAN, 1036, "Numidian Javelinman", {0, 600, 0, 400}, 45, {204304, 204353, 204403});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "NUMIDIAN";
         civ.Units[eID].Name = "ENUMIDIAN";
-        civ.Units[eID].LanguageDLLName = 5818;
-        civ.Units[eID].LanguageDLLCreation = 6818;
-        civ.Units[eID].LanguageDLLHelp = 105818;
         civ.Units[uuID].HitPoints = 65;
         civ.Units[eID].HitPoints = 80;
         setTrainTime(civ.Units[uuID].Creatable, 17);
@@ -2054,15 +2058,12 @@ void Civbuilder::createNewUnits() {
     this->unitClasses["skirmisher"].push_back(uuID);
     this->unitClasses["skirmisher"].push_back(eID);
     // Sosso Guard
-    createUU(UU_SOSSO_GUARD, 1574, "Sosso Guard", {1000, 0, 0, 700}, 65, 7626);
+    createUU(UU_SOSSO_GUARD, 1574, "Sosso Guard", {1000, 0, 0, 700}, 65, {204453, 204454, 204553});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "SOSSOG";
         civ.Units[eID].Name = "ESOSSOG";
-        civ.Units[eID].LanguageDLLName = 5819;
-        civ.Units[eID].LanguageDLLCreation = 6819;
-        civ.Units[eID].LanguageDLLHelp = 105819;
         civ.Units[uuID].HitPoints = 60;
         civ.Units[eID].HitPoints = 75;
         setTrainTime(civ.Units[uuID].Creatable, 12);
@@ -2076,15 +2077,12 @@ void Civbuilder::createNewUnits() {
     this->unitClasses["spear"].push_back(uuID);
     this->unitClasses["spear"].push_back(eID);
     // Swiss Pikeman
-    createUU(UU_SWISS_PIKEMAN, 892, "Swiss Pikeman", {600, 0, 0, 1200}, 45, 7627);
+    createUU(UU_SWISS_PIKEMAN, 892, "Swiss Pikeman", {600, 0, 0, 1200}, 45, {204604, 205101, 205102});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "SWISSPIKE";
         civ.Units[eID].Name = "ESWISSPIKE";
-        civ.Units[eID].LanguageDLLName = 5856;
-        civ.Units[eID].LanguageDLLCreation = 6856;
-        civ.Units[eID].LanguageDLLHelp = 106856;
         civ.Units[uuID].HitPoints = 80;
         civ.Units[eID].HitPoints = 95;
         civ.Units[uuID].Speed = 0.9;
@@ -2102,16 +2100,12 @@ void Civbuilder::createNewUnits() {
     this->unitClasses["spear"].push_back(uuID);
     this->unitClasses["spear"].push_back(eID);
     // Headhunter
-    createUU(UU_HEADHUNTER, 1673, "Headhunter", {400, 0, 0, 300}, 50, 7628);
+    createUU(UU_HEADHUNTER, 1673, "Headhunter", {400, 0, 0, 300}, 50, {205103, 205104, 205151});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "BOUNTY";
         civ.Units[eID].Name = "EBOUNTY";
-        civ.Units[uuID].LanguageDLLHelp = 105478;
-        civ.Units[eID].LanguageDLLName = 5821;
-        civ.Units[eID].LanguageDLLCreation = 6821;
-        civ.Units[eID].LanguageDLLHelp = 105821;
         civ.Units[uuID].HitPoints = 60;
         civ.Units[eID].HitPoints = 65;
         civ.Units[uuID].Speed = 1.33;
@@ -2134,15 +2128,12 @@ void Civbuilder::createNewUnits() {
         civ.Units[eID].Creatable.ResourceCosts[1].Flag = 1;
     }
     // Teulu
-    createUU(UU_TEULU, 1683, "Teulu", {600, 0, 0, 550}, 45, 7629);
+    createUU(UU_TEULU, 1683, "Teulu", {600, 0, 0, 550}, 45, {205152, 205201, 205202});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "TEULU";
         civ.Units[eID].Name = "ETEULU";
-        civ.Units[eID].LanguageDLLName = 5822;
-        civ.Units[eID].LanguageDLLCreation = 6822;
-        civ.Units[eID].LanguageDLLHelp = 105822;
         civ.Units[uuID].HitPoints = 70;
         civ.Units[eID].HitPoints = 85;
         setTrainTime(civ.Units[uuID].Creatable, 10);
@@ -2158,37 +2149,31 @@ void Civbuilder::createNewUnits() {
     setCombatStats(this->df, uuID, {{4, 10}}, {{1, 0}, {4, 0}, {3, 1}, {19, 0}});
     setCombatStats(this->df, eID, {{4, 12}}, {{1, 0}, {4, 0}, {3, 1}, {19, 0}});
     // Maillotins
-    createUU(UU_MAILLOTINS, 1685, "Maillotins", {950, 0, 0, 250}, 35, 7630);
+    createUU(UU_MAILLOTINS, 1685, "Maillotins", {950, 0, 0, 250}, 35, {205204, 205251, 205252});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "GHALMARAZ";
         civ.Units[eID].Name = "EGHALMARAZ";
-        civ.Units[eID].LanguageDLLName = 5823;
-        civ.Units[eID].LanguageDLLCreation = 6823;
-        civ.Units[eID].LanguageDLLHelp = 105823;
         civ.Units[uuID].HitPoints = 40;
         civ.Units[eID].HitPoints = 40;
         setTrainTime(civ.Units[uuID].Creatable, 8);
         setTrainTime(civ.Units[eID].Creatable, 8);
         civ.Units[uuID].Speed = 0.9;
         civ.Units[eID].Speed = 0.9;
-        civ.Units[uuID].Type50.DisplayedReloadTime = 4;
-        civ.Units[eID].Type50.DisplayedReloadTime = 4;
+        civ.Units[uuID].Type50.DisplayedReloadTime = 2;
+        civ.Units[eID].Type50.DisplayedReloadTime = 2;
     }
     setUnitCosts(this->df, {uuID, eID}, {90, 0, 0, 10});
     setCombatStats(this->df, uuID, {{4, 20}}, {{1, 0}, {4, 0}, {3, 3}, {19, 0}});
     setCombatStats(this->df, eID, {{4, 27}}, {{1, 0}, {4, 0}, {3, 5}, {19, 0}});
     // Hashashin
-    createUU(UU_HASHASHIN, 1035, "Hashashin", {500, 0, 0, 1250}, 60, 7631);
+    createUU(UU_HASHASHIN, 1035, "Hashashin", {500, 0, 0, 1250}, 60, {205253, 205301, 205302});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "STONERS";
         civ.Units[eID].Name = "ESTONERS";
-        civ.Units[eID].LanguageDLLName = 5824;
-        civ.Units[eID].LanguageDLLCreation = 6824;
-        civ.Units[eID].LanguageDLLHelp = 105824;
         civ.Units[uuID].HitPoints = 85;
         civ.Units[eID].HitPoints = 105;
         setTrainTime(civ.Units[uuID].Creatable, 14);
@@ -2200,15 +2185,12 @@ void Civbuilder::createNewUnits() {
     setCombatStats(this->df, uuID, {{4, 12}, {19, 8}, {36, 25}}, {{4, 1}, {3, 1}, {8, 0}, {19, 0}});
     setCombatStats(this->df, eID, {{4, 14}, {19, 12}, {36, 50}}, {{4, 1}, {3, 1}, {8, 0}, {19, 0}});
     // Highlander
-    createUU(UU_HIGHLANDER, 453, "Highlander", {850, 0, 0, 700}, 65, 7632);
+    createUU(UU_HIGHLANDER, 453, "Highlander", {850, 0, 0, 700}, 65, {205351, 205352, 205401});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "CHAD";
         civ.Units[eID].Name = "ECHAD";
-        civ.Units[eID].LanguageDLLName = 5825;
-        civ.Units[eID].LanguageDLLCreation = 6825;
-        civ.Units[eID].LanguageDLLHelp = 105825;
         civ.Units[uuID].HitPoints = 60;
         civ.Units[eID].HitPoints = 75;
         setTrainTime(civ.Units[uuID].Creatable, 13);
@@ -2220,15 +2202,12 @@ void Civbuilder::createNewUnits() {
     setCombatStats(this->df, uuID, {{4, 9}, {1, 5}, {8, 5}, {32, 5}}, {{4, 1}, {3, 1}, {1, 0}, {19, 0}});
     setCombatStats(this->df, eID, {{4, 13}, {1, 6}, {8, 6}, {32, 6}}, {{4, 1}, {3, 1}, {1, 0}, {19, 0}});
     // Stradiot
-    createUU(UU_STRADIOT, 1677, "Stradiot", {800, 0, 0, 850}, 65, 7633);
+    createUU(UU_STRADIOT, 1677, "Stradiot", {800, 0, 0, 850}, 65, {205402, 205404, 205451});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "STRADIOT";
         civ.Units[eID].Name = "ESTRADIOT";
-        civ.Units[eID].LanguageDLLName = 5826;
-        civ.Units[eID].LanguageDLLCreation = 6826;
-        civ.Units[eID].LanguageDLLHelp = 105826;
         civ.Units[uuID].Type50.MaxRange = 1;
         civ.Units[eID].Type50.MaxRange = 1;
         civ.Units[uuID].Type50.DisplayedRange = 1;
@@ -2244,15 +2223,12 @@ void Civbuilder::createNewUnits() {
     setCombatStats(this->df, uuID, {{4, 9}, {8, 4}}, {{8, 0}, {4, 0}, {3, 0}, {19, 0}});
     setCombatStats(this->df, eID, {{4, 12}, {8, 6}}, {{8, 0}, {4, 1}, {3, 1}, {19, 0}});
     // Ahosi
-    createUU(UU_AHOSI, 1066, "Ahosi", {450, 0, 0, 350}, 40, 7634);
+    createUU(UU_AHOSI, 1066, "Ahosi", {450, 0, 0, 350}, 40, {205452, 205501, 205502});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "AHOSI";
         civ.Units[eID].Name = "EAHOSI";
-        civ.Units[eID].LanguageDLLName = 5827;
-        civ.Units[eID].LanguageDLLCreation = 6827;
-        civ.Units[eID].LanguageDLLHelp = 105827;
         civ.Units[uuID].HitPoints = 45;
         civ.Units[eID].HitPoints = 55;
         setTrainTime(civ.Units[uuID].Creatable, 9);
@@ -2304,17 +2280,12 @@ void Civbuilder::createNewUnits() {
     landsknechtPowerUpTask.WorkRange = 5;
     landsknechtPowerUpTask.TargetDiplomacy = 4;
     landsknechtPowerUpTasks.push_back(landsknechtPowerUpTask);
-    createUU(UU_LANDSKNECHT, 439, "Landsknecht", {850, 0, 0, 650}, 60, 7635);
+    createUU(UU_LANDSKNECHT, 439, "Landsknecht", {850, 0, 0, 650}, 60, {205503, 205504, 205551});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "GOALS";
         civ.Units[eID].Name = "EGOALS";
-        civ.Units[uuID].LanguageDLLCreation = 6780;
-        civ.Units[uuID].LanguageDLLHelp = 105780;
-        civ.Units[eID].LanguageDLLName = 5828;
-        civ.Units[eID].LanguageDLLCreation = 6828;
-        civ.Units[eID].LanguageDLLHelp = 105828;
         civ.Units[uuID].HitPoints = 45;
         civ.Units[eID].HitPoints = 55;
         setTrainTime(civ.Units[uuID].Creatable, 11);
@@ -2331,17 +2302,12 @@ void Civbuilder::createNewUnits() {
     setCombatStats(this->df, uuID, {{4, 12}, {21, 2}}, {{1, 3}, {4, 1}, {3, 0}, {19, 0}});
     setCombatStats(this->df, eID, {{4, 14}, {21, 2}}, {{1, 3}, {4, 1}, {3, 0}, {19, 0}});
     // Clibinarii
-    createUU(UU_CLIBINARII, 932, "Clibinarii", {950, 0, 0, 850}, 65, 7636);
+    createUU(UU_CLIBINARII, 932, "Clibinarii", {950, 0, 0, 850}, 65, {205552, 206105, 206153});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "CLIBS";
         civ.Units[eID].Name = "ECLIBS";
-        civ.Units[uuID].LanguageDLLCreation = 6781;
-        civ.Units[eID].LanguageDLLHelp = 105781;
-        civ.Units[eID].LanguageDLLName = 5829;
-        civ.Units[eID].LanguageDLLCreation = 6829;
-        civ.Units[eID].LanguageDLLHelp = 105829;
         civ.Units[uuID].HitPoints = 140;
         civ.Units[eID].HitPoints = 180;
         setTrainTime(civ.Units[uuID].Creatable, 30);
@@ -2353,15 +2319,12 @@ void Civbuilder::createNewUnits() {
     setCombatStats(this->df, uuID, {{4, 15}}, {{8, 0}, {3, 2}, {4, 2}, {19, 0}});
     setCombatStats(this->df, eID, {{4, 19}}, {{8, 0}, {3, 3}, {4, 3}, {19, 0}});
     // Silahtar
-    createUU(UU_SILAHTAR, 1267, "Silahtar", {0, 1100, 0, 650}, 75, 7637);
+    createUU(UU_SILAHTAR, 1267, "Silahtar", {0, 1100, 0, 650}, 75, {206203, 206303, 206353});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "NTWFTW";
         civ.Units[eID].Name = "ENTWFTW";
-        civ.Units[eID].LanguageDLLName = 5830;
-        civ.Units[eID].LanguageDLLCreation = 6830;
-        civ.Units[eID].LanguageDLLHelp = 105830;
         civ.Units[uuID].HitPoints = 60;
         civ.Units[eID].HitPoints = 80;
         setTrainTime(civ.Units[uuID].Creatable, 34);
@@ -2375,15 +2338,12 @@ void Civbuilder::createNewUnits() {
     setCombatStats(this->df, uuID, {{3, 6}, {1, 3}, {32, 3}}, {{28, 0}, {15, 0}, {8, 0}, {19, 2}, {4, 1}, {3, 0}});
     setCombatStats(this->df, eID, {{3, 8}, {1, 6}, {32, 6}}, {{28, 0}, {15, 0}, {8, 0}, {19, 2}, {4, 2}, {3, 1}});
     // Jaridah
-    createUU(UU_JARIDAH, 777, "Jaridah", {900, 0, 0, 450}, 60, 7638);
+    createUU(UU_JARIDAH, 777, "Jaridah", {900, 0, 0, 450}, 60, {206403, 206453, 206553});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "JARIDAH";
         civ.Units[eID].Name = "EJARIDAH";
-        civ.Units[eID].LanguageDLLName = 5831;
-        civ.Units[eID].LanguageDLLCreation = 6831;
-        civ.Units[eID].LanguageDLLHelp = 105831;
         civ.Units[uuID].HitPoints = 60;
         civ.Units[eID].HitPoints = 90;
         civ.Units[uuID].Speed = 1.48;
@@ -2395,15 +2355,12 @@ void Civbuilder::createNewUnits() {
     setCombatStats(this->df, uuID, {{4, 11}, {30, 8}, {5, 25}}, {{4, 1}, {3, 0}, {8, 12}, {19, 0}});
     setCombatStats(this->df, eID, {{4, 13}, {30, 14}, {5, 45}}, {{4, 1}, {3, 0}, {8, 16}, {19, 0}});
     // Wolf Warrior
-    createUU(UU_WOLF_WARRIOR, 702, "Wolf Warrior", {800, 0, 0, 700}, 65, 7639);
+    createUU(UU_WOLF_WARRIOR, 702, "Wolf Warrior", {800, 0, 0, 700}, 65, {207101, 207102, 207103});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "WHERE";
         civ.Units[eID].Name = "EWHERE";
-        civ.Units[eID].LanguageDLLName = 5832;
-        civ.Units[eID].LanguageDLLCreation = 6832;
-        civ.Units[eID].LanguageDLLHelp = 105832;
         civ.Units[uuID].HitPoints = 125;
         civ.Units[eID].HitPoints = 150;
         civ.Units[uuID].Speed = 1.3;
@@ -2415,15 +2372,12 @@ void Civbuilder::createNewUnits() {
     setCombatStats(this->df, uuID, {{4, 13}}, {{4, 3}, {3, 0}, {8, 0}, {19, 0}});
     setCombatStats(this->df, eID, {{4, 15}}, {{4, 5}, {3, 0}, {8, 0}, {19, 0}});
     // Warrior Monk
-    createUU(UU_WARRIOR_MONK, 1178, "Warrior Monk", {800, 0, 0, 750}, 80, 7640);
+    createUU(UU_WARRIOR_MONK, 1178, "Warrior Monk", {800, 0, 0, 750}, 80, {207201, 207202, 207301});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "NAGINATA";
         civ.Units[eID].Name = "ENAGINATA";
-        civ.Units[eID].LanguageDLLName = 5833;
-        civ.Units[eID].LanguageDLLCreation = 6833;
-        civ.Units[eID].LanguageDLLHelp = 105833;
         civ.Units[uuID].HitPoints = 30;
         civ.Units[eID].HitPoints = 40;
         civ.Units[uuID].Speed = 0.9;
@@ -2453,7 +2407,7 @@ void Civbuilder::createNewUnits() {
         civ.Units[eID].Creatable.ResourceCosts[1].Flag = 1;
     }
     // Castellan
-    createUU(UU_CASTELLAN, 1718, "Castellan", {700, 0, 0, 900}, 75, 7641);
+    createUU(UU_CASTELLAN, 1718, "Castellan", {700, 0, 0, 900}, 75, {207302, 207401, 207402});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     setUnitCosts(this->df, {uuID, eID}, {65, 0, 0, 90});
@@ -2469,10 +2423,6 @@ void Civbuilder::createNewUnits() {
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "YATHQUEEN";
         civ.Units[eID].Name = "EYATHQUEEN";
-        civ.Units[uuID].LanguageDLLHelp = 105608;
-        civ.Units[eID].LanguageDLLName = 5834;
-        civ.Units[eID].LanguageDLLCreation = 6834;
-        civ.Units[eID].LanguageDLLHelp = 105834;
         civ.Units[uuID].HitPoints = 55;
         civ.Units[eID].HitPoints = 65;
         setTrainTime(civ.Units[uuID].Creatable, 35);
@@ -2485,16 +2435,12 @@ void Civbuilder::createNewUnits() {
         civ.Units[eID].Type50.BreakOffCombat = 96;
     }
     // Wind Warrior
-    createUU(UU_WIND_WARRIOR, 749, "Wind Warrior", {600, 0, 0, 900}, 65, 7642);
+    createUU(UU_WIND_WARRIOR, 749, "Wind Warrior", {600, 0, 0, 900}, 65, {207501, 207502, 207503});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Name = "LIGHTNINGMCQUEEN";
         civ.Units[eID].Name = "ELIGHTNINGMCQUEEN";
-        civ.Units[uuID].LanguageDLLHelp = 105017;
-        civ.Units[eID].LanguageDLLName = 5835;
-        civ.Units[eID].LanguageDLLCreation = 6835;
-        civ.Units[eID].LanguageDLLHelp = 105835;
         civ.Units[uuID].Speed = 1.15;
         civ.Units[eID].Speed = 1.15;
         civ.Units[uuID].HitPoints = 55;
@@ -2577,9 +2523,7 @@ void Civbuilder::createNewUnits() {
     for (Civ &civ : this->df->Civs) {
         civ.Units[UNIT_ROYAL_LANCER] = civ.Units[1372];
         civ.Units[UNIT_ROYAL_LANCER].Name = "RSLANCER";
-        civ.Units[UNIT_ROYAL_LANCER].LanguageDLLName = 5242;
-        civ.Units[UNIT_ROYAL_LANCER].LanguageDLLCreation = 6242;
-        civ.Units[UNIT_ROYAL_LANCER].LanguageDLLHelp = 26242;
+        setUnitStrings(civ.Units[UNIT_ROYAL_LANCER], 207603);
         civ.Units[UNIT_ROYAL_LANCER].StandingGraphic = {10510, 10511};
         civ.Units[UNIT_ROYAL_LANCER].Type50.AttackGraphic = 10508;
         civ.Units[UNIT_ROYAL_LANCER].DyingGraphic = 10509;
@@ -2594,9 +2538,7 @@ void Civbuilder::createNewUnits() {
     for (Civ &civ : this->df->Civs) {
         civ.Units[UNIT_ROYAL_ELEPHANT] = civ.Units[1134];
         civ.Units[UNIT_ROYAL_ELEPHANT].Name = "RBATELE";
-        civ.Units[UNIT_ROYAL_ELEPHANT].LanguageDLLName = 5241;
-        civ.Units[UNIT_ROYAL_ELEPHANT].LanguageDLLCreation = 6241;
-        civ.Units[UNIT_ROYAL_ELEPHANT].LanguageDLLHelp = 26241;
+        setUnitStrings(civ.Units[UNIT_ROYAL_ELEPHANT], 207602);
 
         // TODO: seem wrong Shrivamsha_Rider and Genitour 
         //civ.Units[UNIT_ROYAL_ELEPHANT].StandingGraphic = {2926, -1};
@@ -2616,9 +2558,7 @@ void Civbuilder::createNewUnits() {
     for (Civ &civ : this->df->Civs) {
         civ.Units[UNIT_IMP_SCORPION] = civ.Units[542];
         civ.Units[UNIT_IMP_SCORPION].Name = "IMPBAL";
-        civ.Units[UNIT_IMP_SCORPION].LanguageDLLName = 5240;
-        civ.Units[UNIT_IMP_SCORPION].LanguageDLLCreation = 6240;
-        civ.Units[UNIT_IMP_SCORPION].LanguageDLLHelp = 26240;
+        setUnitStrings(civ.Units[UNIT_IMP_SCORPION], 207601);
         civ.Units[UNIT_IMP_SCORPION].HitPoints = 60;
         civ.Units[UNIT_IMP_SCORPION].Type50.DisplayedAttack = 18;
         civ.Units[UNIT_IMP_SCORPION].Type50.Attacks[3].Amount = 18;
@@ -2640,12 +2580,14 @@ void Civbuilder::createNewUnits() {
     for (Civ &civ : this->df->Civs) {
         civ.Units[UNIT_MILL_COW] = civ.Units[705];
         civ.Units[UNIT_MILL_COW].Name = "BABY";
+        setUnitStrings(civ.Units[UNIT_MILL_COW], 209201);
         setTrainLocation(civ.Units[UNIT_MILL_COW].Creatable, 68, 2);
         civ.Units[UNIT_MILL_COW].Creatable.ResourceCosts[0].Type = 3;
         civ.Units[UNIT_MILL_COW].Creatable.ResourceCosts[0].Amount = 10;
 
         civ.Units[UNIT_PASTURE_COW] = civ.Units[705];
         civ.Units[UNIT_PASTURE_COW].Name = "BIGBABY";
+        setUnitStrings(civ.Units[UNIT_PASTURE_COW], 209201);
         setTrainLocation(civ.Units[UNIT_PASTURE_COW].Creatable, 1889, 2);
         civ.Units[UNIT_PASTURE_COW].Creatable.ResourceCosts[0].Type = 3;
         civ.Units[UNIT_PASTURE_COW].Creatable.ResourceCosts[0].Amount = 10;
@@ -2776,7 +2718,7 @@ void Civbuilder::createUniqueTechs() {
     e.EffectCommands.push_back(createEC(5, -1, 13, 10, 0.75));
     e.EffectCommands.push_back(createEC(5, -1, 55, 10, 0.75));
     e.EffectCommands.push_back(createEC(5, -1, 54, 10, 0.75));
-    createUT(39, 0, e, "Deconstruction", {0, 500, 0, 500}, 60, 7500);
+    createUT(39, 0, e, "Deconstruction", {0, 500, 0, 500}, 60, 201101);
 
     // Obsidian Arrows
     e.EffectCommands.clear();
@@ -2786,7 +2728,7 @@ void Civbuilder::createUniqueTechs() {
     for (int i = 0; i < this->unitClasses["archerLine"].size(); i++) {
         e.EffectCommands.push_back(createEC(4, this->unitClasses["archerLine"][i], -1, 9, amountTypetoD(6, 21)));
     }
-    createUT(40, 0, e, "Obsidian Arrows", {300, 0, 0, 300}, 40, 7501);
+    createUT(40, 0, e, "Obsidian Arrows", {300, 0, 0, 300}, 40, 201102);
 
     // Tortoise Engineers
     e.EffectCommands.clear();
@@ -2794,7 +2736,7 @@ void Civbuilder::createUniqueTechs() {
     for (int i = 0; i < this->unitClasses["ram"].size(); i++) {
         e.EffectCommands.push_back(createEC(5, this->unitClasses["ram"][i], -1, 101, 0.5));
     }
-    createUT(41, 0, e, "Tortoise Engineers", {0, 100, 0, 200}, 30, 7502);
+    createUT(41, 0, e, "Tortoise Engineers", {0, 100, 0, 200}, 30, 201103);
 
     // Panoply
     e.EffectCommands.clear();
@@ -2802,7 +2744,7 @@ void Civbuilder::createUniqueTechs() {
     e.EffectCommands.push_back(createEC(4, -1, 6, 8, amountTypetoD(1, 3)));
     e.EffectCommands.push_back(createEC(4, -1, 6, 8, amountTypetoD(1, 4)));
     e.EffectCommands.push_back(createEC(4, -1, 6, 9, amountTypetoD(1, 4)));
-    createUT(42, 0, e, "Panoply", {300, 0, 0, 200}, 50, 7507);
+    createUT(42, 0, e, "Panoply", {300, 0, 0, 200}, 50, 201202);
 
     // Clout Archery
     e.EffectCommands.clear();
@@ -2810,7 +2752,7 @@ void Civbuilder::createUniqueTechs() {
     e.EffectCommands.push_back(createEC(5, 87, -1, 13, 1.5));
     e.EffectCommands.push_back(createEC(5, 10, -1, 13, 1.5));
     e.EffectCommands.push_back(createEC(5, 14, -1, 13, 1.5));
-    createUT(43, 0, e, "Clout Archery", {0, 150, 0, 250}, 40, 7508);
+    createUT(43, 0, e, "Clout Archery", {0, 150, 0, 250}, 40, 201251);
 
     // Lamellar Armour
     e.EffectCommands.clear();
@@ -2821,7 +2763,7 @@ void Civbuilder::createUniqueTechs() {
         e.EffectCommands.push_back(createEC(4, this->unitClasses["camel"][i], -1, 8, amountTypetoD(2, 4)));
         e.EffectCommands.push_back(createEC(4, this->unitClasses["camel"][i], -1, 8, amountTypetoD(1, 3)));
     }
-    createUT(39, 1, e, "Lamellar Armour", {0, 500, 0, 500}, 40, 7503);
+    createUT(39, 1, e, "Lamellar Armour", {0, 500, 0, 500}, 40, 201104);
 
     // Field Repairmen
     e.EffectCommands.clear();
@@ -2829,13 +2771,13 @@ void Civbuilder::createUniqueTechs() {
     for (int i = 0; i < this->unitClasses["ram"].size(); i++) {
         e.EffectCommands.push_back(createEC(4, this->unitClasses["ram"][i], -1, 109, 20));
     }
-    createUT(40, 1, e, "Field Repairmen", {0, 350, 0, 650}, 80, 7504);
+    createUT(40, 1, e, "Field Repairmen", {0, 350, 0, 650}, 80, 201151);
 
     // Golden Age
     e.EffectCommands.clear();
     e.Name = "Golden Age";
     e.EffectCommands.push_back(createEC(5, -1, 3, 13, 1.1));
-    createUT(41, 1, e, "Golden Age", {0, 0, 300, 600}, 90, 7505);
+    createUT(41, 1, e, "Golden Age", {0, 0, 300, 600}, 90, 201152);
 
     // Villager's Revenge
     e.EffectCommands.clear();
@@ -2860,7 +2802,7 @@ void Civbuilder::createUniqueTechs() {
     }
     // e.EffectCommands.push_back(createEC(0, -1, 4, 57, vilspear));
     e.EffectCommands.push_back(createEC(0, -1, 4, 66, vilspear));
-    createUT(42, 1, e, "Villager's Revenge", {500, 0, 0, 250}, 40, 7506);
+    createUT(42, 1, e, "Villager's Revenge", {500, 0, 0, 250}, 40, 201201);
     this->duplicationUnits.push_back({93, this->vilspear, this->vilpike});
     this->duplicationUnits.push_back({358, this->vilpike, this->vilhalb});
     this->duplicationUnits.push_back({359, this->vilhalb, -1});
@@ -2873,7 +2815,7 @@ void Civbuilder::createUniqueTechs() {
         e.EffectCommands.push_back(createEC(0, this->unitClasses["ram"][i], -1, 105, 0));
         e.EffectCommands.push_back(createEC(4, this->unitClasses["ram"][i], -1, 104, 75));
     }
-    createUT(43, 1, e, "Gate Crashing", {0, 600, 0, 700}, 60, 7509);
+    createUT(43, 1, e, "Gate Crashing", {0, 600, 0, 700}, 60, 201252);
 
     // Replaceable Parts
     e.EffectCommands.clear();
@@ -2883,7 +2825,7 @@ void Civbuilder::createUniqueTechs() {
         e.EffectCommands.push_back(createEC(4, -1, siegeClasses[i], 8, amountTypetoD(1, 4)));
     }
     e.EffectCommands.push_back(createEC(6, 270, -1, -1, 0));
-    createUT(53, 0, e, "Replaceable Parts", {0, 400, 0, 250}, 35, 7510);
+    createUT(53, 0, e, "Replaceable Parts", {0, 400, 0, 250}, 35, 201301);
 
     // Pila
     e.EffectCommands.clear();
@@ -2891,7 +2833,7 @@ void Civbuilder::createUniqueTechs() {
     for (int i = 0; i < this->unitClasses["skirmisher"].size(); i++) {
         e.EffectCommands.push_back(createEC(4, this->unitClasses["skirmisher"][i], -1, 63, 4));
     }
-    createUT(50, 1, e, "Pila", {700, 0, 0, 600}, 75, 7511);
+    createUT(50, 1, e, "Pila", {700, 0, 0, 600}, 75, 201302);
 
     // Enlistment
     e.EffectCommands.clear();
@@ -2899,13 +2841,13 @@ void Civbuilder::createUniqueTechs() {
     e.EffectCommands.push_back(createEC(0, -1, 6, 110, -0.85));
     e.EffectCommands.push_back(createEC(0, 1123, -1, 110, -0.425));
     e.EffectCommands.push_back(createEC(0, 1125, -1, 110, -0.425));
-    createUT(51, 1, e, "Enlistment", {700, 0, 0, 300}, 55, 7512);
+    createUT(51, 1, e, "Enlistment", {700, 0, 0, 300}, 55, 201351);
 
     // Marshalled Hunters
     e.EffectCommands.clear();
     e.Name = "Marshalled Hunters";
     e.EffectCommands.push_back(createEC(0, -1, 0, 110, -0.85));
-    createUT(52, 1, e, "Marshalled Hunters", {750, 0, 0, 250}, 50, 7513);
+    createUT(52, 1, e, "Marshalled Hunters", {750, 0, 0, 250}, 50, 201352);
 
     // Shigeto Yumi
     e.EffectCommands.clear();
@@ -2920,7 +2862,7 @@ void Civbuilder::createUniqueTechs() {
             e.EffectCommands.push_back(createEC(4, this->unitClasses["unique"][i], -1, 9, amountTypetoD(6, 19)));
         }
     }
-    createUT(53, 1, e, "Shigeto Yumi", {750, 0, 0, 350}, 75, 7514);
+    createUT(53, 1, e, "Shigeto Yumi", {750, 0, 0, 350}, 75, 201401);
 }
 
 void Civbuilder::createCivBonuses() {
@@ -2935,10 +2877,7 @@ void Civbuilder::createCivBonuses() {
 
     Tech t = Tech();
     t.Name = "Imperial Scorpion";
-    t.LanguageDLLName = 7600;
-    t.LanguageDLLDescription = 8600;
-    t.LanguageDLLHelp = 28600;
-    t.LanguageDLLTechTree = 17600;
+    setTechStrings(t, 201402);
     t.RequiredTechs.push_back(239);
     t.RequiredTechCount = 1;
     t.ResourceCosts[0].Type = 0;
@@ -2963,10 +2902,7 @@ void Civbuilder::createCivBonuses() {
 
     t = Tech();
     t.Name = "Royal Battle Elephant";
-    t.LanguageDLLName = 7601;
-    t.LanguageDLLDescription = 8601;
-    t.LanguageDLLHelp = 28601;
-    t.LanguageDLLTechTree = 7601; // TODO does not exist?
+    setTechStrings(t, 208104);
     t.RequiredTechCount = 1;
     t.RequiredTechs.push_back(631);
     t.ResourceCosts[0].Type = 0;
@@ -2992,10 +2928,7 @@ void Civbuilder::createCivBonuses() {
 
     t = Tech();
     t.Name = "Royal Lancer";
-    t.LanguageDLLName = 7602;
-    t.LanguageDLLDescription = 8602;
-    t.LanguageDLLHelp = 28602;
-    t.LanguageDLLTechTree = 7602;
+    setTechStrings(t, 208151);
     t.RequiredTechs.push_back(715);
     t.RequiredTechCount = 1;
     t.ResourceCosts[0].Type = 0;
@@ -3811,6 +3744,10 @@ void Civbuilder::createCivBonuses() {
     for (int i = 0; i < wallUpgrades.size(); i++) {
         e.EffectCommands.push_back(createEC(3, wallUpgrades[i][0], wallUpgrades[i][2], -1, 0));
         e.EffectCommands.push_back(createEC(3, wallUpgrades[i][1], wallUpgrades[i][2], -1, 0));
+        for (Civ &civ : this->df->Civs) {
+            // Only the first entry is the wall, the others are gates
+            setUnitStrings(civ.Units[wallUpgrades[i][2]], i == 0 ? 209103 : 209202);
+        }
     }
     this->df->Effects.push_back(e);
 
@@ -3822,10 +3759,7 @@ void Civbuilder::createCivBonuses() {
 
     t = Tech();
     t.Name = "City Walls";
-    t.LanguageDLLName = 7603;
-    t.LanguageDLLDescription = 8603;
-    t.LanguageDLLHelp = 107603;
-    t.LanguageDLLTechTree = 157603;
+    setTechStrings(t, 201451);
     t.RequiredTechs.push_back(103);
     t.RequiredTechs.push_back(194);
     t.RequiredTechs.push_back((int)(df->Techs.size() - 1));
@@ -6450,7 +6384,7 @@ void Civbuilder::assignButtons() {
             const EffectCommand &upgrade = this->df->Effects[this->df->Techs[uuTechs->second.second].EffectID].EffectCommands[0];
             uniqueUnits = {upgrade.A, upgrade.B};
         }
-        ButtonLayout layout(this->df, this->hotkeys, i + 1, this->config["button_layout"][i], uniqueUnits, {UNIT_CONDOTTIERO_1, UNIT_GENITOUR},
+        ButtonLayout layout(this->df, this->hotkeys, getCivID(i), this->config["button_layout"][i], uniqueUnits, {UNIT_CONDOTTIERO_1, UNIT_GENITOUR},
                             this->numOriginalUnits, this->numOriginalTechs);
         layout.resolve();
         this->buttonLayouts.append(layout.toJson());
@@ -6462,43 +6396,43 @@ void Civbuilder::writeButtonLayouts(const string &path) {
     file << this->buttonLayouts << endl;
 }
 
+void Civbuilder::recordUniqueUnitIDs(int civIndex, int eliteTech) {
+    // The elite upgrade effect starts with "upgrade base unit (A) to elite unit (B)"
+    const EffectCommand &upgrade = this->df->Effects[this->df->Techs[eliteTech].EffectID].EffectCommands[0];
+    Value &uu = this->techtreeIDs["civs"][civIndex]["uniqueUnit"];
+    uu["eliteTech"] = eliteTech;
+    for (const auto &[key, unitID] : {pair<string, int>{"base", upgrade.A}, pair<string, int>{"elite", upgrade.B}}) {
+        const Unit &unit = this->df->Civs[getCivID(civIndex)].Units[unitID];
+        uu[key]["id"] = unitID;
+        uu[key]["name"] = unit.Name;
+        uu[key]["icon"] = unit.IconID;
+        uu[key]["nameStringID"] = unit.LanguageDLLName;
+    }
+}
+
+void Civbuilder::recordUniqueTechID(int civIndex, const string &type, int sourceTech, int allocatedTech) {
+    Value ut;
+    ut["id"] = allocatedTech;
+    // Differs from id if another civ already owned the tech and this one got a copy
+    ut["source"] = sourceTech;
+    ut["name"] = this->df->Techs[allocatedTech].Name;
+    ut["icon"] = this->df->Techs[allocatedTech].IconID;
+    ut["nameStringID"] = this->df->Techs[allocatedTech].LanguageDLLName;
+    this->techtreeIDs["civs"][civIndex][type].append(ut);
+}
+
 void Civbuilder::assignUniqueUnits() {
     for (int i = 0; i < this->config["techtree"].size(); i++) {
-        // Check if there's a custom unit for this civ
-        bool hasCustomUU = false;
-        if (this->config.isMember("custom_units") && 
-            this->config["custom_units"].isArray() &&
-            i < (int)this->config["custom_units"].size() &&
-            !this->config["custom_units"][i].isNull()) {
-            
-            // This civ has a custom UU - create it
-            cout << "[C++]: Processing custom UU for civ " << i << endl;
+        if (this->hasCustomUnit(i)) {
             createCustomUU(i, this->config["custom_units"][i]);
-            hasCustomUU = true;
-            
-            // Get the tech IDs that were just created for this custom unit
-            // The custom UUID is -1000 - i
-            int customUUID = -1000 - i;
-            if (this->uuTechIDs.find(customUUID) != this->uuTechIDs.end()) {
-                // Make unique unit available for this civ
-                allocateTech(this->df, this->uuTechIDs[customUUID].first, i + 1);
-                // Give them elite upgrade
-                allocateTech(this->df, this->uuTechIDs[customUUID].second, i + 1);
-                cout << "[C++]: Custom UU techs allocated for civ " << i << endl;
-            } else {
-                cerr << "[C++]: ERROR - Custom UU tech IDs not found for civ " << i << endl;
-            }
         }
-        
-        // If no custom UU, use regular UU from techtree
-        if (!hasCustomUU) {
-            int uniqueUnit = this->config["techtree"][i][0].asInt();
-            if (uniqueUnit > 0) {
-                // Make unique unit available
-                allocateTech(this->df, this->uuTechIDs[uniqueUnit].first, i + 1);
-                // Give them elite upgrade
-                allocateTech(this->df, this->uuTechIDs[uniqueUnit].second, i + 1);
-            }
+        int uniqueUnit = this->getUniqueUnitIndex(i);
+        if (this->hasCustomUnit(i) || uniqueUnit >= 0) {
+            // Make unique unit available
+            allocateTech(this->df, this->uuTechIDs[uniqueUnit].first, getCivID(i));
+            // Give them elite upgrade
+            int eliteTech = allocateTech(this->df, this->uuTechIDs[uniqueUnit].second, getCivID(i));
+            this->recordUniqueUnitIDs(i, eliteTech);
         }
     }
 }
@@ -6526,18 +6460,18 @@ void Civbuilder::assignBasicTechs() {
         }
 
         // Default: scout start
-        this->df->Civs[i + 1].Resources[263] = 448;
+        this->df->Civs[getCivID(i)].Resources[263] = 448;
         // Eagle start
         for (int j = 0; j < this->config["techtree"][i].size(); j++) {
             if (this->config["techtree"][i][j] == 1 && j == 12) {
-                this->df->Civs[i + 1].Resources[263] = 751;
+                this->df->Civs[getCivID(i)].Resources[263] = 751;
                 j = this->config["techtree"][i].size();
             }
         }
         // Camel start
         for (int j = 0; j < this->config["civ_bonus"][i].size(); j++) {
             if (this->config["civ_bonus"][i][j] == 300) {
-                this->df->Civs[i + 1].Resources[263] = 1755;
+                this->df->Civs[getCivID(i)].Resources[263] = 1755;
                 j = this->config["civ_bonus"][i].size();
             }
         }
@@ -6547,7 +6481,7 @@ void Civbuilder::assignBasicTechs() {
 void Civbuilder::assignUniqueTechs() {
     // Castle age unique techs
     for (int i = 0; i < this->config["castletech"].size(); i++) {
-        int uniqueIndex = this->config["techtree"][i][0].asInt();
+        int uniqueIndex = this->getUniqueUnitIndex(i);
         int uniqueUnit = this->df->Effects[this->df->Techs[this->uuTechIDs[uniqueIndex].first].EffectID].EffectCommands[0].A;
         int uniqueElite = this->df->Effects[this->df->Techs[this->uuTechIDs[uniqueIndex].second].EffectID].EffectCommands[0].B;
 
@@ -6565,7 +6499,8 @@ void Civbuilder::assignUniqueTechs() {
             Tech &castleTech = this->df->Techs[this->castleUniqueTechIDs[castleIndex]];
 
             // Actually give the unique tech
-            int allocatedTech = allocateTech(this->df, this->castleUniqueTechIDs[castleIndex], i + 1);
+            int allocatedTech = allocateTech(this->df, this->castleUniqueTechIDs[castleIndex], getCivID(i));
+            this->recordUniqueTechID(i, "castletech", this->castleUniqueTechIDs[castleIndex], allocatedTech);
 
             this->multipliedEffects.push_back({allocatedTech, castleCopies});
 
@@ -6590,7 +6525,7 @@ void Civbuilder::assignUniqueTechs() {
                     int dupUUe = (int)(df->Civs[0].Units.size() - 1);
 
                     for (Tech &tech : this->df->Techs) {
-                        if (tech.Name.find("Gothic Anarchy") != string::npos && tech.Civ == (i + 1)) {
+                        if (tech.Name.find("Gothic Anarchy") != string::npos && tech.Civ == getCivID(i)) {
                             Effect enableUnit = Effect();
                             enableUnit.Name = "Enable barracks unit";
                             enableUnit.EffectCommands.push_back(createEC(2, dupUU, 1, -1, 0));
@@ -6633,7 +6568,7 @@ void Civbuilder::assignUniqueTechs() {
                     int dupUUe = (int)(this->df->Civs[0].Units.size() - 1);
 
                     for (Tech &tech : this->df->Techs) {
-                        if (tech.Name.find("Huns UT") != string::npos && tech.Civ == (i + 1)) {
+                        if (tech.Name.find("Huns UT") != string::npos && tech.Civ == getCivID(i)) {
                             Effect enableUnit = Effect();
                             enableUnit.Name = "Enable stable unit";
                             enableUnit.EffectCommands.push_back(createEC(2, dupUU, 1, -1, 0));
@@ -6663,7 +6598,7 @@ void Civbuilder::assignUniqueTechs() {
                 // First Crusade
                 case 29: {
                     for (Tech &tech : this->df->Techs) {
-                        if (tech.Name.find("First Crusade") != string::npos && tech.Civ == (i + 1)) {
+                        if (tech.Name.find("First Crusade") != string::npos && tech.Civ == getCivID(i)) {
                             Effect crusadeUnit = Effect();
                             crusadeUnit.Name = "Enable crusade unit";
                             crusadeUnit.EffectCommands.push_back(createEC(1, 234, 0, -1, 5));
@@ -6683,7 +6618,7 @@ void Civbuilder::assignUniqueTechs() {
 
     // Imperial age unique techs
     for (int i = 0; i < this->config["imptech"].size(); i++) {
-        int uniqueIndex = this->config["techtree"][i][0].asInt();
+        int uniqueIndex = this->getUniqueUnitIndex(i);
         int uniqueUnit = this->df->Effects[this->df->Techs[this->uuTechIDs[uniqueIndex].first].EffectID].EffectCommands[0].A;
         int uniqueElite = this->df->Effects[this->df->Techs[this->uuTechIDs[uniqueIndex].second].EffectID].EffectCommands[0].B;
 
@@ -6701,7 +6636,8 @@ void Civbuilder::assignUniqueTechs() {
             Tech &impTech = this->df->Techs[this->impUniqueTechIDs[impIndex]];
 
             // Actually give the unique tech
-            int allocatedTech = allocateTech(this->df, this->impUniqueTechIDs[impIndex], i + 1);
+            int allocatedTech = allocateTech(this->df, this->impUniqueTechIDs[impIndex], getCivID(i));
+            this->recordUniqueTechID(i, "imptech", this->impUniqueTechIDs[impIndex], allocatedTech);
 
             this->multipliedEffects.push_back({allocatedTech, impCopies});
 
@@ -6743,13 +6679,13 @@ void Civbuilder::assignCivBonuses() {
 
             // Actually give the techs associated with that bonus
             for (int k = 0; k < this->civBonuses[civBonusIndex].size(); k++) {
-                int allocatedTech = allocateTech(df, this->civBonuses[civBonusIndex][k], i + 1);
+                int allocatedTech = allocateTech(df, this->civBonuses[civBonusIndex][k], getCivID(i));
                 // Store information so that we can multiply all effects after the effectcommands have been configured correctly
                 this->multipliedEffects.push_back({allocatedTech, civBonusCopies});
             }
 
             // Apply extra necessary effects
-            int uniqueIndex = this->config["techtree"][i][0].asInt();
+            int uniqueIndex = this->getUniqueUnitIndex(i);
             int uniqueUnit = this->df->Effects[this->df->Techs[this->uuTechIDs[uniqueIndex].first].EffectID].EffectCommands[0].A;
             int uniqueElite = this->df->Effects[this->df->Techs[this->uuTechIDs[uniqueIndex].second].EffectID].EffectCommands[0].B;
             switch (civBonusIndex) {
@@ -6772,7 +6708,7 @@ void Civbuilder::assignCivBonuses() {
                     int dupUUe = (int)(this->df->Civs[0].Units.size() - 1);
 
                     for (Tech &tech : this->df->Techs) {
-                        if (tech.Name.find("C-Bonus, Enable Krepost") != string::npos && tech.Civ == (i + 1)) {
+                        if (tech.Name.find("C-Bonus, Enable Krepost") != string::npos && tech.Civ == getCivID(i)) {
                             Effect enableUnit = Effect();
                             enableUnit.Name = "Enable Krepost & Unit";
                             enableUnit.EffectCommands.push_back(createEC(2, 1251, 1, -1, 0));
@@ -6805,7 +6741,7 @@ void Civbuilder::assignCivBonuses() {
                     int dupUUe = (int)(this->df->Civs[0].Units.size() - 1);
 
                     for (Tech &tech : this->df->Techs) {
-                        if (tech.Name.find("Enable Donjon Unit") != string::npos && tech.Civ == (i + 1)) {
+                        if (tech.Name.find("Enable Donjon Unit") != string::npos && tech.Civ == getCivID(i)) {
                             Effect enableUnit = Effect();
                             enableUnit.Name = "Enable Donjon Unit";
                             enableUnit.EffectCommands.push_back(createEC(2, dupUU, 1, -1, 0));
@@ -6827,7 +6763,7 @@ void Civbuilder::assignCivBonuses() {
                 // Wonder provides +50 bonus pop
                 case 140: {
                     // Use the "ore storage" resource to cap at 1 wonder
-                    Civ &civ = this->df->Civs[i + 1];
+                    Civ &civ = this->df->Civs[getCivID(i)];
                     civ.Resources[56] = 1.1;
                     civ.Units[276].ResourceStorages[0].Type = 32;
                     civ.Units[276].ResourceStorages[0].Amount = 50;
@@ -6843,7 +6779,7 @@ void Civbuilder::assignCivBonuses() {
                 }
                 // Villagers give 25 food on death
                 case 211: {
-                    Civ &civ = this->df->Civs[i + 1];
+                    Civ &civ = this->df->Civs[getCivID(i)];
                     const vector<int> vil_d = {58, 60, 224, 225, 353, 227, 228, 229, 215, 217, 219, 221, 213, 226, 211, 355, 229, 591, 593};
                     for (int k = 0; k < vil_d.size(); k++) {
                         civ.Units[vil_d[k]].ResourceStorages[1].Type = 0;
@@ -6854,14 +6790,14 @@ void Civbuilder::assignCivBonuses() {
                 }
                 // Mangonels can cut trees
                 case 213: {
-                    Civ &civ = this->df->Civs[i + 1];
+                    Civ &civ = this->df->Civs[getCivID(i)];
                     civ.Units[280].Bird.TaskList[5].ClassID = 15;
                     civ.Units[280].Type50.BlastAttackLevel = 1;
                     break;
                 }
                 // Refund castle stone
                 case 218: {
-                    Civ &civ = this->df->Civs[i + 1];
+                    Civ &civ = this->df->Civs[getCivID(i)];
                     //					civ.Units[1430].ResourceStorages[1].Type = 2;
                     //					civ.Units[1430].ResourceStorages[1].Amount = 350;
                     //					civ.Units[1430].ResourceStorages[1].Flag = 1;
@@ -6872,7 +6808,7 @@ void Civbuilder::assignCivBonuses() {
                 }
                 // Rams generate stone
                 case 229: {
-                    Civ &civ = this->df->Civs[i + 1];
+                    Civ &civ = this->df->Civs[getCivID(i)];
                     for (int k = 0; k < this->unitClasses["ram"].size(); k++) {
                         civ.Units[this->unitClasses["ram"][k]].Bird.TaskList[civ.Units[this->unitClasses["ram"][k]].Bird.TaskList.size() - 1].ClassID = 3;
                     }
@@ -6905,7 +6841,7 @@ void Civbuilder::assignTeamBonuses() {
             }
             switch (teamBonusIndex) {
                 case 30: {
-                    allocateTech(this->df, 721, i + 1);
+                    allocateTech(this->df, 721, getCivID(i));
                     break;
                 }
                 case 68: {
@@ -6916,7 +6852,7 @@ void Civbuilder::assignTeamBonuses() {
             ai["civs"][i]["tb"].append(this->config["team_bonus"][i][j]);
         }
         this->df->Effects.push_back(tbEffect);
-        this->df->Civs[i + 1].TeamBonusID = (this->df->Effects.size() - 1);
+        this->df->Civs[getCivID(i)].TeamBonusID = (this->df->Effects.size() - 1);
     }
 }
 

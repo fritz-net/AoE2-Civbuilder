@@ -73,7 +73,8 @@ describe('Vue UI Mod Creation E2E', () => {
         bonuses: civ.bonuses,
         architecture: civ.architecture,
         language: civ.language,
-        wonder: civ.wonder
+        wonder: civ.wonder,
+        castle: civ.castle
       }))
     };
 

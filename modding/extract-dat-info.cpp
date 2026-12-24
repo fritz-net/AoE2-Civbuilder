@@ -126,6 +126,16 @@ int main(int argc, char **argv) {
       
       // Add train locations array for creatable units (UT_Creatable=70, UT_Building=80)
       if (unit.Type == UT_Creatable || unit.Type == UT_Building) {
+        for (const auto& armor : unit.Type50.Armours) {
+          if (armor.Class == 3) {
+            unitObj["pierce_armor"] = armor.Amount;
+          }
+        }
+        unitObj["displayed_pierce_armor"] = unit.Creatable.DisplayedPierceArmour;
+        unitObj["max_charge"] = unit.Creatable.MaxCharge;
+        unitObj["special_ability"] = unit.Creatable.SpecialAbility;
+        unitObj["blast_width"] = unit.Type50.BlastWidth;
+
         Value trainLocationsArray(Json::arrayValue);
         
         for (const auto& trainLoc : unit.Creatable.TrainLocations) {
@@ -161,6 +171,13 @@ int main(int argc, char **argv) {
     techObj["language_dll_name"] = tech.LanguageDLLName;
     techObj["language_dll_description"] = tech.LanguageDLLDescription;
     techObj["civ"] = tech.Civ;
+    techObj["required_tech_count"] = tech.RequiredTechCount;
+    techObj["required_techs"] = Value(Json::arrayValue);
+    for (int requiredTech : tech.RequiredTechs) {
+      if (requiredTech != -1) {
+        techObj["required_techs"].append(requiredTech);
+      }
+    }
     if (!tech.ResearchLocations.empty()) {
       techObj["research_time"] = tech.ResearchLocations[0].QueueTime;
       techObj["research_location"] = tech.ResearchLocations[0].LocationID;
