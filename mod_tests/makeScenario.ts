@@ -6,7 +6,7 @@
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { AGES, BUILDING_TYPE, Civ } from "./civ.ts";
+import { AGES, BUILDING_TYPE, Civ, isSetting } from "./civ.ts";
 import type { Unit } from "./civ.ts";
 import { trainable } from "./checkMod.ts";
 import { loadMod } from "./loadMod.ts";
@@ -73,7 +73,7 @@ export function makeTest({ dump }: Mod, civs: ModCiv[], file: string, template: 
 	// Also units and techs that only one of the players should have, to notice if another one has them
 	const units = unique(players.flatMap(({ ids }) => ids));
 	const techs = [...dump.techs.entries()].flatMap(([id, { civ, locations, name }]) =>
-		locations.length > 0 && !Object.values(AGES).includes(id) && (civ === -1 || civIDs.has(civ)) && !name.includes("[FTT]") ? [id] : []
+		locations.length > 0 && !isSetting(dump, id) && !Object.values(AGES).includes(id) && (civ === -1 || civIDs.has(civ)) && !name.includes("[FTT]") ? [id] : []
 	);
 
 	const all = new Map(dump.civs[civs[0].id].units.map((unit) => [unit.id, unit]));

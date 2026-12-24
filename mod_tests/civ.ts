@@ -90,6 +90,12 @@ const ATTRIBUTE_TRAIN_INDEX = 158;
 
 type Operation = "set" | "add" | "multiply";
 /** Effect commands that change unit attributes. 10 to 16 are for the whole team, which includes the civ itself. */
+/** Techs that disable each other are settings, like the wood share of the Market. The ones of the Market stay ready in the game after they are researched, so they can't be compared. */
+export function isSetting(dump: Dump, tech: number): boolean {
+	const disables = (id: number) => (dump.effects[dump.techs[id]?.effect] ?? []).filter(([type]) => type === COMMAND_DISABLE_TECH).map((command) => command[4]);
+	return disables(tech).some((other) => other !== tech && disables(other).includes(tech));
+}
+
 const ATTRIBUTE_COMMANDS: Record<number, Operation> = { 0: "set", 4: "add", 5: "multiply", 10: "set", 14: "add", 15: "multiply" };
 const COMMAND_ENABLE_UNIT = [2, 12];
 const COMMAND_UPGRADE_UNIT = [3, 13];

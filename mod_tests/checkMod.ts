@@ -65,9 +65,9 @@ function checkButtons(civ: Civ): string[] {
 
 const hasButton = ({ locations }: Unit) => locations.some(({ building, button }) => building >= 0 && button > 0);
 
-/** Units that can be trained or built, and what they become */
+/** Units that can be trained or built, and what they become. Without the ones that the game only uses internally, they have no name. */
 export function trainable(civ: Civ): Unit[] {
-	return [...new Set([...civ.available].flatMap((id) => civ.units.get(id) ?? []))].filter(hasButton);
+	return [...new Set([...civ.available].flatMap((id) => civ.units.get(id) ?? []))].filter((unit) => hasButton(unit) && unit.nameID > 0);
 }
 
 /** A unit without a graphic is invisible, and one without a corpse is gone when it dies */

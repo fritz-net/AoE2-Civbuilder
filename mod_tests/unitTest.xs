@@ -22,6 +22,10 @@ int createdHitpoints = 0;
 int createdUnits = 0;
 int createdObjects = 0;
 
+// If a tech was researched, one entry per player and tech
+int techsDone = 0;
+int buildingTechsDone = 0;
+
 void put(string line = "") {
 	xsWriteString(line);
 }
@@ -37,31 +41,60 @@ int slot(int player = 1, int index = 0) {
 	return ((player - 1) * numCreate + index);
 }
 
-// The game crashes if a tech is researched twice, so always look at its state first
+// Researches a tech that is ready, or with force also one that still misses a requirement.
+// The third value of xsResearchTechnology has to be false for that, otherwise the game refuses it.
 int research(int player = 1, int tech = 0, bool force = false) {
-	int state = xsGetTechState(tech, player);
-	bool possible = state == cTechStateReady;
-	if (force && state == cTechStateNotReady) possible = true;
-	if (possible) {
-		if (xsResearchTechnology(tech, force, true, player)) return (1);
+	int state = 0;
+	state = xsGetTechState(tech, player);
+	if (state == cTechStateReady) {
+		if (xsResearchTechnology(tech, false, true, player)) return (1);
+	} else if (force && state == cTechStateNotReady) {
+		if (xsResearchTechnology(tech, true, false, player)) return (1);
+		put("refused|" + player + "|" + tech + "|" + state);
 	}
 	return (0);
+}
+
+// The game crashes if a tech is researched twice, so this remembers what was done
+int researchOnce(int player = 1, int tech = 0, int done = 0, int index = 0, bool force = false) {
+	int count = 0;
+	if (xsArrayGetInt(done, index) == 0) {
+		count = research(player, tech, force);
+		xsArraySetInt(done, index, count);
+	}
+	return (count);
 }
 
 int researchAll() {
 	int count = 0;
 	for (player = 1; <= numPlayers) {
 		for (i = 0; < numTechs) {
-			count = count + research(player, xsArrayGetInt(techIDs, i), false);
+			count = count + researchOnce(player, xsArrayGetInt(techIDs, i), techsDone, (player - 1) * numTechs + i, false);
 		}
 		// These are normally researched when the building is finished
 		for (i = 0; < numBuildingTechs) {
 			if (xsIsObjectAvailable(xsArrayGetInt(buildingTechBuildings, i), player)) {
-				count = count + research(player, xsArrayGetInt(buildingTechs, i), true);
+				count = count + researchOnce(player, xsArrayGetInt(buildingTechs, i), buildingTechsDone, (player - 1) * numBuildingTechs + i, true);
 			}
 		}
 	}
 	return (count);
+}
+
+// First tries it like the other techs, and a second later with an effect if the player is still in the old age
+void ageUp() {
+	int state = 0;
+	int count = 0;
+	for (player = 1; <= numPlayers) {
+		state = xsGetTechState(ageTech(age), player);
+		if (ticks == 1) count = count + research(player, ageTech(age), true);
+		if (ticks == 2 && state != cTechStateDone) {
+			put("ageByEffect|" + player + "|" + age + "|" + state);
+			xsEffectAmount(cModifyTech, ageTech(age), cAttrSetState, cAttributeResearch, player);
+		}
+		if (ticks == 3) put("age|" + player + "|" + age + "|" + state + "|" + xsPlayerAttribute(player, cAttributeCurrentAge));
+	}
+	if (ticks == 1) put("ageUp|" + age + "|" + count);
 }
 
 string attributes(int player = 1, int object = 0) {
@@ -268,6 +301,8 @@ rule civbuilderUnitTest
 		fillData();
 		createdUnits = xsArrayCreateInt(numPlayers * numCreate, 0 - 1, "civbuilderUnits");
 		createdObjects = xsArrayCreateInt(numPlayers * numCreate, 0 - 1, "civbuilderObjects");
+		techsDone = xsArrayCreateInt(numPlayers * numTechs, 0, "civbuilderTechsDone");
+		buildingTechsDone = xsArrayCreateInt(numPlayers * numBuildingTechs, 0, "civbuilderBuildingTechsDone");
 		createdHitpoints = xsArrayCreateFloat(numPlayers * numCreate, 0.0, "civbuilderHitpoints");
 		xsCreateFile(false);
 		put("test|" + testID());
@@ -278,11 +313,8 @@ rule civbuilderUnitTest
 	} else {
 		xsCreateFile(true);
 		if (step == 1) {
-			if (age > 0 && ticks == 1) {
-				for (player = 1; <= numPlayers) {
-					count = count + research(player, ageTech(age), true);
-				}
-				put("ageUp|" + age + "|" + count);
+			if (age > 0 && ticks <= 3) {
+				ageUp();
 			} else {
 				count = researchAll();
 				put("researched|" + age + "|" + count);

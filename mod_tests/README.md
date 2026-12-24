@@ -27,7 +27,7 @@ listed in `__tests__/fixtures/knownModProblems.txt`. Remove a line when its faul
 ## In the game
 
 A scenario has up to eight civs of the mod. Its XS script researches everything age by age, creates every unit and
-building, trains every unit once, and writes what the game says to a file. That takes about two minutes of game time.
+building, trains every unit once, and writes what the game says to a file. That takes two to three minutes of game time.
 
 1. Make the scenarios. This needs Python and `pip install AoE2ScenarioParser`
    (on Linux also `chmod +x` for its `dependencies/xs-check/xs-check`):
@@ -35,8 +35,9 @@ building, trains every unit once, and writes what the game says to a file. That 
    node mod_tests/makeScenario.ts <mod.zip> <folder>
    ```
 2. Copy `civbuilder-test-*.aoe2scenario` to `resources/_common/scenario` in the game's profile folder.
-3. Play each one with the data mod and the UI mod enabled, until the chat says "Civbuilder test: finished".
-4. Compare the `civbuilder-test-*.xsdat` files that the game wrote:
+3. Enable the UI mod. In Single Player > Skirmish, set the Game Mode to "Custom Scenario", select the file, click Load Scenario,
+   and choose the Data Mod in the same lobby. Start, and wait until the chat says "Civbuilder test: finished". The game may run in the background.
+4. Compare the `civbuilder-test-*.xsdat` files, which the game writes to `profile` in the profile folder:
    ```bash
    node mod_tests/compareResult.ts <folder>/expected.json <result.xsdat>
    ```
@@ -52,7 +53,7 @@ It compares, for each civ:
 No unit should die: there are no animals or Gaia units, and all players become allies before units are created.
 If units are still killed by others, the comparison says so.
 
-Not covered: units of the Town Center, walls and gates, effects of bonuses on gathering or research time.
+Not covered: units of the Town Center, walls and gates, techs that are a setting (like the wood share of the Market), effects of bonuses on gathering or research time.
 
-The script was checked with xs-check and with a simulated game (`__tests__/helpers/fakeGame.js`).
-**It hasn't run in the real game yet**, so the first differences can also be wrong expectations.
+CI only plays the script in a simulated game (`__tests__/helpers/fakeGame.js`). In the real game, the first version read units,
+names and values of the Dark Age correctly, but didn't get to the next age. **The fixed version hasn't run there yet.**

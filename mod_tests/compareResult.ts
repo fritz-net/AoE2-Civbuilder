@@ -57,9 +57,16 @@ export function compareResult(expected: Expected, lines: string[][]): Difference
 
 		const units = of("unit", player);
 		const techs = of("tech", player);
+		let reached = true;
 		for (const [age, { units: wantedUnits, techs: wantedTechs }] of ages.entries()) {
 			const inAge = techs.filter(([line]) => Number(line) === age);
 			if (!inAge.length) continue; // Stopped before
+			const [[, state] = []] = of("age", player).filter(([line]) => Number(line) === age);
+			if (age > 0 && Number(state) !== TECH_DONE) {
+				add(player, `${AGE_NAMES[age]} was not reached (state ${state}), so nothing after it was compared`);
+				reached = false;
+				break;
+			}
 			const actualUnits = new Map(units.filter(([line]) => Number(line) === age).map(([, id, ...values]) => [Number(id), values.map(Number)]));
 			for (const id of new Set([...actualUnits.keys(), ...Object.keys(wantedUnits).map(Number)])) {
 				const actual = actualUnits.get(id);
@@ -77,6 +84,8 @@ export function compareResult(expected: Expected, lines: string[][]): Difference
 				if (done !== wantedTechs.includes(Number(id))) add(player, `${AGE_NAMES[age]}: ${techName(Number(id))} ${done ? "is researched, but shouldn't be" : `can't be researched (state ${state})`}`);
 			}
 		}
+
+		if (!reached) continue;
 
 		const checkName = (label: string, stringID: number | undefined, name: string) => {
 			const wanted = expected.strings[stringID ?? -1];

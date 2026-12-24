@@ -131,6 +131,7 @@ describe('mod_tests', () => {
         expect(compare({ stats: [ARCHER] }).some((text) => /^Imperial Age: ARCHR \(4\) has HP/.test(text))).toBe(true);
         const vanished = compare({ vanishing: [CHAMPION] }).join('\n');
         expect(vanished).toMatch(/\(74\) was created, but is gone \d+ seconds later/);
+        expect(compare({ stuck: true })).toContain('Feudal Age was not reached (state 0), so nothing after it was compared');
         expect(compare({ killed: 2 })).toEqual(['2 units were killed by other players, so missing units can have died in a fight']);
         expect(vanished).toMatch(/\(74\) at .* was trained, but never appeared/);
       });

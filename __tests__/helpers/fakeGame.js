@@ -22,7 +22,7 @@ function translate(script) {
     .replace(/\((\w+) \/ (\d+)\)/g, 'Math.trunc($1 / $2)');
 }
 
-/** @returns the .xsdat file. `faults` changes what the game does: { hidden, vanishing, stats } */
+/** @returns the .xsdat file. `faults` changes what the game does: { hidden, vanishing, stats, killed, stuck } */
 function playScenario(script, dump, civIDs, faults = {}) {
   const civs = civIDs.map((id) => new Civ(dump, id));
   const arrays = [];
@@ -58,7 +58,7 @@ function playScenario(script, dump, civIDs, faults = {}) {
   const game = {
     cHitpoints: 0, cLineOfSight: 1, cMovementSpeed: 5, cArmor: 8, cAttack: 9, cAttackReloadTime: 10, cMaxRange: 12,
     cFoodCost: 103, cWoodCost: 104, cGoldCost: 105, cStoneCost: 106, cTrainTime: 101, cSetAttribute: 0,
-    cAttributeKilledByOthers: 154, cDiplomacyAlly: 0, cTechStateNotReady: NOT_READY, cTechStateReady: READY, cTechStateDone: DONE,
+    cAttributeKilledByOthers: 154, cAttributeCurrentAge: 6, cModifyTech: 8, cAttrSetState: 12, cAttributeResearch: 2, cDiplomacyAlly: 0, cTechStateNotReady: NOT_READY, cTechStateReady: READY, cTechStateDone: DONE,
     xsArrayCreateInt: (size, value) => arrays.push(Array(size).fill(value)) - 1,
     xsArrayGetInt: (array, index) => {
       if (!(index in arrays[array])) throw new Error(`Array ${array} has no index ${index}`);
@@ -97,7 +97,8 @@ function playScenario(script, dump, civIDs, faults = {}) {
     xsResearchTechnology: (tech, force, available, player) => {
       const civ = civs[player - 1];
       if (civ.researched.has(tech)) throw new Error(`The game crashes if tech ${tech} is researched twice`);
-      if (!civ.isAllowed(tech) || (!force && !civ.isReady(tech))) return false;
+      // The real game refused techs that aren't ready with force and available both true
+      if (faults.stuck || !civ.isAllowed(tech) || (!civ.isReady(tech) && (!force || available))) return false;
       civ.research(tech);
       autoResearch(civ);
       return true;
