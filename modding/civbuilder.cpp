@@ -3239,6 +3239,10 @@ void Civbuilder::createCivBonuses() {
         e.EffectCommands.push_back(createEC(101, ecoUpgrades[i], 1, 0, 0));
         e.EffectCommands.push_back(createEC(103, ecoUpgrades[i], -1, 2, 0.5));
     }
+    e.EffectCommands.push_back(createEC(101, TECH_FISHING_LINES, 1, 0, 0));
+    for (int tech : {TECH_FISHING_LINES, TECH_CARAVAN, TECH_GUILDS}) {
+        e.EffectCommands.push_back(createEC(103, tech, -1, 2, 0.5));
+    }
     this->createCivBonus(CIV_BONUS_136_ECO_UPGRADES_NO_WOOD_FASTER, e, "C-Bonus, Eco upgrades no wood and faster");
 
     //-50% food for blacksmith and siege techs
@@ -7055,6 +7059,13 @@ void Civbuilder::assignUniqueTechs() {
             this->multipliedEffects.push_back({allocatedTech, impCopies});
 
             switch (impIndex) {
+                // Paper Money, the trickle grows with the wood upgrades (not once more for each copy, the trickle itself is multiplied)
+                case 35: {
+                    for (int woodTech : {TECH_PAPER_MONEY_PLUS_DOUBLE_BIT_AXE, TECH_PAPER_MONEY_PLUS_BOW_SAW, TECH_PAPER_MONEY_PLUS_TWO_MAN_SAW}) {
+                        allocateTech(this->df, woodTech, getCivID(i));
+                    }
+                    break;
+                }
                 // Vedic Teachings, Villagers work 2% faster for each of these University techs
                 case 67: {
                     Effect fasterVillagers = Effect();
