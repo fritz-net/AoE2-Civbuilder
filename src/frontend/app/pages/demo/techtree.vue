@@ -136,7 +136,7 @@ const testBonusesGrouped = [
   {
     title: 'Can recruit units',
     bonuses: [
-      { id: 51, name: 'Can recruit Longboats' },
+      { id: 51, name: 'Can recruit Longships' },
       { id: 61, name: 'Can recruit Slingers' },
       { id: 193, name: 'Can recruit Warrior Priests' },
       { id: 299, name: 'Can recruit Shrivamsha Riders' },

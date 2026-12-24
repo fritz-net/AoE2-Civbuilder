@@ -43,6 +43,7 @@ import {
   TOWN_CENTER_2,
   PALISADE_GATE,
   PASTURE,
+  SETTLEMENT,
   // Unit IDs
   ARCHER,
   HAND_CANNONEER,
@@ -127,6 +128,15 @@ import {
   HEI_GUANG_CAVALRY,
   HEAVY_HEI_GUANG_CAVALRY,
   LOU_CHUAN,
+  CHAMPI_SCOUT,
+  CHAMPI_RUNNER,
+  CHAMPI_WARRIOR,
+  ELITE_CHAMPI_WARRIOR,
+  CATAPULT_GALLEON,
+  MOUNTED_CROSSBOWMAN,
+  HEAVY_MOUNTED_CROSSBOWMAN,
+  VARANGIAN_GUARD,
+  ELITE_VARANGIAN_GUARD,
   // Regional/Bonus-granted units
   SLINGER,
   IMPERIAL_CAMEL_RIDER,
@@ -144,6 +154,12 @@ import {
   XIANBEI_RAIDER,
   WAR_CHARIOT,
   JIAN_SWORDSMAN,
+  BOLAS_RIDER,
+  ELITE_BOLAS_RIDER,
+  IBIRAPEMA_WARRIOR,
+  ELITE_IBIRAPEMA_WARRIOR,
+  TEMPLE_GUARD,
+  ELITE_TEMPLE_GUARD,
   // Tech IDs
   TOWN_WATCH,
   CROP_ROTATION,
@@ -221,6 +237,7 @@ import {
   ARSON,
   ARROWSLITS,
   GAMBESONS,
+  CRANEQUINS,
   TRANSHUMANCE,
   PASTORALISM,
   DOMESTICATION,
@@ -250,6 +267,10 @@ import {
   BONUS_ID_CARAVEL,
   BONUS_ID_KREPOST,
   BONUS_ID_DONJON,
+  BONUS_ID_BOLAS_RIDER,
+  BONUS_ID_TEMPLE_GUARD,
+  BONUS_ID_IBIRAPEMA_WARRIOR,
+  BONUS_IDS_SETTLEMENT,
 } from './useBonusTechMapping'
 
 let techtreeData: TechtreeData | null = null
@@ -498,6 +519,16 @@ export function getConnections(selectedBonuses: number[] = []): [string, string]
     [u(FIRE_SHIP), u(FAST_FIRE_SHIP)],
     [u(CANNON_GALLEON), u(ELITE_CANNON_GALLEON)],
     [b(DOCK), u(LOU_CHUAN)],
+    [b(ARCHERY_RANGE), u(MOUNTED_CROSSBOWMAN)],
+    [u(MOUNTED_CROSSBOWMAN), u(HEAVY_MOUNTED_CROSSBOWMAN)],
+    [u(MOUNTED_CROSSBOWMAN), t(CRANEQUINS)],
+    [b(BARRACKS), u(CHAMPI_SCOUT)],
+    [u(CHAMPI_SCOUT), u(CHAMPI_RUNNER)],
+    [u(CHAMPI_RUNNER), u(CHAMPI_WARRIOR)],
+    [u(CHAMPI_WARRIOR), u(ELITE_CHAMPI_WARRIOR)],
+    [b(BARRACKS), u(VARANGIAN_GUARD)],
+    [u(VARANGIAN_GUARD), u(ELITE_VARANGIAN_GUARD)],
+    [b(DOCK), u(CATAPULT_GALLEON)],
     [b(WATCH_TOWER), b(GUARD_TOWER)],
     [b(GUARD_TOWER), b(KEEP)],
     [b(STONE_WALL), b(FORTIFIED_WALL)],
@@ -620,6 +651,13 @@ export function getConnections(selectedBonuses: number[] = []): [string, string]
     [b(ARCHERY_RANGE), u(XIANBEI_RAIDER)],
     // Jian Swordsman (bonus 343) - NO ELITE VERSION EXISTS - BARRACKS unit
     [b(BARRACKS), u(JIAN_SWORDSMAN)],
+    // Bolas Rider (bonus 380), Ibirapema Warrior (bonus 382), Temple Guard (bonus 381)
+    [b(ARCHERY_RANGE), u(BOLAS_RIDER)],
+    [u(BOLAS_RIDER), u(ELITE_BOLAS_RIDER)],
+    [b(BARRACKS), u(IBIRAPEMA_WARRIOR)],
+    [u(IBIRAPEMA_WARRIOR), u(ELITE_IBIRAPEMA_WARRIOR)],
+    [b(BARRACKS), u(TEMPLE_GUARD)],
+    [u(TEMPLE_GUARD), u(ELITE_TEMPLE_GUARD)],
     // Houfnice (bonus 286) - extends bombard cannon
     [u(BOMBARD_CANNON), u(HOUFNICE)],
     // Grenadier (bonus 355)
@@ -632,7 +670,8 @@ export function getConnections(selectedBonuses: number[] = []): [string, string]
   ]
 
   // Helper to get Mill or Folwark building ID based on bonus selection
-  const millBuilding = isBonusSelected(BONUS_ID_FOLWARK) ? FOLWARK : MILL
+  const hasSettlement = BONUS_IDS_SETTLEMENT.some(isBonusSelected)
+  const millBuilding = isBonusSelected(BONUS_ID_FOLWARK) ? FOLWARK : hasSettlement ? SETTLEMENT : MILL
   const monasteryBuilding = isBonusSelected(BONUS_ID_FORTIFIED_CHURCH) ? FORTIFIED_CHURCH : MONASTERY
   
   // Add farm/pasture specific connections based on Pastures bonus
@@ -669,6 +708,14 @@ export function getConnections(selectedBonuses: number[] = []): [string, string]
     }
   }
   
+  // Settlements research the technologies of the camps they replace
+  if (hasSettlement) {
+    connections.push([b(SETTLEMENT), t(STONE_MINING)])
+    connections.push([b(SETTLEMENT), t(GOLD_MINING)])
+    connections.push([b(SETTLEMENT), t(DOUBLE_BIT_AXE)])
+    connections.push([b(SETTLEMENT), b(MARKET)])
+  }
+
   // Add connections for Folwark if selected (same Mill->Market connection)
   if (isBonusSelected(BONUS_ID_FOLWARK)) {
     connections.push([b(FOLWARK), b(MARKET)])
@@ -702,6 +749,11 @@ export function getConnections(selectedBonuses: number[] = []): [string, string]
   }
   if (isBonusSelected(BONUS_ID_FOLWARK)) {
     replacedIds.add(b(MILL))  // Mill replaced by Folwark
+  }
+  if (hasSettlement) {
+    replacedIds.add(b(MILL))  // Mill, Lumber Camp and Mining Camp replaced by Settlement
+    replacedIds.add(b(LUMBER_CAMP))
+    replacedIds.add(b(MINING_CAMP))
   }
   if (isBonusSelected(BONUS_ID_FORTIFIED_CHURCH)) {
     replacedIds.add(b(MONASTERY))  // Monastery replaced by Fortified Church
@@ -796,26 +848,37 @@ export function getDefaultTree(windowHeight: number = 600, options: TreeOptions 
   if (isBonusSelected(BONUS_ID_SLINGER)) archerylane.rows.castle_1.push(unit(SLINGER)) // Bonus unit: Can recruit Slingers
   if (isBonusSelected(BONUS_ID_GRENADIER)) archerylane.rows.castle_1.push(unit(GRENADIER)) // Bonus unit: Can recruit Grenadiers
   if (isBonusSelected(BONUS_ID_XIANBEI_RAIDER)) archerylane.rows.castle_1.push(unit(XIANBEI_RAIDER)) // Bonus unit: Can recruit Xianbei Raiders (no elite)
+  archerylane.rows.castle_1.push(unit(MOUNTED_CROSSBOWMAN))
+  if (isBonusSelected(BONUS_ID_BOLAS_RIDER)) archerylane.rows.castle_1.push(unit(BOLAS_RIDER))
   archerylane.rows.castle_1.push(tech(THUMB_RING))
   archerylane.rows.imperial_1.push(unit(ARBALESTER))
   archerylane.rows.imperial_1.push(unit(HAND_CANNONEER))
   archerylane.rows.imperial_1.push(unit(HEAVY_CAV_ARCHER))
   archerylane.rows.imperial_1.push(unit(ELITE_ELEPHANT_ARCHER))
+  archerylane.rows.imperial_1.push(unit(HEAVY_MOUNTED_CROSSBOWMAN))
+  if (isBonusSelected(BONUS_ID_BOLAS_RIDER)) archerylane.rows.imperial_1.push(unit(ELITE_BOLAS_RIDER))
   archerylane.rows.imperial_1.push(tech(PARTHIAN_TACTICS))
+  archerylane.rows.imperial_1.push(tech(CRANEQUINS))
   tree.lanes.push(archerylane)
 
   const barrackslane = createLane()
   barrackslane.rows.dark_1.push(building(BARRACKS))
   barrackslane.rows.dark_2.push(unit(MILITIA))
+  barrackslane.rows.dark_2.push(unit(CHAMPI_SCOUT))
   barrackslane.rows.feudal_1.push(unit(MAN_AT_ARMS))
   barrackslane.rows.feudal_1.push(unit(SPEARMAN))
   barrackslane.rows.feudal_1.push(unit(EAGLE_SCOUT))
+  barrackslane.rows.feudal_1.push(unit(CHAMPI_RUNNER))
   barrackslane.rows.feudal_1.push(tech(ARSON))
   barrackslane.rows.castle_1.push(unit(LONG_SWORDSMAN))
   barrackslane.rows.castle_1.push(unit(PIKEMAN))
   barrackslane.rows.castle_1.push(unit(EAGLE_WARRIOR))
   barrackslane.rows.castle_1.push(unit(FIRE_LANCER))
   if (isBonusSelected(BONUS_ID_JIAN_SWORDSMAN)) barrackslane.rows.castle_1.push(unit(JIAN_SWORDSMAN)) // Bonus unit: Can recruit Jian Swordsmen (no elite)
+  barrackslane.rows.castle_1.push(unit(CHAMPI_WARRIOR))
+  barrackslane.rows.castle_1.push(unit(VARANGIAN_GUARD))
+  if (isBonusSelected(BONUS_ID_IBIRAPEMA_WARRIOR)) barrackslane.rows.castle_1.push(unit(IBIRAPEMA_WARRIOR))
+  if (isBonusSelected(BONUS_ID_TEMPLE_GUARD)) barrackslane.rows.castle_1.push(unit(TEMPLE_GUARD))
   barrackslane.rows.castle_1.push(tech(GAMBESONS))
   barrackslane.rows.castle_1.push(tech(SQUIRES))
   // Two-Handed Swordsman or Legionary (replacement bonus 307)
@@ -828,6 +891,10 @@ export function getDefaultTree(windowHeight: number = 600, options: TreeOptions 
   barrackslane.rows.imperial_1.push(unit(HALBERDIER))
   barrackslane.rows.imperial_1.push(unit(ELITE_EAGLE_WARRIOR))
   barrackslane.rows.imperial_1.push(unit(ELITE_FIRE_LANCER))
+  barrackslane.rows.imperial_1.push(unit(ELITE_CHAMPI_WARRIOR))
+  barrackslane.rows.imperial_1.push(unit(ELITE_VARANGIAN_GUARD))
+  if (isBonusSelected(BONUS_ID_IBIRAPEMA_WARRIOR)) barrackslane.rows.imperial_1.push(unit(ELITE_IBIRAPEMA_WARRIOR))
+  if (isBonusSelected(BONUS_ID_TEMPLE_GUARD)) barrackslane.rows.imperial_1.push(unit(ELITE_TEMPLE_GUARD))
   tree.lanes.push(barrackslane)
 
   const stablelane = createLane()
@@ -918,7 +985,7 @@ export function getDefaultTree(windowHeight: number = 600, options: TreeOptions 
   docklane.rows.castle_1.push(tech(GILLNETS))
   docklane.rows.castle_1.push(unit(DEMOLITION_SHIP))
   docklane.rows.castle_1.push(unit(WAR_GALLEY))
-  if (isBonusSelected(BONUS_ID_LONGBOAT)) docklane.rows.castle_1.push(unit(LONGBOAT)) // Bonus unit: Can recruit Longboats
+  if (isBonusSelected(BONUS_ID_LONGBOAT)) docklane.rows.castle_1.push(unit(LONGBOAT)) // Bonus unit: Can recruit Longships
   if (isBonusSelected(BONUS_ID_TURTLE_SHIP)) docklane.rows.castle_1.push(unit(TURTLE_SHIP)) // Bonus unit: Can train Turtle Ships
   if (isBonusSelected(BONUS_ID_CARAVEL)) docklane.rows.castle_1.push(unit(CARAVEL)) // Bonus unit: Can build Caravels
   docklane.rows.castle_1.push(tech(CAREENING))
@@ -932,6 +999,7 @@ export function getDefaultTree(windowHeight: number = 600, options: TreeOptions 
   docklane.rows.imperial_2.push(unit(LOU_CHUAN))
   docklane.rows.imperial_2.push(unit(ELITE_CANNON_GALLEON))
   docklane.rows.imperial_2.push(unit(DROMON))
+  docklane.rows.imperial_2.push(unit(CATAPULT_GALLEON))
   if (isBonusSelected(BONUS_ID_THIRISADAI)) docklane.rows.imperial_2.push(unit(THIRISADAI)) // Bonus unit: Can train Thirisadai
   docklane.rows.imperial_1.push(tech(DRY_DOCK))
   docklane.rows.imperial_1.push(tech(SHIPWRIGHT))
@@ -1054,20 +1122,35 @@ export function getDefaultTree(windowHeight: number = 600, options: TreeOptions 
   wonderlane.rows.imperial_1.push(building(WONDER))
   tree.lanes.push(wonderlane)
 
-  const miningcamplane = createLane()
-  miningcamplane.rows.dark_1.push(building(MINING_CAMP))
-  miningcamplane.rows.feudal_1.push(tech(GOLD_MINING))
-  miningcamplane.rows.feudal_1.push(tech(STONE_MINING))
-  miningcamplane.rows.castle_1.push(tech(GOLD_SHAFT_MINING))
-  miningcamplane.rows.castle_1.push(tech(STONE_SHAFT_MINING))
-  tree.lanes.push(miningcamplane)
+  const hasSettlement = BONUS_IDS_SETTLEMENT.some(isBonusSelected)
+  if (hasSettlement) {
+    // Settlements replace Mill, Lumber Camp and Mining Camp. The farm techs keep their own lane
+    const settlementlane = createLane()
+    settlementlane.rows.dark_1.push(building(SETTLEMENT))
+    settlementlane.rows.feudal_1.push(tech(DOUBLE_BIT_AXE))
+    settlementlane.rows.feudal_1.push(tech(GOLD_MINING))
+    settlementlane.rows.feudal_1.push(tech(STONE_MINING))
+    settlementlane.rows.castle_1.push(tech(BOW_SAW))
+    settlementlane.rows.castle_1.push(tech(GOLD_SHAFT_MINING))
+    settlementlane.rows.castle_1.push(tech(STONE_SHAFT_MINING))
+    settlementlane.rows.imperial_1.push(tech(TWO_MAN_SAW))
+    tree.lanes.push(settlementlane)
+  } else {
+    const miningcamplane = createLane()
+    miningcamplane.rows.dark_1.push(building(MINING_CAMP))
+    miningcamplane.rows.feudal_1.push(tech(GOLD_MINING))
+    miningcamplane.rows.feudal_1.push(tech(STONE_MINING))
+    miningcamplane.rows.castle_1.push(tech(GOLD_SHAFT_MINING))
+    miningcamplane.rows.castle_1.push(tech(STONE_SHAFT_MINING))
+    tree.lanes.push(miningcamplane)
 
-  const lumbercamplane = createLane()
-  lumbercamplane.rows.dark_1.push(building(LUMBER_CAMP))
-  lumbercamplane.rows.feudal_1.push(tech(DOUBLE_BIT_AXE))
-  lumbercamplane.rows.castle_1.push(tech(BOW_SAW))
-  lumbercamplane.rows.imperial_1.push(tech(TWO_MAN_SAW))
-  tree.lanes.push(lumbercamplane)
+    const lumbercamplane = createLane()
+    lumbercamplane.rows.dark_1.push(building(LUMBER_CAMP))
+    lumbercamplane.rows.feudal_1.push(tech(DOUBLE_BIT_AXE))
+    lumbercamplane.rows.castle_1.push(tech(BOW_SAW))
+    lumbercamplane.rows.imperial_1.push(tech(TWO_MAN_SAW))
+    tree.lanes.push(lumbercamplane)
+  }
 
   const marketlane = createLane()
   marketlane.rows.feudal_1.push(building(MARKET))
@@ -1091,7 +1174,7 @@ export function getDefaultTree(windowHeight: number = 600, options: TreeOptions 
     // Folwark replaces Mill (bonus 280)
     if (isBonusSelected(BONUS_ID_FOLWARK)) {
       milllane.rows.dark_1.push(building(FOLWARK))
-    } else {
+    } else if (!hasSettlement) {
       milllane.rows.dark_1.push(building(MILL))
     }
     milllane.rows.feudal_1.push(tech(DOMESTICATION))
@@ -1109,7 +1192,7 @@ export function getDefaultTree(windowHeight: number = 600, options: TreeOptions 
     // Folwark replaces Mill (bonus 280)
     if (isBonusSelected(BONUS_ID_FOLWARK)) {
       milllane.rows.dark_1.push(building(FOLWARK))
-    } else {
+    } else if (!hasSettlement) {
       milllane.rows.dark_1.push(building(MILL))
     }
     milllane.rows.feudal_1.push(tech(HORSE_COLLAR))

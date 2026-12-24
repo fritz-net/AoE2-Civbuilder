@@ -117,32 +117,32 @@ test.describe('Combine Page - Multi-Civ Mod Creation', () => {
     await expect(page.getByText(/No civilizations loaded yet/i)).toBeVisible();
   });
 
-  test('should enforce 50 civilization limit', async ({ page }) => {
+  test('should enforce 56 civilization limit', async ({ page }) => {
     await page.goto('/v2/combine');
     
-    // Get 50 vanilla civ files
+    // Get 56 vanilla civ files
     const vanillaCivs = fs.readdirSync(VANILLA_CIVS_DIR).filter(f => f.endsWith('.json'));
-    const first50Civs = vanillaCivs.slice(0, 50).map(f => path.join(VANILLA_CIVS_DIR, f));
+    const first56Civs = vanillaCivs.slice(0, 56).map(f => path.join(VANILLA_CIVS_DIR, f));
     
-    // Upload 50 civs
+    // Upload 56 civs
     const fileInput = page.locator('input[type="file"]');
-    await fileInput.setInputFiles(first50Civs);
+    await fileInput.setInputFiles(first56Civs);
     
     // Wait for files to be processed
     await page.waitForTimeout(2000);
     
-    // Verify 50 civs are loaded
-    await expect(page.getByText(/Loaded Civilizations \(50\)/i)).toBeVisible();
+    // Verify 56 civs are loaded
+    await expect(page.getByText(/Loaded Civilizations \(56\)/i)).toBeVisible();
     
-    // Verify NO warning message is shown at exactly 50 civs (warning only shows at 51+)
+    // Verify NO warning message is shown at exactly 56 civs (warning only shows at 57+)
     await expect(page.getByText(/Warning:/i)).not.toBeVisible();
     
-    // Verify create button is still enabled at 50 civs
-    const createButton = page.getByRole('button', { name: /Create Combined Mod \(50 Civs\)/i });
+    // Verify create button is still enabled at 56 civs
+    const createButton = page.getByRole('button', { name: /Create Combined Mod \(56 Civs\)/i });
     await expect(createButton).toBeEnabled();
     
     // Try to upload one more civ (should show alert and prevent)
-    const extraCivPath = path.join(VANILLA_CIVS_DIR, vanillaCivs[50]);
+    const extraCivPath = path.join(VANILLA_CIVS_DIR, vanillaCivs[56]);
     
     // Set up dialog handler to accept the alert
     page.on('dialog', async dialog => {
@@ -151,14 +151,14 @@ test.describe('Combine Page - Multi-Civ Mod Creation', () => {
       await dialog.accept();
     });
     
-    // Try to upload the 51st civ
+    // Try to upload the 57th civ
     await fileInput.setInputFiles([extraCivPath]);
     
     // Wait a moment to ensure dialog was shown
     await page.waitForTimeout(500);
     
-    // Verify still only 50 civs (upload was prevented)
-    await expect(page.getByText(/Loaded Civilizations \(50\)/i)).toBeVisible();
+    // Verify still only 56 civs (upload was prevented)
+    await expect(page.getByText(/Loaded Civilizations \(56\)/i)).toBeVisible();
   });
 
   // Note: The following test requires C++ binary to be built

@@ -21,11 +21,11 @@ export const editionNames = ['Base Edition', 'First Edition'] as const
 
 // Number of cards per bonus type
 export const numCards = {
-  civ: 364,
-  uu: 88,
-  castle: 60,
-  imp: 59,
-  team: 80
+  civ: 395,
+  uu: 97,
+  castle: 68,
+  imp: 65,
+  team: 86
 }
 
 /**
@@ -154,7 +154,7 @@ const cardDescriptions: [string, number, number, number][][] = [
     ["Ranged Soldiers and Infantry cost -50% wood, Warships cost -20% wood", 2, -18, 0],
     ["Archer armor upgrades free", 1, -18, 0],
     ["Can train Turtle Ships in docks", 0, -18, 0],
-    ["Can recruit Longboats from docks", 2, -11, 0],
+    ["Can recruit Longships from docks", 2, -11, 0],
     ["Gunpowder units cost -20%", 2, -19, 0],
     ["Can upgrade Heavy Camel Riders to Imperial Camel Riders", 2, -20, 0],
     ["Fishermen work 10% faster", 0, 1, 0],
@@ -467,6 +467,37 @@ const cardDescriptions: [string, number, number, number][][] = [
     ["Can train Mounted Trebuchets", 2, -53, 0],
     ["Dragon Ships replace Fast Fire Ships", 2, -6, 0],
     ["Can upgrade Paladins to Imperial Paladins", 2, 1, 0],
+    ["Archery Range units and Champi Warriors +1/2/3 melee armor in Feudal/Castle/Imperial Age", 3, -57, 0],
+    ["Caravan and Guilds free", 0, -57, 0],
+    ["Monks regain faith +50% faster", 0, -57, 0],
+    ["Settlements replace Mills, Lumber and Mining Camps; cost -33% and heal nearby units", 2, -57, 0],
+    ["Foragers drop off +25% food", 1, -58, 0],
+    ["Infantry, Slingers and Skirmishers +5/10/15 HP in Feudal/Castle/Imperial Age", 2, -58, 0],
+    ["Enemy Castles are revealed on the map", 0, -58, 0],
+    ["Settlements replace Mills, Lumber and Mining Camps; can train Spearman-line and Skirmishers", 1, -58, 0],
+    ["Start with +25 of each resource", 0, -59, 0],
+    ["Archery Range and Barracks upgrades cost -50% food", 1, -59, 0],
+    ["Settlements replace Mills, Lumber and Mining Camps; Villagers can garrison inside", 0, -59, 0],
+    ["Fallen units return 15% of their cost", 3, -59, 0],
+    ["Towers and Castles provide +10 population space", 1, -59, 0],
+    ["Mounted units generate +3 gold when defeating military units", 2, -58, 0],
+    ["Advancing to the next Age costs -50% gold", 3, -57, 0],
+    ["Settlements replace Mills, Lumber Camps and Mining Camps", 1, -57, 0],
+    ["Can recruit Bolas Riders at the Archery Range", 3, -58, 0],
+    ["Can recruit Temple Guards at the Barracks and Monastery", 3, -57, 0],
+    ["Can recruit Ibirapema Warriors at the Barracks", 3, -59, 0],
+    ["Mills, Lumber and Mining Camps provide +35 food and +10 stone when built", 2, -60, 0],
+    ["Foot Soldiers cost -5% per Town Center or Castle controlled (maximum -20%)", 3, -60, 0],
+    ["Towers and Castles fire +100% base arrows starting in Castle Age", 2, -60, 0],
+    ["Longships and Catapult Galleons +20% HP", 1, -60, 0],
+    ["Shepherding, fishing and hunting also generate gold", 2, -61, 0],
+    ["Bloodlines and Caravan effects +50%", 1, -61, 0],
+    ["Varangian Guards attack +25% faster and generate +50% gold", 2, -61, 0],
+    ["Longships and Catapult Galleons attack +15% faster", 1, -61, 0],
+    ["Fishing Ships and Villagers drop off +5% food", 1, -62, 0],
+    ["Loot 25% of the resource cost of each destroyed building", 2, -62, 0],
+    ["Barracks and Siege Workshop upgrades cost -66% gold", 2, -62, 0],
+    ["Varangian Guards and Longships move +10% faster", 1, -62, 0],
   ],
 
   // Unique Units (index 1 in original format)
@@ -522,7 +553,7 @@ const cardDescriptions: [string, number, number, number][][] = [
     ["Amazon Warriors", 0, 1, 0],
     ["Amazon Archers", 1, 1, 0],
     ["Iroquois Warriors", 1, 1, 0],
-    ["Varangian Guards", 0, 1, 0],
+    ["Hetaireia", 0, 1, 0],
     ["Gendarmes", 1, 1, 0],
     ["Cuahchiqueh", 0, 1, 0],
     ["Ritterbruder", 1, 1, 0],
@@ -559,6 +590,15 @@ const cardDescriptions: [string, number, number, number][][] = [
     ["Tiger Cavalry", 2, -51, 0],
     ["Iron Pagoda", 3, -52, 0],
     ["Liao Dao", 2, -53, 0],
+    ["Konas", 3, -58, 0],
+    ["Bolas Riders (Archery Range)", 3, -58, 0],
+    ["Blackwood Archers", 2, -59, 0],
+    ["Ibirapema Warriors (Barracks)", 2, -59, 0],
+    ["Guecha Warriors", 2, -57, 0],
+    ["Temple Guards (Barracks and Monastery)", 3, -57, 0],
+    ["Hearth Troops", 2, -60, 0],
+    ["Jarls", 3, -61, 0],
+    ["Jomsvikings", 3, -62, 0],
   ],
 
   // Castle Age Unique Techs (index 2 in original, stored as index 2 here)
@@ -623,6 +663,14 @@ const cardDescriptions: [string, number, number, number][][] = [
     ["Tuntian (Soldiers passively produce food) [250F 300G]", 2, -51, 0],
     ["Fortified Bastions (Fortifications regenerate 500 HP per minute) [350F 250W]", 1, -52, 0],
     ["Lamellar Armor (Infantry and Skirmishers reflect 25% melee damage back to the attacker) [450F 300G]", 3, -53, 0],
+    ["Malon (Bolas Riders, Slingers and Skirmishers deal pass through damage) [300F 350G]", 2, -58, 0],
+    ["Caciques (Champi Warriors and Slingers attack +25% faster) [400F 200G]", 1, -59, 0],
+    ["Herbalism (Archer-line and Champi Warriors move +15% faster) [300F 350G]", 3, -57, 0],
+    ["Circumnavigation (Reveals the map; Ships train 33% faster) [250F 150W]", 1, -24, 0],
+    ["Ordonnance Companies (Mounted Crossbowmen cost -40% gold) [400F 250G]", 1, -2, 0],
+    ["Clerical Recruitment (Monks +1 conversion range; train +33% faster) [350F 200G]", 1, -60, 0],
+    ["Vendel Legacy (Knight-line deals trample damage) [500F 300G]", 3, -61, 0],
+    ["Hamask (Infantry deal more damage as they lose HP) [250F 450G]", 2, -62, 0],
   ],
 
   // Imperial Age Unique Techs (index 3 in original, stored as index 3 here)
@@ -686,6 +734,12 @@ const cardDescriptions: [string, number, number, number][][] = [
     ["Ming Guang Armor (Mounted units +4 melee armor) [600F 450G]", 4, -51, 0],
     ["Thunderclap Bombs (Rocket Carts, Grenadiers, and Lou Chuans detonate when defeated; projectiles produce additional explosions) [900F 600G]", 2, -52, 0],
     ["Ordo Cavalry (Cavalry regenerates HP in combat) [600F 300G]", 2, -53, 0],
+    ["Butalmapu (Team: Castle Unique Units and Bolas Riders cost -15%) [500F 450G]", 2, -58, 0],
+    ["Curare (Foot Archers and Fortifications deal poison damage) [650F 600G]", 3, -59, 0],
+    ["Huaracas (Slingers +1 range; train +50% faster) [450W 350G]", 1, -57, 0],
+    ["Shield Wall (Infantry gain additional armor when massed) [525F 475G]", 3, -60, 0],
+    ["Gothikon (Varangian Guards throw axes periodically) [475F 400G]", 2, -61, 0],
+    ["Northmen's Fury (Mangonel-line and Catapult Galleons +1 range; Siege Weapons and Siege Warships +40% attack vs buildings) [950W 900G]", 3, -62, 0],
   ],
 
   // Team Bonuses (index 4 in original, stored as index 4 here)
@@ -770,6 +824,12 @@ const cardDescriptions: [string, number, number, number][][] = [
     ["Cavalry +2 attack vs. siege weapons", 2, -51, 0],
     ["Gunpowder units +2 LOS", 0, -52, 0],
     ["Infantry +2 attack vs. Ranged Soldiers", 1, -53, 0],
+    ["Natural gold sources last +15% longer", 2, -57, 0],
+    ["Spearman-line and Skirmishers +2 line of sight", 0, -58, 0],
+    ["Towers and Castles provide +10 population space", 1, -59, 0],
+    ["Repairers work +25% faster", 0, -60, 0],
+    ["Knight-line +1 attack vs. Infantry", 1, -61, 0],
+    ["Siege Weapons +2 line of sight", 0, -62, 0],
   ],
 ]
 

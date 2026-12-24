@@ -47,6 +47,8 @@ export const architectures = [
   'African',
   'Southeast Asian',
   'Central Asian',
+  'South American',
+  'Nordic',
 ]
 
 export const languages = [
@@ -146,6 +148,12 @@ export const wonders = [
   'Songyue Pagoda (Wei)',
   'Yinshan Pagoda Forest (Jurchens)',
   'Pagoda of Fogong Temple (Khitans)',
+  'Temple of the Sun of Sugamuxi (Muisca)',
+  'Mapuche Wonder',
+  'Tupi Wonder',
+  'Turriform Church (Saxons)',
+  'Ship Burial (Varangians)',
+  'Yggdrasil (Danes)',
 ]
 
 // Castles ordered by game/release order to match vanilla civ indices
@@ -201,6 +209,12 @@ export const castles = [
   'Wei Castle', // 47
   'Jurchen Castle', // 48
   'Khitan Castle', // 49
+  'Muisca Castle', // 50
+  'Mapuche Castle', // 51
+  'Tupi Castle', // 52
+  'Saxon Castle', // 53
+  'Varangian Castle', // 54
+  'Danish Castle', // 55
 ]
 
 export interface CivConfig {

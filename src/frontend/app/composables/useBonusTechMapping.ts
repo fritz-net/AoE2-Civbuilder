@@ -32,6 +32,11 @@ export const BONUS_ID_WINGED_HUSSAR = 282
 export const BONUS_ID_LEGIONARY = 307
 export const BONUS_ID_SAVAR = 314
 export const BONUS_ID_FORTIFIED_CHURCH = 316
+export const BONUS_ID_BOLAS_RIDER = 380
+export const BONUS_ID_TEMPLE_GUARD = 381
+export const BONUS_ID_IBIRAPEMA_WARRIOR = 382
+// All bonuses for Settlements make them available, 379 does nothing else
+export const BONUS_IDS_SETTLEMENT = [367, 371, 374, 379]
 
 export interface BonusTechMapping {
   bonusId: number
@@ -62,7 +67,7 @@ export const BONUS_TECH_MAPPINGS: BonusTechMapping[] = [
     units: [831, 832],  // Turtle Ship + Elite Turtle Ship (auto-enable elite)
   },
   
-  // CIV_BONUS_51: "Can recruit Longboats from docks"
+  // CIV_BONUS_51: "Can recruit Longships from docks"
   {
     bonusId: 51,
     bonusType: 'civ',
@@ -308,6 +313,37 @@ export const BONUS_TECH_MAPPINGS: BonusTechMapping[] = [
     bonusType: 'civ',
     buildings: [1665],  // Donjon
   },
+
+  // CIV_BONUS_380: "Can recruit Bolas Riders"
+  {
+    bonusId: 380,
+    bonusType: 'civ',
+    units: [2569, 2571],  // Bolas Rider + Elite Bolas Rider
+  },
+
+  // CIV_BONUS_381: "Can recruit Temple Guards"
+  {
+    bonusId: 381,
+    bonusType: 'civ',
+    units: [2586, 2587],  // Temple Guard + Elite Temple Guard
+  },
+
+  // CIV_BONUS_382: "Can recruit Ibirapema Warriors"
+  {
+    bonusId: 382,
+    bonusType: 'civ',
+    units: [2582, 2584],  // Ibirapema Warrior + Elite Ibirapema Warrior
+  },
+
+  // Settlements replace Mills, Lumber Camps and Mining Camps
+  ...BONUS_IDS_SETTLEMENT.map((bonusId): BonusTechMapping => ({
+    bonusId,
+    bonusType: 'civ',
+    buildings: [2556],  // Settlement
+    replaces: {
+      buildings: [68, 562, 584],  // Mill, Lumber Camp, Mining Camp
+    },
+  })),
 ]
 
 /**

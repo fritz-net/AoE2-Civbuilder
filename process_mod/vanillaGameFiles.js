@@ -4,6 +4,7 @@ const path = require("path");
 module.exports = {
 	loadVanillaCivilizations,
 	getModCivIDs,
+	loadVanillaPresets,
 	loadDatIds,
 };
 
@@ -20,6 +21,16 @@ function loadVanillaCivilizations() {
  */
 function getModCivIDs() {
 	return loadVanillaCivilizations().flatMap((civ, id) => (id === 0 || civ.era === "antiquity" ? [] : [id]));
+}
+
+/** Civ presets of the game's own civs, in the order of the civs of the mod */
+function loadVanillaPresets() {
+	const civilizations = loadVanillaCivilizations();
+	return getModCivIDs().map((id) => {
+		const name = civilizations[id].internal_name;
+		const file = `${name === "Indians" ? "Hindustanis" : name}.json`;
+		return JSON.parse(fs.readFileSync(path.join(__dirname, "../public/vanillaFiles/vanillaCivs/VanillaJson", file), "utf8"));
+	});
 }
 
 /** IDs that create-data-mod gave the units and techs of each civ, written next to the data.json it got */

@@ -123,7 +123,8 @@ export function parseCivJson(json: any): CivConfig[] {
     
     // Format 3: Handle parallel arrays format (name, description, techtree)
     if (Array.isArray(json.name) && Array.isArray(json.techtree)) {
-      const count = Math.max(json.name.length, json.techtree.length)
+      // Civs without a name are the game's own, the server adds them for the free slots
+      const count = json.name.length
       const descriptions = Array.isArray(json.description) ? json.description : []
       
       for (let i = 0; i < count; i++) {

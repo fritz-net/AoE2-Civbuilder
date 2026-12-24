@@ -58,7 +58,7 @@
           <ul class="contributions-list">
             <li>created new UI v2</li>
             <li>added Docker support</li>
-            <li>"The Last Chieftains" DLC basic support and other dat updates added</li>
+            <li>civilizations, units, technologies and bonuses of "The Last Chieftains" and "The Viking Sagas" DLCs added</li>
             <li>many improvements and bug fixes</li>
             <li>
               hosting <a href="https://github.com/fritz-net/AoE2-Civbuilder" target="_blank" rel="noopener noreferrer">fork</a> at

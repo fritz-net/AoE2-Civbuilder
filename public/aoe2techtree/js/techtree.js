@@ -247,6 +247,16 @@ const TRACTION_TREBUCHET = 1942;
 const HEI_GUANG_CAVALRY = 1944;
 const HEAVY_HEI_GUANG_CAVALRY = 1946;
 const LOU_CHUAN = 1948;
+const CHAMPI_SCOUT = 2550;
+const CHAMPI_RUNNER = 2588;
+const CHAMPI_WARRIOR = 2552;
+const ELITE_CHAMPI_WARRIOR = 2554;
+const CATAPULT_GALLEON = 2633;
+const MOUNTED_CROSSBOWMAN = 2700;
+const HEAVY_MOUNTED_CROSSBOWMAN = 2701;
+const VARANGIAN_GUARD = 2703;
+const ELITE_VARANGIAN_GUARD = 2704;
+const CRANEQUINS = 1452;
 const XIANBEI_RAIDER = 1952;
 const CAO_CAO = 1954;
 const WAR_CHARIOT = 1962;
@@ -713,6 +723,7 @@ function getDefaultTree() {
 	archerylane.rows.castle_1.push(unit(CAVALRY_ARCHER));
 	archerylane.rows.castle_1.push(unit(ELEPHANT_ARCHER));
 	//    archerylane.rows.castle_1.push(uniqueunit(GENITOUR));
+	archerylane.rows.castle_1.push(unit(MOUNTED_CROSSBOWMAN));
 	archerylane.rows.castle_1.push(tech(THUMB_RING));
 	archerylane.rows.imperial_1.push(unit(ARBALESTER));
 	//    archerylane.rows.imperial_1.push(uniqueunit(IMPERIAL_SKIRMISHER));
@@ -720,20 +731,26 @@ function getDefaultTree() {
 	archerylane.rows.imperial_1.push(unit(HEAVY_CAV_ARCHER));
 	archerylane.rows.imperial_1.push(unit(ELITE_ELEPHANT_ARCHER));
 	//    archerylane.rows.imperial_1.push(uniqueunit(ELITE_GENITOUR));
+	archerylane.rows.imperial_1.push(unit(HEAVY_MOUNTED_CROSSBOWMAN));
 	archerylane.rows.imperial_1.push(tech(PARTHIAN_TACTICS));
+	archerylane.rows.imperial_1.push(tech(CRANEQUINS));
 	tree.lanes.push(archerylane);
 
 	let barrackslane = new Lane();
 	barrackslane.rows.dark_1.push(building(BARRACKS));
 	barrackslane.rows.dark_2.push(unit(MILITIA));
+	barrackslane.rows.dark_2.push(unit(CHAMPI_SCOUT));
 	barrackslane.rows.feudal_1.push(unit(MAN_AT_ARMS));
 	barrackslane.rows.feudal_1.push(unit(SPEARMAN));
 	barrackslane.rows.feudal_1.push(unit(EAGLE_SCOUT));
+	barrackslane.rows.feudal_1.push(unit(CHAMPI_RUNNER));
 	barrackslane.rows.feudal_1.push(tech(ARSON));
 	barrackslane.rows.castle_1.push(unit(LONG_SWORDSMAN));
 	barrackslane.rows.castle_1.push(unit(PIKEMAN));
 	barrackslane.rows.castle_1.push(unit(EAGLE_WARRIOR));
 	barrackslane.rows.castle_1.push(unit(FIRE_LANCER));
+	barrackslane.rows.castle_1.push(unit(CHAMPI_WARRIOR));
+	barrackslane.rows.castle_1.push(unit(VARANGIAN_GUARD));
 	barrackslane.rows.castle_1.push(tech(GAMBESONS));
 	barrackslane.rows.castle_1.push(tech(SQUIRES));
 	//barrackslane.rows.castle_1.push(tech(ARSON));
@@ -742,6 +759,8 @@ function getDefaultTree() {
 	barrackslane.rows.imperial_1.push(unit(HALBERDIER));
 	barrackslane.rows.imperial_1.push(unit(ELITE_EAGLE_WARRIOR));
 	barrackslane.rows.imperial_1.push(unit(ELITE_FIRE_LANCER));
+	barrackslane.rows.imperial_1.push(unit(ELITE_CHAMPI_WARRIOR));
+	barrackslane.rows.imperial_1.push(unit(ELITE_VARANGIAN_GUARD));
 	//    barrackslane.rows.imperial_1.push(uniqueunit(CONDOTTIERO));
 	tree.lanes.push(barrackslane);
 
@@ -832,6 +851,7 @@ function getDefaultTree() {
 	docklane.rows.imperial_2.push(unit(LOU_CHUAN));
 	docklane.rows.imperial_2.push(unit(ELITE_CANNON_GALLEON));
 	docklane.rows.imperial_2.push(unit(DROMON));
+	docklane.rows.imperial_2.push(unit(CATAPULT_GALLEON));
 	docklane.rows.imperial_1.push(tech(DRY_DOCK));
 	docklane.rows.imperial_1.push(tech(SHIPWRIGHT));
 	tree.lanes.push(docklane);
@@ -1066,6 +1086,16 @@ function getConnections() {
 		[u(FIRE_SHIP), u(FAST_FIRE_SHIP)],
 		[u(CANNON_GALLEON), u(ELITE_CANNON_GALLEON)],
 		[b(DOCK), u(LOU_CHUAN)],
+		[b(ARCHERY_RANGE), u(MOUNTED_CROSSBOWMAN)],
+		[u(MOUNTED_CROSSBOWMAN), u(HEAVY_MOUNTED_CROSSBOWMAN)],
+		[u(MOUNTED_CROSSBOWMAN), t(CRANEQUINS)],
+		[b(BARRACKS), u(CHAMPI_SCOUT)],
+		[u(CHAMPI_SCOUT), u(CHAMPI_RUNNER)],
+		[u(CHAMPI_RUNNER), u(CHAMPI_WARRIOR)],
+		[u(CHAMPI_WARRIOR), u(ELITE_CHAMPI_WARRIOR)],
+		[b(BARRACKS), u(VARANGIAN_GUARD)],
+		[u(VARANGIAN_GUARD), u(ELITE_VARANGIAN_GUARD)],
+		[b(DOCK), u(CATAPULT_GALLEON)],
 		[b(WATCH_TOWER), b(GUARD_TOWER)],
 		[b(GUARD_TOWER), b(KEEP)],
 		[b(STONE_WALL), b(FORTIFIED_WALL)],
