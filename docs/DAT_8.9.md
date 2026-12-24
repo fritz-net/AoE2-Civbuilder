@@ -60,8 +60,9 @@ Units, techs and bonuses of Muisca, Mapuche, Tupi, Saxons, Varangians and Danes.
 
 - Older DATs don't have these IDs. `removeMissingContent()` in `modding/civbuilder.cpp` leaves out what is missing.
 - Settlements replace Mills, Lumber Camps and Mining Camps. Bonuses 367, 371 and 374 change the Settlement and also give it, bonus 379 only gives it.
-- Settlements take over everything that other bonuses place at the Mill: the Pasture techs (356), the cows (222) and the livestock garrison (295).
-- With Settlements and the Folwark (280) together, the civ can build both. The Folwark gets the button of the Mining Camp, because the Settlement has the one of the Mill.
-- The Folwark collects resource 237. The mod sets it to 10% of resource 288, the food of a Pasture, for civs with Folwark and Pastures. Whether the engine counts Pastures as fields at all isn't known from the DAT.
+- Settlements take over everything that other bonuses place at the Mill: the Pasture techs (356) and the cows (222).
+- Livestock garrisoned in a Settlement produces no food, tested in the game. The DAT doesn't show why, a Mill and a Folwark work. Civs with Settlements and bonus 295 therefore keep the Mill.
+- With Settlements and the Folwark (280) together, the civ can build both. The Folwark (or the Mill for bonus 295) gets the button of the Mining Camp, because the Settlement has the one of the Mill.
+- The Folwark collects resource 237. The mod sets it to 10% of resource 288, the food of a Pasture, for civs with Folwark and Pastures. The engine counts Pastures as fields, tested in the game.
 - The Hulk line and the new Dock techs of the naval rework have no switches on the website, so every civ gets them.
 - The six civs use the nearest existing voices.

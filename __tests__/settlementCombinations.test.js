@@ -13,7 +13,7 @@ const BRITONS = path.join(projectRoot, 'public', 'vanillaFiles', 'vanillaCivs', 
 const [MILL, MINING_CAMP, LUMBER_CAMP, SETTLEMENT, FARM, PASTURE, MILL_COW] = [68, 584, 562, 2556, 50, 1889, 646];
 const FARM_TECHS = { 14: 'Horse collar', 13: 'Heavy plow', 12: 'Crop rotation' };
 const PASTURE_TECHS = { 1014: 'Livestock Husbandry', 1013: 'Enclosures', 1012: 'Grazing Grasslands' };
-const [FOLWARK, COWS, PASTURES, EARLY_ECO_TECHS] = [280, 222, 356, 105];
+const [FOLWARK, COWS, PASTURES, EARLY_ECO_TECHS, LIVESTOCK_GARRISON] = [280, 222, 356, 105, 295];
 const SETTLEMENT_BONUSES = [367, 371, 374, 379];
 
 const CIVS = [
@@ -22,6 +22,9 @@ const CIVS = [
   [FOLWARK, PASTURES],
   [EARLY_ECO_TECHS, PASTURES, FOLWARK],
   [PASTURES, FOLWARK, EARLY_ECO_TECHS],
+  [LIVESTOCK_GARRISON, 374],
+  [367, PASTURES, LIVESTOCK_GARRISON],
+  [374, LIVESTOCK_GARRISON, FOLWARK],
 ];
 
 describe('Settlements, Folwark and Pastures', () => {
@@ -62,11 +65,13 @@ describe('Settlements, Folwark and Pastures', () => {
     const hasSettlement = bonuses.some((bonus) => SETTLEMENT_BONUSES.includes(bonus));
     const hasFolwark = bonuses.includes(FOLWARK);
     const hasPastures = bonuses.includes(PASTURES);
+    // Livestock produces no food in a Settlement
+    const hasMill = hasFolwark || !hasSettlement || bonuses.includes(LIVESTOCK_GARRISON);
     const has = (building) => civ.available.has(building);
 
     // The Folwark is an upgrade of the Mill
     expect([MILL, LUMBER_CAMP, MINING_CAMP, SETTLEMENT, FARM, PASTURE].map(has)).toEqual([
-      hasFolwark || !hasSettlement, !hasSettlement, !hasSettlement, hasSettlement, !hasPastures, hasPastures,
+      hasMill, !hasSettlement, !hasSettlement, hasSettlement, !hasPastures, hasPastures,
     ]);
 
     // Every field tech can be researched in every building that replaces the Mill. Civs can have their own copy of a tech.
@@ -81,7 +86,7 @@ describe('Settlements, Folwark and Pastures', () => {
     expect(shown('Building', 1734) !== undefined).toBe(hasFolwark);
     expect(shown('Building', SETTLEMENT) !== undefined).toBe(hasSettlement);
     const fieldTechs = tree.filter((node) => (hasPastures ? /^(Domestication|Pastoralism|Transhumance)$/ : /^(Horse Collar|Heavy Plow|Crop Rotation)$/).test(node.Name));
-    expect(fieldTechs.map((node) => node['Building ID'])).toEqual(new Array(3).fill(hasFolwark ? 1734 : SETTLEMENT));
+    expect(fieldTechs.map((node) => node['Building ID'])).toEqual(new Array(3).fill(hasFolwark ? 1734 : hasMill ? MILL : SETTLEMENT));
     expect(problems.filter((problem) => problem.civ.startsWith(`${bonuses.join(' ')} (`) && problem.check !== 'graphic')).toEqual([]);
   });
 
@@ -97,10 +102,10 @@ describe('Settlements, Folwark and Pastures', () => {
     expect(ages).toEqual(early ? [1, 2, 3] : [2, 3, 4]);
   });
 
-  test('the Folwark has its own button next to the Settlement', () => {
+  test('the Mill and Folwark have their own button next to the Settlement', () => {
     const buttonOf = (index, building) => mod.dump.civs[mod.civs[index].id].units.find((unit) => unit.id === building).locations.find((location) => location.building === 118).button;
     CIVS.forEach((bonuses, index) => {
-      if (bonuses.includes(FOLWARK) && bonuses.some((bonus) => SETTLEMENT_BONUSES.includes(bonus))) {
+      if ((bonuses.includes(FOLWARK) || bonuses.includes(LIVESTOCK_GARRISON)) && bonuses.some((bonus) => SETTLEMENT_BONUSES.includes(bonus))) {
         expect([MILL, 1734, SETTLEMENT].map((building) => buttonOf(index, building))).toEqual([3, 3, 2]);
       }
     });

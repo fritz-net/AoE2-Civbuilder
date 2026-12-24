@@ -4296,14 +4296,11 @@ void Civbuilder::createCivBonuses() {
 
     // Livestock garrison mills
     this->civBonuses[CIV_BONUS_295_CAN_GARRISON_MILLS_WITH_LIVESTOCK_TO_PRODUCE_FOOD] = {TECH_C_BONUS_HERDABLES_GARRISON};
-    // Folwarks and Settlements replace the Mill. The garrison type of Settlements depends on their other bonuses, see assignCivBonuses
+    // It works in Folwarks too. In Settlements the livestock produces nothing, so their civs keep the Mill, see assignCivBonuses
     vector<EffectCommand> &herdablesGarrison = this->df->Effects[this->df->Techs[TECH_C_BONUS_HERDABLES_GARRISON].EffectID].EffectCommands;
     for (int folwark : folwarks) {
         herdablesGarrison.push_back(createEC(0, folwark, -1, 30, GARRISON_LIVESTOCK));
         herdablesGarrison.push_back(createEC(0, folwark, -1, 2, 10));
-    }
-    for (int settlement : settlements) {
-        herdablesGarrison.push_back(createEC(4, settlement, -1, 2, 10));
     }
 
     // Mounted units +20/30/40% damage
@@ -6917,7 +6914,6 @@ void Civbuilder::assignCivBonuses() {
         bool hasSettlements = false;
         bool hasPastures = false;
         bool hasEarlyEcoTechs = false;
-        bool villagersInSettlements = false;
         bool livestockInMills = false;
         int folwarkTech = -1;
         for (int j = 0; j < this->config["civ_bonus"][i].size(); j++) {
@@ -7048,7 +7044,6 @@ void Civbuilder::assignCivBonuses() {
                 case CIV_BONUS_371_SETTLEMENTS_TRAIN_SPEARMEN_AND_SKIRMISHERS:
                 case CIV_BONUS_374_VILLAGERS_CAN_GARRISON_IN_SETTLEMENTS:
                 case CIV_BONUS_379_SETTLEMENTS_REPLACE_MILLS_LUMBER_AND_MINING_CAMPS: {
-                    villagersInSettlements |= civBonusIndex == CIV_BONUS_374_VILLAGERS_CAN_GARRISON_IN_SETTLEMENTS;
                     if (hasSettlements) {
                         break;
                     }
@@ -7125,16 +7120,12 @@ void Civbuilder::assignCivBonuses() {
 
         // Some of these bonuses only fit together once it's known which of them the civ has
         Civ &civ = this->df->Civs[getCivID(i)];
-        if (hasSettlements && livestockInMills) {
-            for (int settlement : settlements) {
-                civ.Units[settlement].Building.GarrisonType = villagersInSettlements ? GARRISON_VILLAGERS | GARRISON_LIVESTOCK : GARRISON_LIVESTOCK;
-            }
-        }
-        if (hasSettlements && folwarkTech == -1) {
-            // Only without a Folwark, which is an upgrade of the Mill
+        // The Folwark is an upgrade of the Mill
+        const bool needsMill = folwarkTech != -1 || livestockInMills;
+        if (hasSettlements && !needsMill) {
             this->df->Effects[techTreeIDs[i]].EffectCommands.push_back(createEC(2, UNIT_MILL, 0, -1, 0));
         }
-        if (hasSettlements && folwarkTech != -1) {
+        if (hasSettlements && needsMill) {
             // The Settlement has the button of the Mill and Folwark, but the one of the Mining Camp is free
             for (const vector<int> &buildings : {mills, folwarks}) {
                 for (int building : buildings) {

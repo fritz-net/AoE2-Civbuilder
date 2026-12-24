@@ -271,6 +271,7 @@ import {
   BONUS_ID_TEMPLE_GUARD,
   BONUS_ID_IBIRAPEMA_WARRIOR,
   BONUS_IDS_SETTLEMENT,
+  BONUS_ID_LIVESTOCK_GARRISON,
 } from './useBonusTechMapping'
 
 let techtreeData: TechtreeData | null = null
@@ -671,7 +672,9 @@ export function getConnections(selectedBonuses: number[] = []): [string, string]
 
   // Helper to get Mill or Folwark building ID based on bonus selection
   const hasSettlement = BONUS_IDS_SETTLEMENT.some(isBonusSelected)
-  const millBuilding = isBonusSelected(BONUS_ID_FOLWARK) ? FOLWARK : hasSettlement ? SETTLEMENT : MILL
+  // Livestock produces no food in a Settlement, so civs that garrison it keep the Mill
+  const settlementReplacesMill = hasSettlement && !isBonusSelected(BONUS_ID_LIVESTOCK_GARRISON)
+  const millBuilding = isBonusSelected(BONUS_ID_FOLWARK) ? FOLWARK : settlementReplacesMill ? SETTLEMENT : MILL
   const monasteryBuilding = isBonusSelected(BONUS_ID_FORTIFIED_CHURCH) ? FORTIFIED_CHURCH : MONASTERY
   
   // Add farm/pasture specific connections based on Pastures bonus
@@ -751,7 +754,9 @@ export function getConnections(selectedBonuses: number[] = []): [string, string]
     replacedIds.add(b(MILL))  // Mill replaced by Folwark
   }
   if (hasSettlement) {
-    replacedIds.add(b(MILL))  // Mill, Lumber Camp and Mining Camp replaced by Settlement
+    if (settlementReplacesMill) {
+      replacedIds.add(b(MILL))  // Mill, Lumber Camp and Mining Camp replaced by Settlement
+    }
     replacedIds.add(b(LUMBER_CAMP))
     replacedIds.add(b(MINING_CAMP))
   }
@@ -1123,6 +1128,7 @@ export function getDefaultTree(windowHeight: number = 600, options: TreeOptions 
   tree.lanes.push(wonderlane)
 
   const hasSettlement = BONUS_IDS_SETTLEMENT.some(isBonusSelected)
+  const settlementReplacesMill = hasSettlement && !isBonusSelected(BONUS_ID_LIVESTOCK_GARRISON)
   if (hasSettlement) {
     // Settlements replace Mill, Lumber Camp and Mining Camp. The farm techs keep their own lane
     const settlementlane = createLane()
@@ -1174,7 +1180,7 @@ export function getDefaultTree(windowHeight: number = 600, options: TreeOptions 
     // Folwark replaces Mill (bonus 280)
     if (isBonusSelected(BONUS_ID_FOLWARK)) {
       milllane.rows.dark_1.push(building(FOLWARK))
-    } else if (!hasSettlement) {
+    } else if (!settlementReplacesMill) {
       milllane.rows.dark_1.push(building(MILL))
     }
     milllane.rows.feudal_1.push(tech(DOMESTICATION))
@@ -1192,7 +1198,7 @@ export function getDefaultTree(windowHeight: number = 600, options: TreeOptions 
     // Folwark replaces Mill (bonus 280)
     if (isBonusSelected(BONUS_ID_FOLWARK)) {
       milllane.rows.dark_1.push(building(FOLWARK))
-    } else if (!hasSettlement) {
+    } else if (!settlementReplacesMill) {
       milllane.rows.dark_1.push(building(MILL))
     }
     milllane.rows.feudal_1.push(tech(HORSE_COLLAR))

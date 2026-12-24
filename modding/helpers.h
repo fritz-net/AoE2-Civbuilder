@@ -56,8 +56,7 @@ const vector<int> ecoBuildings = {68, 129, 130, 131, 562, 563, 564, 565, 584, 58
 const int RESOURCE_FOLWARK_COLLECTION = 237;
 const int RESOURCE_PASTURE_FOOD = 288;
 
-// Bits of the garrison type
-const int GARRISON_VILLAGERS = 1;
+// Bit of the garrison type
 const int GARRISON_LIVESTOCK = 16;
 
 const vector<int> mills = {68, 129, 130, 131};

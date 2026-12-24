@@ -45,6 +45,7 @@ const PASTURE_TECH_NODES = ["Tech:1014", "Tech:1013", "Tech:1012"];
 const BONUS_SAVAR = 314;
 const BONUS_PASTURES = 356;
 const BONUS_EARLY_ECO_TECHS = 105;
+const BONUS_LIVESTOCK_GARRISON = 295;
 const BONUS_DRAGON_SHIP = 362;
 const BONUS_IMPERIAL_PALADIN = 363;
 const BONUS_SETTLEMENT_UNITS = 371;
@@ -317,11 +318,15 @@ function moveFieldTechs(tree, building) {
 	}
 }
 
-/** Settlements replace Mills, Lumber Camps and Mining Camps, which stay greyed out like in the vanilla trees */
-function addSettlement(tree) {
+/**
+ * Settlements replace Mills, Lumber Camps and Mining Camps, which stay greyed out like in the vanilla trees.
+ * Civs that garrison livestock keep the Mill, because the livestock produces no food in a Settlement.
+ */
+function addSettlement(tree, civBonusIds) {
 	tree.add(`Building:${SETTLEMENT}`);
-	const camps = [MILL, LUMBER_CAMP, MINING_CAMP];
-	if (tree.find(MILL_NODE)) {
+	const keepsMill = civBonusIds.includes(BONUS_LIVESTOCK_GARRISON);
+	const camps = keepsMill ? [LUMBER_CAMP, MINING_CAMP] : [MILL, LUMBER_CAMP, MINING_CAMP];
+	if (!keepsMill && tree.find(MILL_NODE)) {
 		const market = tree.find(MARKET_NODE);
 		market["Link ID"] = SETTLEMENT;
 		market["Building upgraded from ID"] = SETTLEMENT;
@@ -422,13 +427,13 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 			tree.moveTechs([LUMBER_CAMP, MINING_CAMP], MULE_CART);
 			break;
 		case BONUS_SETTLEMENT_UNITS:
-			addSettlement(tree);
+			addSettlement(tree, civBonusIds);
 			addSettlementUnits(tree);
 			break;
 		case 367: // Cheaper Settlements that heal
 		case 374: // Villagers can garrison in Settlements
 		case 379: // Settlements replace Mills, Lumber Camps and Mining Camps
-			addSettlement(tree);
+			addSettlement(tree, civBonusIds);
 			break;
 		case BONUS_DRAGON_SHIP: // Dragon Ship replaces Fast Fire Ship
 			tree.remove("Unit:532");
