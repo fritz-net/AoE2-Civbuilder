@@ -4938,7 +4938,7 @@ void Civbuilder::createCivBonuses() {
     // Sun Jian
     this->civBonuses[CIV_BONUS_344_GAIN_ACCESS_TO_SUN_JIAN] = {TECH_SUN_JIAN_MAKE_AVAIL};
 
-    // Receive one free Villager for each Mill, Lumber- and Mining Camp technology researched
+    // Receive one free Villager for each economic upgrade researched
     this->civBonuses[CIV_BONUS_345_RECEIVE_ONE_FREE_VILLAGER_FOR_EACH_MILL] = {
         TECH_C_BONUS_FRE_VILL_PLUS_BIT_AXE, 
         TECH_C_BONUS_FRE_VILL_PLUS_BOW_SAW, 
@@ -4949,7 +4949,13 @@ void Civbuilder::createCivBonuses() {
         TECH_C_BONUS_FRE_VILL_PLUS_GOLD_MINING, 
         TECH_C_BONUS_FRE_VILL_PLUS_GOLD_SHAFT, 
         TECH_C_BONUS_FRE_VILL_PLUS_STONE_MINING, 
-        TECH_C_BONUS_FRE_VILL_PLUS_STONE_SHAFT
+        TECH_C_BONUS_FRE_VILL_PLUS_STONE_SHAFT,
+        TECH_C_BONUS_FRE_VILL_PLUS_WHEELBARROW,
+        TECH_C_BONUS_FRE_VILL_PLUS_HAND_CART,
+        TECH_C_BONUS_FRE_VILL_PLUS_GILLNETS,
+        TECH_C_BONUS_FRE_VILL_PLUS_CARAVAN,
+        TECH_C_BONUS_FRE_VILL_PLUS_GUILDS,
+        TECH_C_BONUS_FRE_VILL_PLUS_FISHING_LINES
     };
 
     // Hei Guang Cavalry and Xianbei Raider +15/30% HP in Castle/Imperial Age

@@ -448,7 +448,7 @@ const cardDescriptions: [string, number, number, number][][] = [
     ["Dry Dock available one age earlier; Careening and Dry Dock cost and research time -75%", 2, -50, 0],
     ["Can recruit Jian Swordsmen", 2, -50, 0],
     ["Gain access to Sun Jian", 3, -50, 0],
-    ["Receive one free Villager for each Mill, Lumber- and Mining Camp technology researched", 3, -51, 0],
+    ["Receive one free Villager for each economic upgrade researched", 3, -51, 0],
     ["Hei Guang Cavalry and Xianbei Raider +20/30% HP in Castle/Imperial Age", 1, -51, 0],
     ["Trebuchet units cost -25%", 1, -51, 0],
     ["Can recruit Xianbei Raiders", 2, -51, 0],

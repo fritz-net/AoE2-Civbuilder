@@ -454,7 +454,7 @@ const civBonusStrings = [
 	"Dry Dock available one age earlier; Careening and Dry Dock cost and research time -75%",
 	"Can recruit Jian Swordsmen",
 	"Gain access to Sun Jian",
-	"Receive one free Villager for each Mill, Lumber- and Mining Camp technology researched",
+	"Receive one free Villager for each economic upgrade researched",
 	"Hei Guang Cavalry and Xianbei Raider +20/30% HP in Castle/Imperial Age",
 	"Trebuchet units cost -25%",
 	"Can recruit Xianbei Raiders",
