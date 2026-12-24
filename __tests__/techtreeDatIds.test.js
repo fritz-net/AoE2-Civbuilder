@@ -13,6 +13,7 @@ const projectRoot = path.join(__dirname, '..');
 const createDataMod = path.join(projectRoot, 'modding', 'build', 'create-data-mod');
 const vanillaDat = path.join(projectRoot, 'public', 'vanillaFiles', 'empires2_x2_p1.dat');
 
+const LONGBOWMAN = 0;
 const CRUSADER_KNIGHT = 39;
 const PHOTONMAN = 44;
 const LIGHTNING_WARRIOR = 77;
@@ -21,8 +22,9 @@ const THROWING_AXEMAN = 1;
 describe('Techtree IDs from the dat', () => {
   // The custom unit is based on the Teutonic Knight (25)
   const customUnit = { type: 'custom', name: 'My Unit', baseUnit: 25 };
-  const uniqueUnits = [CRUSADER_KNIGHT, PHOTONMAN, LIGHTNING_WARRIOR, THROWING_AXEMAN, 0, PHOTONMAN];
-  const civIds = ['BRITONS', 'FRANKS', 'GOTHS', 'TEUTONS', 'JAPANESE', 'CHINESE'];
+  const uniqueUnits = [CRUSADER_KNIGHT, PHOTONMAN, LIGHTNING_WARRIOR, THROWING_AXEMAN, 0, PHOTONMAN, LONGBOWMAN];
+  const CUSTOM_CIV = 4;
+  const civIds = ['BRITONS', 'FRANKS', 'GOTHS', 'TEUTONS', 'JAPANESE', 'CHINESE', 'BYZANTINES'];
   let testDir;
   let ids;
   let trees;
@@ -44,7 +46,7 @@ describe('Techtree IDs from the dat', () => {
       language: perCiv(0),
       wonder: perCiv(0),
       castle: perCiv(0),
-      custom_units: uniqueUnits.map((unit) => (unit === 0 ? customUnit : null)),
+      custom_units: uniqueUnits.map((_, i) => (i === CUSTOM_CIV ? customUnit : null)),
       modifiers: { randomCosts: false, hp: 1, speed: 1, blind: false, infinity: false, building: 1 },
       modifyDat: true,
     }));
@@ -72,6 +74,12 @@ describe('Techtree IDs from the dat', () => {
     expect(ids[5].uniqueUnit.eliteTech).not.toBe(ids[1].uniqueUnit.eliteTech);
   });
 
+  test('gives the Longbowman, the unit with index 0', () => {
+    expect(ids[6].uniqueUnit.base.id).toBe(8);
+    expect(ids[6].uniqueUnit.elite.id).toBe(530);
+    expect(ids[6].uniqueUnit.eliteTech).toBe(360);
+  });
+
   test('unique unit and unique tech nodes use the recorded IDs', () => {
     trees.forEach((tree, i) => {
       const { uniqueUnit, castletech, imptech } = ids[i];
@@ -97,6 +105,6 @@ describe('Techtree IDs from the dat', () => {
     const vanilla = JSON.parse(fs.readFileSync(path.join(projectRoot, 'public', 'vanillaFiles', 'civilizations.json'), 'utf8')).civilization_list;
     expect(civilizations.map((civ) => civ.internal_name)).toEqual(vanilla.map((civ) => civ.internal_name));
     expect(civilizations[1].unique_unit_id).toBe(ids[0].uniqueUnit.base.id);
-    expect(civilizations[7]).toEqual(vanilla[7]);
+    expect(civilizations[8]).toEqual(vanilla[8]);
   });
 });

@@ -1689,13 +1689,13 @@ function draftIO(io) {
 							for (var i = 0; i < mod_data.techtree.length; i++) {
 								var unitId = mod_data.techtree[i][0];
 								
-								// Skip icon copying for custom UUs (unitId will be 0)
+								// Skip icon copying for custom UUs (unitId will be 0, which is the Longbowman)
 								if (mod_data.custom_units && mod_data.custom_units[i] !== null && mod_data.custom_units[i] !== undefined) {
 									continue;
 								}
 								
 								// Check if this unit needs icon copying
-								if (unitId && unitId !== 0 && iconids[unitId] !== undefined) {
+								if (iconids[unitId] !== undefined) {
 									iconCopyNeeded = true;
 									lastIconIndex = i;
 								}
@@ -1788,12 +1788,6 @@ function draftIO(io) {
 									// Skip icon copying for custom UUs
 									if (mod_data.custom_units && mod_data.custom_units[i] !== null && mod_data.custom_units[i] !== undefined) {
 										console.log(`[${draft["id"]}]: Skipping icon copy for player ${i} (has custom UU: ${mod_data.custom_units[i].name})`);
-										continue;
-									}
-									
-									// Skip if no unit or unitId is invalid
-									if (!unitId || unitId === 0) {
-										console.log(`[${draft["id"]}]: No unique unit for player ${i}`);
 										continue;
 									}
 									
