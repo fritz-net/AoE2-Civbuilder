@@ -25,7 +25,7 @@ void Civbuilder::ensureTrainLocation(unit::Creatable& creatable) {
 
 void Civbuilder::setTrainLocationID(unit::Creatable& creatable, int16_t unitID) {
     ensureTrainLocation(creatable);
-    creatable.TrainLocations[0].UnitID = unitID;
+    creatable.TrainLocations[0].LocationID = unitID;
 }
 
 void Civbuilder::setTrainButtonID(unit::Creatable& creatable, uint8_t buttonID) {
@@ -35,14 +35,14 @@ void Civbuilder::setTrainButtonID(unit::Creatable& creatable, uint8_t buttonID) 
 
 void Civbuilder::setTrainLocation(unit::Creatable& creatable, int16_t unitID, uint8_t buttonID, int32_t HotKeyID) {
     ensureTrainLocation(creatable);
-    creatable.TrainLocations[0].UnitID = unitID;
+    creatable.TrainLocations[0].LocationID = unitID;
     creatable.TrainLocations[0].ButtonID = buttonID;
     creatable.TrainLocations[0].HotKeyID = HotKeyID;
 }
 
 void Civbuilder::setTrainTime(unit::Creatable& creatable, int16_t trainTime) {
     ensureTrainLocation(creatable);
-    creatable.TrainLocations[0].TrainTime = trainTime;
+    creatable.TrainLocations[0].QueueTime = trainTime;
 }
 
 // Helper methods for ResearchLocation manipulation
@@ -55,23 +55,9 @@ void Civbuilder::ensureResearchLocation(Tech& tech) {
 void Civbuilder::setResearchLocation(Tech& tech, int16_t locationID, int16_t researchTime, uint8_t buttonID) {
     ensureResearchLocation(tech);
     tech.ResearchLocations[0].LocationID = locationID;
-    tech.ResearchLocations[0].ResearchTime = researchTime;
+    tech.ResearchLocations[0].QueueTime = researchTime;
     tech.ResearchLocations[0].ButtonID = buttonID;
-    // Also set the old fields for backwards compatibility
-    tech.ResearchLocation = locationID;
-    tech.ResearchTime = researchTime;
-    tech.ButtonID = buttonID;
 }
-
-int16_t Civbuilder::getResearchLocation(const Tech& tech) {
-    // Prefer reading from the vector if available
-    if (!tech.ResearchLocations.empty()) {
-        return tech.ResearchLocations[0].LocationID;
-    }
-    // Fall back to the old field
-    return tech.ResearchLocation;
-}
-
 
 void Civbuilder::initialize() {
     // Log loaded dat file information
@@ -1122,7 +1108,8 @@ void Civbuilder::setupData() {
         setTrainButtonID(civ.Units[1751].Creatable, 10);
         setTrainButtonID(civ.Units[1753].Creatable, 10);
     }
-    this->df->Techs[843].ButtonID = 15;
+    ensureResearchLocation(this->df->Techs[843]);
+    this->df->Techs[843].ResearchLocations[0].ButtonID = 15;
     this->df->Techs[865].EffectID = -1;
     this->df->Techs[866].EffectID = -1;
     // Move missionary train location
@@ -5848,7 +5835,7 @@ void Civbuilder::reconfigureEffects() {
     vector<int> barracksUnits = {};
     for (int i = 0; i < this->df->Civs[0].Units.size(); i++) {
         if (this->df->Civs[0].Units[i].Creatable.TrainLocations.size() > 0 
-            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].UnitID == 12) {
+            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].LocationID == 12) {
             barracksUnits.push_back(i);
         }
     }
@@ -5856,7 +5843,7 @@ void Civbuilder::reconfigureEffects() {
     vector<int> stableUnits = {};
     for (int i = 0; i < this->df->Civs[0].Units.size(); i++) {
         if (this->df->Civs[0].Units[i].Creatable.TrainLocations.size() > 0 
-            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].UnitID == 101) {
+            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].LocationID == 101) {
             stableUnits.push_back(i);
         }
     }
@@ -5864,7 +5851,7 @@ void Civbuilder::reconfigureEffects() {
     vector<int> rangeUnits = {};
     for (int i = 0; i < this->df->Civs[0].Units.size(); i++) {
         if (this->df->Civs[0].Units[i].Creatable.TrainLocations.size() > 0 
-            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].UnitID == 87) {
+            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].LocationID == 87) {
             rangeUnits.push_back(i);
         }
     }
@@ -5872,7 +5859,7 @@ void Civbuilder::reconfigureEffects() {
     vector<int> workshopUnits = {};
     for (int i = 0; i < this->df->Civs[0].Units.size(); i++) {
         if (this->df->Civs[0].Units[i].Creatable.TrainLocations.size() > 0 
-            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].UnitID == 49) {
+            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].LocationID == 49) {
             workshopUnits.push_back(i);
         }
     }

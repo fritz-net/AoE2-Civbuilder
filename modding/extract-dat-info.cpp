@@ -76,7 +76,8 @@ int main(int argc, char **argv) {
 
   // Load DAT file using smart pointer for automatic memory management
   auto df = make_unique<DatFile>();
-  df->setGameVersion(GV_LatestDE2);
+  // GV_C2 makes genieutils pick the version from the file header (VER 7.1 to 8.9)
+  df->setGameVersion(GV_C2);
 
   cout << "Loading DAT file: " << argv[1] << endl;
   try {
@@ -129,9 +130,9 @@ int main(int argc, char **argv) {
         
         for (const auto& trainLoc : unit.Creatable.TrainLocations) {
           Value trainLocObj;
-          trainLocObj["unit_id"] = trainLoc.UnitID;
+          trainLocObj["unit_id"] = trainLoc.LocationID;
           trainLocObj["button_id"] = trainLoc.ButtonID;
-          trainLocObj["train_time"] = trainLoc.TrainTime;
+          trainLocObj["train_time"] = trainLoc.QueueTime;
           trainLocObj["hotkey_id"] = trainLoc.HotKeyID;
           trainLocationsArray.append(trainLocObj);
         }
@@ -160,8 +161,10 @@ int main(int argc, char **argv) {
     techObj["language_dll_name"] = tech.LanguageDLLName;
     techObj["language_dll_description"] = tech.LanguageDLLDescription;
     techObj["civ"] = tech.Civ;
-    techObj["research_time"] = tech.ResearchTime;
-    techObj["research_location"] = tech.ResearchLocation;
+    if (!tech.ResearchLocations.empty()) {
+      techObj["research_time"] = tech.ResearchLocations[0].QueueTime;
+      techObj["research_location"] = tech.ResearchLocations[0].LocationID;
+    }
     
     // Add display name if available
     if (!strings.empty() && strings.find(tech.LanguageDLLName) != strings.end()) {
@@ -174,7 +177,7 @@ int main(int argc, char **argv) {
       Value resLocObj;
       resLocObj["location_id"] = resLoc.LocationID;
       resLocObj["button_id"] = resLoc.ButtonID;
-      resLocObj["research_time"] = resLoc.ResearchTime;
+      resLocObj["research_time"] = resLoc.QueueTime;
       researchLocationsArray.append(resLocObj);
     }
     
