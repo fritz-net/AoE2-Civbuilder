@@ -128,6 +128,14 @@ jobs:
           if ($result -ne 0) { Get-Content server.log, server-error.log -Tail 100 }
           exit $result
 
+      # Same input gives the same uncompressed DAT on Linux, so this shows if the exe behaves differently
+      - name: Print hash of the created DAT
+        shell: pwsh
+        run: |
+          C:\Windows\System32\tar.exe -xf mods/create.zip smoketest-data.zip
+          C:\Windows\System32\tar.exe -xf smoketest-data.zip resources/_common/dat/empires2_x2_p1.dat
+          & "test dir ü/civbuilder/node.exe" -p "crypto.createHash('sha256').update(zlib.inflateRawSync(fs.readFileSync('resources/_common/dat/empires2_x2_p1.dat'))).digest('hex')"
+
       - name: Upload created mods
         if: always()
         uses: actions/upload-artifact@v4
