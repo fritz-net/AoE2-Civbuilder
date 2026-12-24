@@ -95,6 +95,19 @@ describe("Button layout", () => {
     return JSON.parse(fs.readFileSync(output, "utf8"));
   }
 
+  // IDs of the units that a civ in the dat of the last run has in a building
+  function trainedIn(civ, building) {
+    const info = path.join(dir, "trained.json");
+    execFileSync(extractDatInfo, [path.join(dir, "out.dat"), info, "", civ], {
+      stdio: "ignore",
+    });
+    return JSON.parse(fs.readFileSync(info, "utf8"))
+      .units.filter(({ train_locations = [] }) =>
+        train_locations.some(({ unit_id }) => unit_id === building),
+      )
+      .map(({ id }) => id);
+  }
+
   const items = (civ, building) => civ.find(({ id }) => id === building).items;
   const unit = (civ, building, id) =>
     items(civ, building).find((item) => item.type === "unit" && item.id === id);
@@ -234,17 +247,7 @@ describe("Button layout", () => {
       },
       { tree: FULL_TREE, uu: 0 }, // Longbowman
     ]);
-    const castleUnits = (civ) => {
-      const info = path.join(dir, "hidden.json");
-      execFileSync(extractDatInfo, [path.join(dir, "out.dat"), info, "", civ], {
-        stdio: "ignore",
-      });
-      return JSON.parse(fs.readFileSync(info, "utf8"))
-        .units.filter(({ train_locations = [] }) =>
-          train_locations.some(({ unit_id }) => unit_id === CASTLE),
-        )
-        .map(({ id }) => id);
-    };
+    const castleUnits = (civ) => trainedIn(civ, CASTLE);
     const [LONGBOWMAN, ELITE_LONGBOWMAN] = [8, 530];
     const [AXEMAN, ELITE_AXEMAN] = [281, 531];
     const [WAR_ELEPHANT, ELITE_WAR_ELEPHANT] = [239, 558];
@@ -262,6 +265,28 @@ describe("Button layout", () => {
     );
     expect(franks).not.toContain(AXEMAN);
     expect(franks).not.toContain(ELITE_AXEMAN);
+  });
+
+  test("hides regional units of the replaced civ", () => {
+    // The sixth civ replaces the Chinese, who have the Fire Lancer
+    const ELITE_FIRE_LANCER = 1903;
+    const others = new Array(5).fill({ tree: treeWith(KNIGHT) });
+
+    run([...others, { tree: treeWith(KNIGHT) }]);
+    expect(trainedIn(6, BARRACKS)).not.toContain(FIRE_LANCER);
+    expect(trainedIn(6, BARRACKS)).not.toContain(ELITE_FIRE_LANCER);
+
+    run([...others, { tree: treeWith(KNIGHT, FIRE_LANCER) }]);
+    expect(trainedIn(6, BARRACKS)).toEqual(
+      expect.arrayContaining([FIRE_LANCER, ELITE_FIRE_LANCER]),
+    );
+  });
+
+  test("keeps units that an ally can bring", () => {
+    // Italians, their Condottiero comes from a team bonus
+    const CONDOTTIERO = 882;
+    run(new Array(19).fill({ tree: treeWith(KNIGHT) }));
+    expect(trainedIn(19, BARRACKS)).toContain(CONDOTTIERO);
   });
 
   test("only uses hotkeys whose key is certain", () => {
