@@ -489,7 +489,7 @@ void Civbuilder::assignWonders() {
     cout << "[C++]: Assigning wonders for " << numPlayerCivs << " civs" << endl;
     
     // Create wonder graphic dictionary with bounds checking
-    for (int i = 0; i < numPlayerCivs; i++) {
+    for (int i = 0; i < numPlayerCivs - (int)chroniclesCivIDs.size(); i++) {
         int civID = getCivID(i);
         if (civID >= df->Civs.size()) {
             cerr << "[C++]: WARNING - Cannot access Civ[" << civID << "], only " 
@@ -528,7 +528,7 @@ void Civbuilder::assignCastles() {
     cout << "[C++]: Assigning castles for " << numPlayerCivs << " civs" << endl;
     
     // Create castle graphic dictionary with bounds checking
-    for (int i = 0; i < numPlayerCivs; i++) {
+    for (int i = 0; i < numPlayerCivs - (int)chroniclesCivIDs.size(); i++) {
         int civID = getCivID(i);
         if (civID >= df->Civs.size()) {
             cerr << "[C++]: WARNING - Cannot access Civ[" << civID << "], only " 
