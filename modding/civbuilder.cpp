@@ -3946,7 +3946,7 @@ void Civbuilder::createCivBonuses() {
     t.RequiredTechs.push_back(102);
     t.RequiredTechCount = 1;
     df->Techs.push_back(t);
-    df->Techs[436].RequiredTechs[1] = (int)(df->Techs.size() - 1);
+    addRequiredTech(df->Techs[436], (int)(df->Techs.size() - 1));
     this->civBonuses[CIV_BONUS_247_PARTHIAN_TACTICS_AVAILABLE_IN_CASTLE_AGE] = {(int)(df->Techs.size() - 1)};
 
     // Castle Age cost -25%
@@ -4158,8 +4158,14 @@ void Civbuilder::createCivBonuses() {
     t.RequiredTechCount = 1;
     t.Civ = 99;
     df->Techs.push_back(t);
-    df->Techs[135].RequiredTechs[5] = (int)(df->Techs.size() - 1);
     techIDs.push_back((int)(df->Techs.size() - 1));
+    // All requirements of the Castle Age are in use, so the monastery shares one with the Shipyard
+    t = Tech();
+    t.Name = "Shipyard or Feudal Monastery built";
+    t.RequiredTechs = {(int16_t)df->Techs[135].RequiredTechs[5], (int16_t)techIDs.back(), -1, -1, -1, -1};
+    t.RequiredTechCount = 1;
+    df->Techs.push_back(t);
+    df->Techs[135].RequiredTechs[5] = (int)(df->Techs.size() - 1);
     this->civBonuses[CIV_BONUS_270_CAN_BUILD_MONASTERY_IN_FEUDAL_AGE_MONKS] = techIDs;
 
     // Scorpions and ballistas produced 50% faster
@@ -4770,7 +4776,7 @@ void Civbuilder::createCivBonuses() {
     t.Name = "Mill requirement";
     t.Civ = 99;
     this->df->Techs.push_back(t);
-    this->df->Techs[216].RequiredTechs[2] = (int)(this->df->Techs.size() - 1);
+    addRequiredTech(this->df->Techs[216], (int)(this->df->Techs.size() - 1));
     techIDs.push_back((int)(this->df->Techs.size() - 1));
 
     this->civBonuses[CIV_BONUS_329_FARMERS_DON_T_REQUIRE_MILLS_TOWN_CENTERS] = techIDs;

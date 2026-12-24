@@ -76,6 +76,7 @@ int vectorSum(vector<int> v);
 EffectCommand createEC(int type, int A, int B, int C, float D);
 int getJsonInt(const Json::Value& value, int index = 0);
 int16_t getResearchLocation(const Tech &tech);
+void addRequiredTech(Tech &tech, int requiredTechID);
 void recalculateTechDiscounts(DatFile *df);
 bool isChroniclesCiv(int civID);
 int getCivID(int civIndex);

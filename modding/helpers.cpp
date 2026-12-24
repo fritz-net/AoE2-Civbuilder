@@ -86,6 +86,16 @@ int16_t getResearchLocation(const Tech &tech) {
     return tech.ResearchLocations.empty() ? -1 : tech.ResearchLocations[0].LocationID;
 }
 
+// Adds another way to fulfil the requirements. The dat stores 6 of them, and unused ones are -1
+void addRequiredTech(Tech &tech, int requiredTechID) {
+    auto unused = find(tech.RequiredTechs.begin(), tech.RequiredTechs.end(), -1);
+    if (unused == tech.RequiredTechs.end()) {
+        cerr << "[C++]: WARNING - " << tech.Name << " has no free requirement for tech " << requiredTechID << endl;
+        return;
+    }
+    *unused = requiredTechID;
+}
+
 void recalculateTechDiscounts(DatFile *df) {
     for (Effect &effect : df->Effects) {
         if (effect.Name.find("Elite costs -20%") != string::npos) {
