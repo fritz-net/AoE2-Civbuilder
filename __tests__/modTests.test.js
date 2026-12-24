@@ -130,7 +130,8 @@ describe('mod_tests', () => {
         expect(compare({ hidden: [ARCHER] })).toContain(`Imperial Age: ARCHR (${ARCHER}) is not available`);
         expect(compare({ stats: [ARCHER] }).some((text) => /^Imperial Age: ARCHR \(4\) has HP/.test(text))).toBe(true);
         const vanished = compare({ vanishing: [CHAMPION] }).join('\n');
-        expect(vanished).toContain(`(${MILITIA}) was created, but is gone 10 seconds later`);
+        expect(vanished).toMatch(/\(74\) was created, but is gone \d+ seconds later/);
+        expect(compare({ killed: 2 })).toEqual(['2 units were killed by other players, so missing units can have died in a fight']);
         expect(vanished).toMatch(/\(74\) at .* was trained, but never appeared/);
       });
     });

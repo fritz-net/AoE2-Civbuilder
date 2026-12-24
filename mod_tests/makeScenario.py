@@ -42,7 +42,7 @@ def main(script: str, output: str, civs: list[str]) -> None:
         player.starting_age = StartingAge.DARK_AGE
         player.population_cap = 500
         player.human = index == 0
-        # Units of neutral players don't attack each other
+        # Not allies, because they would share their team bonuses. The script allies them before it creates units.
         others = [other for other in PlayerId.all(exclude_gaia=True) if other != index + 1]
         player.set_player_diplomacy(others, DiplomacyState.NEUTRAL)
         if index > 0:

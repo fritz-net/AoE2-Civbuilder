@@ -15,6 +15,8 @@ int age = 0;
 int step = 0;
 int ticks = 0;
 int idle = 0;
+// HP that the created units had a second ago
+int createdHitpoints = 0;
 
 // One entry per player and object in createIDs
 int createdUnits = 0;
@@ -141,25 +143,57 @@ void createAll(int player = 1) {
 			createdAs = object;
 			if (unit >= 0) createdAs = xsGetUnitObjectId(unit);
 			xsArraySetInt(createdObjects, slot(player, i), createdAs);
+			if (unit >= 0) xsArraySetFloat(createdHitpoints, slot(player, i), xsGetUnitHitpoints(unit));
 			put("created|" + player + "|" + object + "|" + unit + "|" + createdAs);
 		}
 	}
 }
 
-void checkCreated() {
+// Allies don't attack each other, so no unit is lost in a fight. This comes after the stats are
+// written, so that it can't change them.
+void makePeace() {
+	for (player = 1; <= numPlayers) {
+		for (other = 1; <= numPlayers) {
+			if (other != player) {
+				if (xsGetDiplomacy(player, other) != cDiplomacyAlly) xsSetDiplomacy(player, other, cDiplomacyAlly, false);
+			}
+		}
+	}
+}
+
+// Runs every second, to know when a unit was lost and if it was hurt before
+void watchCreated() {
 	int unit = 0;
-	int exists = 0;
 	for (player = 1; <= numPlayers) {
 		for (i = 0; < numCreate) {
 			unit = xsArrayGetInt(createdUnits, slot(player, i));
 			if (unit >= 0) {
-				exists = 0;
-				if (xsDoesUnitExist(unit)) exists = 1;
-				put("exists|" + player + "|" + xsArrayGetInt(createIDs, i) + "|" + exists);
-				// Make room for the trained units, but keep the buildings
-				if (exists == 1 && xsArrayGetInt(createIsBuilding, i) == 0) xsRemoveUnit(unit);
+				if (xsDoesUnitExist(unit)) {
+					xsArraySetFloat(createdHitpoints, slot(player, i), xsGetUnitHitpoints(unit));
+				} else {
+					put("gone|" + player + "|" + xsArrayGetInt(createIDs, i) + "|" + ticks + "|" + xsArrayGetFloat(createdHitpoints, slot(player, i)));
+					xsArraySetInt(createdUnits, slot(player, i), 0 - 1);
+				}
 			}
 		}
+	}
+}
+
+// Makes room for the trained units, but keeps the buildings
+void removeCreated() {
+	int unit = 0;
+	for (player = 1; <= numPlayers) {
+		for (i = 0; < numCreate) {
+			unit = xsArrayGetInt(createdUnits, slot(player, i));
+			if (unit >= 0 && xsArrayGetInt(createIsBuilding, i) == 0) xsRemoveUnit(unit);
+		}
+	}
+}
+
+// How many units each player lost to others. More than 0 means that a missing unit can have died in a fight.
+void writeKilled() {
+	for (player = 1; <= numPlayers) {
+		put("killed|" + player + "|" + xsPlayerAttribute(player, cAttributeKilledByOthers));
 	}
 }
 
@@ -234,6 +268,7 @@ rule civbuilderUnitTest
 		fillData();
 		createdUnits = xsArrayCreateInt(numPlayers * numCreate, 0 - 1, "civbuilderUnits");
 		createdObjects = xsArrayCreateInt(numPlayers * numCreate, 0 - 1, "civbuilderObjects");
+		createdHitpoints = xsArrayCreateFloat(numPlayers * numCreate, 0.0, "civbuilderHitpoints");
 		xsCreateFile(false);
 		put("test|" + testID());
 		for (player = 1; <= numPlayers) {
@@ -267,11 +302,13 @@ rule civbuilderUnitTest
 				next();
 			}
 		} else if (step == 3) {
+			if (ticks == 1) makePeace();
 			createAll(ticks);
 			if (ticks == numPlayers) next();
 		} else if (step == 4) {
+			watchCreated();
 			if (ticks == 10) {
-				checkCreated();
+				removeCreated();
 				prepareTraining();
 				next();
 			}
@@ -284,6 +321,7 @@ rule civbuilderUnitTest
 			if (ticks == 30) countAll(1);
 			if (ticks == 50) {
 				countAll(2);
+				writeKilled();
 				put("done");
 				xsSendChat("Civbuilder test: finished");
 				next();

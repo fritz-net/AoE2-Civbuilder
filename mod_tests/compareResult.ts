@@ -89,9 +89,11 @@ export function compareResult(expected: Expected, lines: string[][]): Difference
 		for (const [id, unit] of of("created", player)) {
 			if (Number(unit) < 0) add(player, `${unitName(Number(id))} can't be created`);
 		}
-		for (const [id, exists] of of("exists", player)) {
-			if (exists === "0") add(player, `${unitName(Number(id))} was created, but is gone 10 seconds later`);
+		for (const [id, seconds, hp] of of("gone", player)) {
+			add(player, `${unitName(Number(id))} was created, but is gone ${seconds} seconds later (had ${hp} HP before)`);
 		}
+		const [[killed] = []] = of("killed", player);
+		if (Number(killed) > 0) add(player, `${Number(killed)} units were killed by other players, so missing units can have died in a fight`);
 
 		const counts = new Map(of("count", player).map(([entry, pass, count]) => [`${entry} ${pass}`, Number(count)]));
 		for (const [entry, queued, before] of of("queued", player)) {

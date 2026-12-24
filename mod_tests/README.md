@@ -46,8 +46,11 @@ It compares, for each civ:
 - which units and techs are available in each age
 - HP, attack, armor, range, speed and costs in each age, with all techs up to then
 - names of units and techs that the mod changes
-- that a created unit still exists after 10 seconds
+- that a created unit still exists after 10 seconds. If not, when it was lost and its HP before
 - that a trained unit appears and doesn't vanish
+
+No unit should die: there are no animals or Gaia units, and all players become allies before units are created.
+If units are still killed by others, the comparison says so.
 
 Not covered: units of the Town Center, walls and gates, effects of bonuses on gathering or research time.
 

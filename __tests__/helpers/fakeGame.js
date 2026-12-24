@@ -58,7 +58,7 @@ function playScenario(script, dump, civIDs, faults = {}) {
   const game = {
     cHitpoints: 0, cLineOfSight: 1, cMovementSpeed: 5, cArmor: 8, cAttack: 9, cAttackReloadTime: 10, cMaxRange: 12,
     cFoodCost: 103, cWoodCost: 104, cGoldCost: 105, cStoneCost: 106, cTrainTime: 101, cSetAttribute: 0,
-    cTechStateNotReady: NOT_READY, cTechStateReady: READY, cTechStateDone: DONE,
+    cAttributeKilledByOthers: 154, cDiplomacyAlly: 0, cTechStateNotReady: NOT_READY, cTechStateReady: READY, cTechStateDone: DONE,
     xsArrayCreateInt: (size, value) => arrays.push(Array(size).fill(value)) - 1,
     xsArrayGetInt: (array, index) => {
       if (!(index in arrays[array])) throw new Error(`Array ${array} has no index ${index}`);
@@ -119,6 +119,10 @@ function playScenario(script, dump, civIDs, faults = {}) {
     },
     xsGetUnitObjectId: (unit) => units[unit].id,
     xsDoesUnitExist: (unit) => units[unit] !== null && !faults.vanishing?.includes(units[unit].id),
+    xsGetUnitHitpoints: (unit) => master(units[unit].player, units[unit].id)?.hp ?? 1,
+    xsGetDiplomacy: () => 1,
+    xsSetDiplomacy: () => true,
+    xsPlayerAttribute: () => faults.killed ?? 0,
     xsRemoveUnit: (unit) => {
       units[unit] = null;
       return true;
@@ -135,6 +139,8 @@ function playScenario(script, dump, civIDs, faults = {}) {
       return units.filter((unit) => unit && unit.player === player && unit.id === object).length + trained.length;
     },
   };
+
+  Object.assign(game, { xsArrayCreateFloat: game.xsArrayCreateInt, xsArrayGetFloat: game.xsArrayGetInt, xsArraySetFloat: game.xsArraySetInt });
 
   const run = new Function(...Object.keys(game), `${translate(script)}\nreturn civbuilderUnitTest;`)(...Object.values(game));
   while (!disabled) {
