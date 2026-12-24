@@ -139,7 +139,8 @@ async function addToZip(zip: ZipFile, root: string, name: string): Promise<void>
 		}
 	} else {
 		// addBuffer instead of addFile, so that sizes are in the local headers, like zip writes them
-		zip.addBuffer(await fs.readFile(file), name, { mtime: stat.mtime });
+		// The zips and dat files inside are compressed already.
+		zip.addBuffer(await fs.readFile(file), name, { mtime: stat.mtime, compress: !/\.(zip|dat)$/.test(name) });
 	}
 }
 

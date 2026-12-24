@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 project(create-data-mod VERSION 1.0)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -static-libstdc++")
+# Abort on out-of-bounds access instead of writing a broken dat file. Only debug builds of GCC 15+ do that by default.
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -static-libstdc++ -D_GLIBCXX_ASSERTIONS")
 if(WIN32)
     # Cross-compiled with MinGW and vcpkg, see .github/workflows/windows-build.yml.
     # One exe without extra DLLs, and the same stack size as on Linux.
