@@ -535,7 +535,7 @@ var uniqueCastleStrings = [
 	"Nomads (lost houses do not decrease population headroom)",
 	"Kamandaran (Archer-line gold cost is replaced by additional wood cost)",
 	"Carrack (Ships +1/+1 armor)",
-	"Madrasah (Monks return 33 gold when killed)",
+	"Madrasah (Monks return 50 gold when killed)",
 	"First Crusade (Each Town Center (maximum 5) spawns a one-time batch of 5 of your Unique Unit; units are more resistant to conversion)",
 	"Orthodoxy (Monk units +3/+3P armor)",
 	"Inquisition (Monks and Missionaries convert faster; Missionaries +1 range)",

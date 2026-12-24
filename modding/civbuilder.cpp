@@ -6402,6 +6402,22 @@ void Civbuilder::reconfigureEffects() {
     vector<EffectCommand> &chieftains = this->df->Effects[this->df->Techs[TECH_CHIEFTAINS].EffectID].EffectCommands;
     addMissingEC(chieftains, createEC(1, 274, 1, -1, 1));
     addMissingEC(chieftains, createEC(1, 33, 0, -1, 5));
+    // The game only gives gold for Villagers and Monks after that. Resource 274 is 0 without Chieftains.
+    for (Civ &civ : this->df->Civs) {
+        Task goldForTradeCarts;
+        for (Task &task : civ.Units[UNIT_VARANGIAN_GUARD].Bird.TaskList) {
+            if (task.ActionType == 154 && task.ClassID == 18) goldForTradeCarts = task;
+        }
+        if (goldForTradeCarts.ActionType != 154) continue;
+        goldForTradeCarts.ClassID = 19;
+        goldForTradeCarts.ResourceMultiplier = 274;
+        goldForTradeCarts.WorkValue1 = 20;
+        for (Unit &unit : civ.Units) {
+            if (unit.Class != 6 || unit.Type != 70) continue;
+            goldForTradeCarts.ID = unit.Bird.TaskList.size();
+            unit.Bird.TaskList.push_back(goldForTradeCarts);
+        }
+    }
 
     // Fortifications built faster affects Kreposts
     this->df->Effects[795].EffectCommands.push_back(createEC(5, 1251, -1, 101, 0.66666667));
