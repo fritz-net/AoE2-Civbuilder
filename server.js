@@ -71,6 +71,18 @@ try {
 	process.exit(1);
 }
 
+// Finished mods are only needed for the download
+const modRetentionHours = modFiles.parseRetentionHours(process.env.MOD_RETENTION_HOURS);
+if (modRetentionHours > 0) {
+	const deleteOldMods = () =>
+		modFiles
+			.deleteOldMods(modRetentionHours)
+			.then((deleted) => deleted.length && console.log(`Deleted ${deleted.length} mod(s) older than ${modRetentionHours} hours`))
+			.catch((error) => console.error("Could not delete old mods:", error));
+	deleteOldMods();
+	setInterval(deleteOldMods, 10 * 60 * 1000).unref();
+}
+
 app.set("view engine", "pug");
 app.set("views", path.join(__dirname, "views"));
 
@@ -1037,7 +1049,12 @@ router.post("/download", (req, res) => {
 		return res.status(404).json({ error: "Draft does not exist" });
 	}
 	const filename = draft.modFilename ? draft.modFilename : req.body.draftID;
-	res.download(__dirname + "/modding/requested_mods/" + filename + ".zip");
+	const file = path.join(modsDir, `${filename}.zip`);
+	if (draft.modFilename && !fs.existsSync(file)) {
+		const reason = modRetentionHours > 0 ? ` Finished mods are kept for ${modRetentionHours} hours.` : "";
+		return res.status(410).render(__dirname + "/public/pug/error", { error: `This mod was deleted from the server.${reason}` });
+	}
+	res.download(file);
 });
 
 // Helper function to update timer_remaining based on elapsed time
