@@ -1383,6 +1383,8 @@ void Civbuilder::setupData() {
 
     // Make zealotry work again
     this->df->Techs[9].RequiredTechs[0] = 102;
+    // It is a Castle Age unique tech here, so it can't have the button of the Imperial Age one
+    setResearchLocation(this->df->Techs[9], 82, this->df->Techs[9].ResearchLocations[0].QueueTime, 7);
 
     // Cheaper gunpowder not require anything
     this->df->Techs[500].RequiredTechCount = 0;

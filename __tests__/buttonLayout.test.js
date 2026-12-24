@@ -223,4 +223,41 @@ describe("Button layout", () => {
     const barracksUnit = units.find(({ name }) => name === "BARRACKSUU0");
     expect(barracksUnit.train_locations[0].hotkey_id).toBeGreaterThan(16000);
   });
+
+  test("gives everything in the Castle the hotkey of its button", () => {
+    const castleItems = (file) => {
+      const info = path.join(dir, "castle.json");
+      execFileSync(extractDatInfo, [file, info], { stdio: "ignore" });
+      return JSON.parse(fs.readFileSync(info, "utf8")).techs.flatMap(
+        ({ name, research_locations }) =>
+          research_locations
+            .filter(
+              ({ location_id, button_id }) =>
+                location_id === CASTLE && button_id > 0,
+            )
+            .map((location) => ({ name, ...location })),
+      );
+    };
+    // Many unique techs have a hotkey of their own, so compare with the button it has in the game
+    const buttonsOfHotkey = new Map();
+    castleItems(dat).forEach(({ button_id, hotkey_id }) => {
+      buttonsOfHotkey.set(hotkey_id, [
+        ...(buttonsOfHotkey.get(hotkey_id) ?? []),
+        button_id,
+      ]);
+    });
+
+    // Zealotry and Kataparuto
+    run([{ tree: FULL_TREE, castletech: 48 }]);
+    const wrong = castleItems(path.join(dir, "out.dat")).filter(
+      ({ button_id, hotkey_id }) =>
+        !buttonsOfHotkey.get(hotkey_id)?.includes(button_id),
+    );
+    expect(wrong).toEqual([]);
+
+    const zealotry = castleItems(path.join(dir, "out.dat")).find(({ name }) =>
+      /Zealotry$/.test(name),
+    );
+    expect(zealotry.button_id).toBe(7);
+  });
 });
