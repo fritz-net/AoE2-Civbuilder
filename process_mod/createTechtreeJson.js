@@ -313,7 +313,9 @@ function addSettlement(tree) {
 		const market = tree.find(MARKET_NODE);
 		market["Link ID"] = SETTLEMENT;
 		market["Building upgraded from ID"] = SETTLEMENT;
-		tree.find(FARM_NODE)["Link ID"] = SETTLEMENT;
+		const farm = tree.find(FARM_NODE);
+		farm["Link ID"] = SETTLEMENT;
+		farm["Building ID"] = farm["Node ID"];
 	}
 	for (const camp of camps) {
 		const node = tree.find(`Building:${camp}`);

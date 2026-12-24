@@ -1225,7 +1225,9 @@ void Civbuilder::setupData() {
 
     // Clear the vanilla tech trees of all effect commands
     for (int i = 0; i < techTreeIDs.size(); i++) {
-        this->df->Effects[techTreeIDs[i]].EffectCommands.clear();
+        if (techTreeIDs[i] < this->df->Effects.size()) {
+            this->df->Effects[techTreeIDs[i]].EffectCommands.clear();
+        }
     }
 
     // Reorder Elite Konnik EffectCommands to not create weird bug
