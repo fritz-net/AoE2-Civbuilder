@@ -337,6 +337,37 @@ enum CivBonusIndex {
     CIV_BONUS_361_CAN_TRAIN_MOUNTED_TREBUCHETS = 361, // Can train Mounted Trebuchets
     CIV_BONUS_362_BONUS_362 = 362, // BONUS_362
     CIV_BONUS_363_CAN_UPGRADE_PALADINS_TO_IMPERIAL_PALADINS = 363, // Can upgrade Paladins to Imperial Paladins
+    CIV_BONUS_364_ARCHERY_RANGE_UNITS_AND_CHAMPI_1_2_3_MELEE_ARMOR = 364, // Archery Range units and Champi Warriors +1/2/3 melee armor in Feudal/Castle/Imperial Age
+    CIV_BONUS_365_CARAVAN_AND_GUILDS_FREE = 365, // Caravan and Guilds free
+    CIV_BONUS_366_MONKS_REGAIN_FAITH_50_FASTER = 366, // Monks regain faith +50% faster
+    CIV_BONUS_367_SETTLEMENTS_COST_33_AND_HEAL = 367, // Settlements cost -33% and heal nearby units
+    CIV_BONUS_368_FORAGERS_DROP_OFF_25_FOOD = 368, // Foragers drop off +25% food
+    CIV_BONUS_369_INFANTRY_SLINGERS_SKIRMISHERS_5_10_15_HP = 369, // Infantry, Slingers and Skirmishers +5/10/15 HP in Feudal/Castle/Imperial Age
+    CIV_BONUS_370_ENEMY_CASTLES_REVEALED = 370, // Enemy Castles are revealed on the map
+    CIV_BONUS_371_SETTLEMENTS_TRAIN_SPEARMEN_AND_SKIRMISHERS = 371, // Settlements can train Spearman-line and Skirmishers
+    CIV_BONUS_372_START_WITH_25_OF_EACH_RESOURCE = 372, // Start with +25 of each resource
+    CIV_BONUS_373_BARRACKS_AND_ARCHERY_RANGE_UPGRADES_COST_50_FOOD = 373, // Archery Range and Barracks upgrades cost -50% food
+    CIV_BONUS_374_VILLAGERS_CAN_GARRISON_IN_SETTLEMENTS = 374, // Villagers can garrison in Settlements
+    CIV_BONUS_375_FALLEN_UNITS_RETURN_15_OF_THEIR_COST = 375, // Fallen units return 15% of their cost
+    CIV_BONUS_376_TOWERS_AND_CASTLES_PROVIDE_10_POPULATION = 376, // Towers and Castles provide +10 population space
+    CIV_BONUS_377_MOUNTED_UNITS_GENERATE_3_GOLD_PER_KILL = 377, // Mounted units generate +3 gold when defeating military units
+    CIV_BONUS_378_ADVANCING_TO_THE_NEXT_AGE_COSTS_50_GOLD = 378, // Advancing to the next Age costs -50% gold
+    CIV_BONUS_379_SETTLEMENTS_REPLACE_MILLS_LUMBER_AND_MINING_CAMPS = 379, // Settlements replace Mills, Lumber Camps and Mining Camps
+    CIV_BONUS_380_CAN_RECRUIT_BOLAS_RIDERS = 380, // Can recruit Bolas Riders
+    CIV_BONUS_381_CAN_RECRUIT_TEMPLE_GUARDS = 381, // Can recruit Temple Guards
+    CIV_BONUS_382_CAN_RECRUIT_IBIRAPEMA_WARRIORS = 382, // Can recruit Ibirapema Warriors
+    CIV_BONUS_383_DROP_SITES_PROVIDE_35_FOOD_AND_10_STONE = 383, // Mills, Lumber and Mining Camps provide +35 food and +10 stone when built
+    CIV_BONUS_384_FOOT_SOLDIERS_COST_5_PER_TOWN_CENTER_OR_CASTLE = 384, // Foot Soldiers cost -5% per Town Center or Castle controlled (maximum -20%)
+    CIV_BONUS_385_TOWERS_AND_CASTLES_FIRE_100_ARROWS_IN_CASTLE_AGE = 385, // Towers and Castles fire +100% base arrows starting in Castle Age
+    CIV_BONUS_386_LONGSHIPS_AND_CATAPULT_GALLEONS_20_HP = 386, // Longships and Catapult Galleons +20% HP
+    CIV_BONUS_387_SHEPHERDING_FISHING_AND_HUNTING_GENERATE_GOLD = 387, // Shepherding, fishing and hunting also generate gold
+    CIV_BONUS_388_BLOODLINES_AND_CARAVAN_EFFECTS_50 = 388, // Bloodlines and Caravan effects +50%
+    CIV_BONUS_389_VARANGIAN_GUARDS_ATTACK_25_FASTER_AND_GENERATE_GOLD = 389, // Varangian Guards attack +25% faster and generate +50% gold
+    CIV_BONUS_390_LONGSHIPS_AND_CATAPULT_GALLEONS_ATTACK_15_FASTER = 390, // Longships and Catapult Galleons attack +15% faster
+    CIV_BONUS_391_FISHING_SHIPS_AND_VILLAGERS_DROP_OFF_5_FOOD = 391, // Fishing Ships and Villagers drop off +5% food
+    CIV_BONUS_392_LOOT_25_OF_DESTROYED_BUILDINGS = 392, // Loot 25% of the resource cost of each destroyed building
+    CIV_BONUS_393_BARRACKS_AND_SIEGE_WORKSHOP_UPGRADES_COST_66_GOLD = 393, // Barracks and Siege Workshop upgrades cost -66% gold
+    CIV_BONUS_394_VARANGIAN_GUARDS_AND_LONGSHIPS_MOVE_10_FASTER = 394, // Varangian Guards and Longships move +10% faster
 };
 
 #endif // CIV_BONUS_ENUM_H

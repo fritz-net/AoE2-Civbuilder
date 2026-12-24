@@ -680,7 +680,12 @@ vector<vector<int>> unitSets = {
     /*86 - Fire Lancers*/ {45, 160, 0, 2, 1901, 1903},
     /*87 - Rocket Carts*/ {175, 400, 0, 2, 1904, 1907},
     /*88 - Siege Elephants*/ {150, 260, 0, 2, 1744, 1746},
-    /*89 - Pastures*/ {50, 200, 0, 3, 1889, 1893, 1897}};
+    /*89 - Pastures*/ {50, 200, 0, 3, 1889, 1893, 1897},
+    /*90 - Settlements*/ {50, 200, 0, 3, UNIT_SETTLEMENT, UNIT_SETTLEMENT_FEUDAL, UNIT_SETTLEMENT_CASTLE},
+    /*91 - Champi Warriors*/ {35, 100, 0, 2, UNIT_CHAMPI_SCOUT, UNIT_CHAMPI_RUNNER, UNIT_CHAMPI_WARRIOR, UNIT_ELITE_CHAMPI_WARRIOR},
+    /*92 - Mounted Crossbowmen*/ {60, 160, 0, 2, UNIT_MOUNTED_CROSSBOWMAN, UNIT_HEAVY_MOUNTED_CROSSBOWMAN},
+    /*93 - Varangian Guards*/ {60, 160, 0, 2, UNIT_VARANGIAN_GUARD, UNIT_ELITE_VARANGIAN_GUARD},
+    /*94 - Catapult Galleons*/ {150, 450, 0, 2, UNIT_CATAPULT_GALLEON}};
 
 vector<int> uniqueUnits = {8,    530,  281,  531,  41,   555,  25,   554,  291,  560,  73,   559,  40,   553,  282,  556,  239,  558,  46,   557,  692,
                            694,  11,   561,  232,  534,  771,  773,  725,  726,  763,  765,  755,  757,  827,  829,  866,  868,  1747, 1749, 879,  881,
