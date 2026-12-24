@@ -20,7 +20,7 @@
       "/__tests__/e2e/"
     ],
     "maxWorkers": "50%",
-    "maxConcurrency": 12
+    "maxConcurrency": 4
   },
   "dependencies": {
     "axios": "^0.30.3",
