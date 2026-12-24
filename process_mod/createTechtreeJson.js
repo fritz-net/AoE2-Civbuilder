@@ -306,6 +306,16 @@ function imperialPaladinNode({ id, tech }, available) {
 	};
 }
 
+/** Move the techs for Farms and Pastures to the building that replaces the Mill */
+function moveFieldTechs(tree, building) {
+	for (const key of [...FARM_TECH_NODES, ...PASTURE_TECH_NODES]) {
+		const node = tree.find(key);
+		if (node) {
+			node["Building ID"] = building;
+		}
+	}
+}
+
 /** Settlements replace Mills, Lumber Camps and Mining Camps, which stay greyed out like in the vanilla trees */
 function addSettlement(tree) {
 	tree.add(`Building:${SETTLEMENT}`);
@@ -363,10 +373,7 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 			}
 			break;
 		case 280: {
-			// Folwark replaces Mill, unless Pastures are active too
-			if (civBonusIds.includes(BONUS_PASTURES)) {
-				break;
-			}
+			// Folwark replaces Mill. Settlements can be built next to it, the field techs are drawn at the Folwark then
 			tree.remove(MILL_NODE);
 			tree.add(`Building:${FOLWARK}`);
 			const market = tree.find(MARKET_NODE);
@@ -375,7 +382,7 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 			const farm = tree.find(FARM_NODE);
 			farm["Link ID"] = FOLWARK;
 			farm["Building ID"] = FOLWARK;
-			tree.moveTechs([MILL], FOLWARK);
+			moveFieldTechs(tree, FOLWARK);
 			break;
 		}
 		case 282: // Winged Hussar replaces Hussar
@@ -430,6 +437,8 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 			// Same as the Khitans: the Mill stays and gets the pasture techs, Farms are greyed out
 			tree.add("Building:1889");
 			PASTURE_TECH_NODES.forEach((key) => tree.add(key));
+			// The Folwark or Settlement has them if it replaces the Mill, whichever bonus comes first
+			moveFieldTechs(tree, tree.find(FARM_TECH_NODES[0])["Building ID"]);
 			[FARM_NODE, ...FARM_TECH_NODES].forEach((key) => tree.setAvailable(tree.find(key), false));
 			break;
 		case BONUS_IMPERIAL_PALADIN:

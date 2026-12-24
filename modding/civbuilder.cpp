@@ -44,6 +44,14 @@ void Civbuilder::setTrainLocation(unit::Creatable& creatable, int16_t unitID, ui
     creatable.TrainLocations[0].HotKeyID = this->hotkeys.get(unitID, buttonID);
 }
 
+void Civbuilder::addTrainLocation(unit::Creatable& creatable, int16_t unitID, uint8_t buttonID) {
+    ensureTrainLocation(creatable);
+    creatable.TrainLocations.push_back(creatable.TrainLocations[0]);
+    creatable.TrainLocations.back().LocationID = unitID;
+    creatable.TrainLocations.back().ButtonID = buttonID;
+    creatable.TrainLocations.back().HotKeyID = this->hotkeys.get(unitID, buttonID);
+}
+
 void Civbuilder::setTrainTime(unit::Creatable& creatable, int16_t trainTime) {
     ensureTrainLocation(creatable);
     creatable.TrainLocations[0].QueueTime = trainTime;
@@ -2659,6 +2667,7 @@ void Civbuilder::createNewUnits() {
         civ.Units[UNIT_MILL_COW].Name = "BABY";
         setUnitStrings(civ.Units[UNIT_MILL_COW], 209201);
         setTrainLocation(civ.Units[UNIT_MILL_COW].Creatable, 68, 2);
+        addTrainLocation(civ.Units[UNIT_MILL_COW].Creatable, UNIT_SETTLEMENT, 2);
         civ.Units[UNIT_MILL_COW].Creatable.ResourceCosts[0].Type = 3;
         civ.Units[UNIT_MILL_COW].Creatable.ResourceCosts[0].Amount = 10;
 
@@ -4331,6 +4340,15 @@ void Civbuilder::createCivBonuses() {
 
     // Livestock garrison mills
     this->civBonuses[CIV_BONUS_295_CAN_GARRISON_MILLS_WITH_LIVESTOCK_TO_PRODUCE_FOOD] = {TECH_C_BONUS_HERDABLES_GARRISON};
+    // Folwarks and Settlements replace the Mill. The garrison type of Settlements depends on their other bonuses, see assignCivBonuses
+    vector<EffectCommand> &herdablesGarrison = this->df->Effects[this->df->Techs[TECH_C_BONUS_HERDABLES_GARRISON].EffectID].EffectCommands;
+    for (int folwark : folwarks) {
+        herdablesGarrison.push_back(createEC(0, folwark, -1, 30, GARRISON_LIVESTOCK));
+        herdablesGarrison.push_back(createEC(0, folwark, -1, 2, 10));
+    }
+    for (int settlement : settlements) {
+        herdablesGarrison.push_back(createEC(4, settlement, -1, 2, 10));
+    }
 
     // Mounted units +20/30/40% damage
     this->civBonuses[CIV_BONUS_296_MOUNTED_UNITS_DEAL_20_BONUS_DAMAGE_FEUDAL] = {
@@ -4959,6 +4977,16 @@ void Civbuilder::createCivBonuses() {
     this->df->Effects[EFFECT_C_BONUS_PASTURES].EffectCommands.push_back(createEC(102, -1, -1, -1, TECH_HORSE_COLLAR));
     this->df->Effects[EFFECT_C_BONUS_PASTURES].EffectCommands.push_back(createEC(102, -1, -1, -1, TECH_HEAVY_PLOW));
     this->df->Effects[EFFECT_C_BONUS_PASTURES].EffectCommands.push_back(createEC(102, -1, -1, -1, TECH_CROP_ROTATION));
+    // Settlements replace the Mill, so they research the pasture techs too, on the button of the farm techs
+    for (int techID : {TECH_DOMESTICATION, TECH_PASTORALISM, TECH_TRANSHUMANCE}) {
+        Tech &tech = this->df->Techs[techID];
+        tech.ResearchLocations.push_back(tech.ResearchLocations[0]);
+        tech.ResearchLocations.back().LocationID = UNIT_SETTLEMENT;
+        tech.ResearchLocations.back().ButtonID = 11;
+        tech.ResearchLocations.back().HotKeyID = this->hotkeys.get(UNIT_SETTLEMENT, 11);
+        // The Folwark collects 10% of the food of a Pasture, like the farm techs do it for Farms. Does nothing without a Folwark.
+        this->df->Effects[tech.EffectID].EffectCommands.push_back(createEC(1, RESOURCE_FOLWARK_COLLECTION, 0, RESOURCE_PASTURE_FOOD, 0.1));
+    }
     // enable pastures + its techs
     // Note: Pasture requirement techs (domesticationReqTech, pastoralismReqTech, transhumanceReqTech) are added
     // to this bonus earlier in createCivBonuses() (around line 3470) to ensure they're only available with pasture bonus
@@ -5988,11 +6016,14 @@ void Civbuilder::reconfigureEffects() {
     this->df->Effects[563].EffectCommands.push_back(createEC(4, -1, 44, 23, 2));
     this->df->Effects[563].EffectCommands.push_back(createEC(4, -1, 44, 12, 2));
 
-    // Japanese discount affects mule carts and folwarks
+    // Japanese discount affects mule carts, folwarks and settlements
     this->df->Effects[338].EffectCommands.push_back(createEC(5, 1711, -1, 100, 0.5));
     this->df->Effects[338].EffectCommands.push_back(createEC(5, 1720, -1, 100, 0.5));
     this->df->Effects[338].EffectCommands.push_back(createEC(5, 1734, -1, 100, 0.5));
     this->df->Effects[338].EffectCommands.push_back(createEC(5, 1808, -1, 100, 0.5));
+    for (int settlement : settlements) {
+        this->df->Effects[338].EffectCommands.push_back(createEC(5, settlement, -1, 100, 0.5));
+    }
 
     // Gold miners work 20% faster
     this->df->Effects[this->df->Techs[300].EffectID].EffectCommands = {createEC(5, 579, -1, 13, 1.2), createEC(5, 581, -1, 13, 1.2)};
@@ -6929,6 +6960,10 @@ void Civbuilder::disableTechs(int civIndex, const vector<int> &techs) {
 void Civbuilder::assignCivBonuses() {
     for (int i = 0; i < this->config["civ_bonus"].size(); i++) {
         bool hasSettlements = false;
+        bool hasPastures = false;
+        bool villagersInSettlements = false;
+        bool livestockInMills = false;
+        int folwarkTech = -1;
         for (int j = 0; j < this->config["civ_bonus"][i].size(); j++) {
             int civBonusIndex = -1;
             int civBonusCopies = -1;
@@ -6944,6 +6979,9 @@ void Civbuilder::assignCivBonuses() {
             // Actually give the techs associated with that bonus
             for (int k = 0; k < this->civBonuses[civBonusIndex].size(); k++) {
                 int allocatedTech = allocateTech(df, this->civBonuses[civBonusIndex][k], getCivID(i));
+                if (this->civBonuses[civBonusIndex][k] == TECH_FOLWARK) {
+                    folwarkTech = allocatedTech;
+                }
                 // Store information so that we can multiply all effects after the effectcommands have been configured correctly
                 this->multipliedEffects.push_back({allocatedTech, civBonusCopies});
             }
@@ -7034,9 +7072,14 @@ void Civbuilder::assignCivBonuses() {
                     break;
                 }
                 case CIV_BONUS_356_PASTURES_REPLACE_FARMS_AND_MILL_UPGRADES: {
+                    hasPastures = true;
                     this->disableTechs(i, {TECH_FARMS_MAKE_AVAIL, TECH_HORSE_COLLAR, TECH_HEAVY_PLOW, TECH_CROP_ROTATION});
                     // No other tech requires Transhumance, so it doesn't come with the requirements. Its effect must not be multiplied.
                     allocateTech(this->df, TECH_TRANSHUMANCE, getCivID(i));
+                    break;
+                }
+                case CIV_BONUS_295_CAN_GARRISON_MILLS_WITH_LIVESTOCK_TO_PRODUCE_FOOD: {
+                    livestockInMills = true;
                     break;
                 }
                 // Bonuses for Settlements also make them available
@@ -7044,13 +7087,14 @@ void Civbuilder::assignCivBonuses() {
                 case CIV_BONUS_371_SETTLEMENTS_TRAIN_SPEARMEN_AND_SKIRMISHERS:
                 case CIV_BONUS_374_VILLAGERS_CAN_GARRISON_IN_SETTLEMENTS:
                 case CIV_BONUS_379_SETTLEMENTS_REPLACE_MILLS_LUMBER_AND_MINING_CAMPS: {
+                    villagersInSettlements |= civBonusIndex == CIV_BONUS_374_VILLAGERS_CAN_GARRISON_IN_SETTLEMENTS;
                     if (hasSettlements) {
                         break;
                     }
                     hasSettlements = true;
                     vector<EffectCommand> &techTree = this->df->Effects[techTreeIDs[i]].EffectCommands;
                     techTree.push_back(createEC(8, TECH_SETTLEMENT_MAKE_AVAIL, 12, -1, 1));
-                    for (int camp : {UNIT_MILL, UNIT_LUMBER_CAMP, UNIT_MINING_CAMP}) {
+                    for (int camp : {UNIT_LUMBER_CAMP, UNIT_MINING_CAMP}) {
                         techTree.push_back(createEC(2, camp, 0, -1, 0));
                     }
                     break;
@@ -7116,6 +7160,41 @@ void Civbuilder::assignCivBonuses() {
                     break;
                 }
             }
+        }
+
+        // Some of these bonuses only fit together once it's known which of them the civ has
+        Civ &civ = this->df->Civs[getCivID(i)];
+        if (hasSettlements && livestockInMills) {
+            for (int settlement : settlements) {
+                civ.Units[settlement].Building.GarrisonType = villagersInSettlements ? GARRISON_VILLAGERS | GARRISON_LIVESTOCK : GARRISON_LIVESTOCK;
+            }
+        }
+        if (hasSettlements && folwarkTech == -1) {
+            // Only without a Folwark, which is an upgrade of the Mill
+            this->df->Effects[techTreeIDs[i]].EffectCommands.push_back(createEC(2, UNIT_MILL, 0, -1, 0));
+        }
+        if (hasSettlements && folwarkTech != -1) {
+            // The Settlement has the button of the Mill and Folwark, but the one of the Mining Camp is free
+            for (const vector<int> &buildings : {mills, folwarks}) {
+                for (int building : buildings) {
+                    setTrainLocation(civ.Units[building].Creatable, 118, 3);
+                }
+            }
+        }
+        if (hasPastures && folwarkTech != -1) {
+            // Enabling the Folwark sets this to 10% of the food of a Farm
+            Effect folwarkPastures = Effect();
+            folwarkPastures.Name = "Folwark collects from Pastures";
+            folwarkPastures.EffectCommands.push_back(createEC(1, RESOURCE_FOLWARK_COLLECTION, 0, RESOURCE_PASTURE_FOOD, 0.1));
+            this->df->Effects.push_back(folwarkPastures);
+            Tech t = Tech();
+            t.Name = "C-Bonus, Folwark collects from Pastures";
+            t.Civ = getCivID(i);
+            t.RequiredTechs.push_back(folwarkTech);
+            t.RequiredTechCount = 1;
+            t.EffectID = (int)(this->df->Effects.size() - 1);
+            setResearchLocation(t, -1, 0, 0);
+            this->df->Techs.push_back(t);
         }
     }
 }
