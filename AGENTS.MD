@@ -135,6 +135,11 @@ branch name should start with "agent/123-description-of-task" where 123 is the c
     - good: https://private-user-images.githubusercontent.com/122795841/518943158-75803498-1b92-4fce-9b8e-75e68400169c.png?jwt=...token... # gets replaced from former link
 - PR title should follow conventional commit style
 
+## Screenshots
+- do NOT save, commit or upload screenshots taken on a user's local machine (game, desktop, any app) to the repo, PRs or issues unless the user has approved those exact images
+  - this includes crops, edited copies and test reference images made from them
+- screenshots of the web page made in a cloud/CI environment are fine without asking
+
 ## git usage
 - create commits after each step/task
 - commit msg should follow conventional commit style
