@@ -76,6 +76,7 @@ class ButtonLayout {
     void addPins();
     void place(int buildingID, Building &building);
     bool tryPlace(Building &building, const std::set<int> &reserved, bool secondPage);
+    bool needsHotkey(int buildingID, const Item &item) const;
     void apply();
     int originalTech(int techID) const;
     int baseUnit(const Item &item) const;

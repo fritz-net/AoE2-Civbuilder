@@ -36,6 +36,12 @@ const int TECH_HOTKEY = 11;
 const int TECH_STATE = 12;
 
 const int FIRST_CHRONICLES_HOTKEY = 400000;
+// The ships were rearranged at some point but kept their keys, for example the Galley on button 2 has R and the Fire Galley on button 4 has W
+const int DOCK = 45;
+// Barracks, Siege Workshop, Castle, Archery Range, Stable and Monastery. Other buildings borrow their hotkeys
+const set<int> GRID_BUILDINGS = {12, 49, 82, 87, 101, 104};
+// Nothing in the usual buildings is on button 10. This one is G in the game
+const int BUTTON_10_HOTKEY = 16176;
 
 const int ARROW_BUTTON = 15;
 
@@ -66,7 +72,7 @@ bool hasCost(const Tech &tech) {
 
 GridHotkeys::GridHotkeys(const DatFile *df) {
     // The dat only has the ID of a hotkey, not its key. The key is only certain if the ID is always on the same position,
-    // for example 16106 is on buttons 8 and 24 of the Dock, and its key is the one of button 24 (R)
+    // so the ones that are on several positions are left out
     map<pair<int, int>, set<int>> positionsInBuilding;
     map<int, set<int>> positions;
     // Several units can share a button with different hotkeys, so take the most common one
@@ -74,10 +80,12 @@ GridHotkeys::GridHotkeys(const DatFile *df) {
     map<int, map<int, int>> buttonVotes;
     auto vote = [&](const QueueLocation &location) {
         // Skip the build menus of the villagers, their hotkeys are not part of the command panels
-        bool isBuilding = location.LocationID >= 0 && df->Civs[1].Units[location.LocationID].Type == BUILDING_TYPE;
+        bool isBuilding = location.LocationID >= 0 && location.LocationID != DOCK && df->Civs[1].Units[location.LocationID].Type == BUILDING_TYPE;
         if (isBuilding && location.ButtonID > 0 && location.HotKeyID > 0) {
             buildingVotes[{location.LocationID, location.ButtonID}][location.HotKeyID]++;
-            buttonVotes[location.ButtonID][location.HotKeyID]++;
+            if (GRID_BUILDINGS.count(location.LocationID)) {
+                buttonVotes[location.ButtonID][location.HotKeyID]++;
+            }
             positionsInBuilding[{location.LocationID, location.HotKeyID}].insert(firstPageButton(location.ButtonID));
             positions[location.HotKeyID].insert(firstPageButton(location.ButtonID));
         }
@@ -120,6 +128,7 @@ GridHotkeys::GridHotkeys(const DatFile *df) {
             addWinner(this->byButton, entry.first, entry.second, isCertain);
         }
     }
+    this->byButton[10] = BUTTON_10_HOTKEY;
 }
 
 int GridHotkeys::get(int buildingID, int buttonID) const {
@@ -570,13 +579,22 @@ bool ButtonLayout::tryPlace(Building &building, const set<int> &reserved, bool s
     return complete;
 }
 
+bool ButtonLayout::needsHotkey(int buildingID, const Item &item) const {
+    if (item.button != item.origin) {
+        return true;
+    }
+    // The keys of the Dock don't match its buttons, so one moved item would share its key with another one
+    const vector<Item> &items = this->buildings.at(buildingID).items;
+    return buildingID == DOCK && any_of(items.begin(), items.end(), [](const Item &other) { return other.button != other.origin; });
+}
+
 void ButtonLayout::apply() {
     Civ &civ = this->df->Civs[this->civID];
     Effect effect;
     effect.Name = "Button Layout " + to_string(this->civID);
     for (const auto &entry : this->buildings) {
         for (const Item &item : entry.second.items) {
-            if (item.button == item.origin) {
+            if (!this->needsHotkey(entry.first, item)) {
                 continue;
             }
             int hotkey = this->hotkeys.get(entry.first, item.button);
@@ -651,7 +669,7 @@ Json::Value ButtonLayout::toJson() const {
             value["button"] = item.button;
             value["origin"] = item.origin;
             value["pinned"] = item.pinned;
-            if (item.button != item.origin) {
+            if (this->needsHotkey(entry.first, item)) {
                 value["hotkey"] = this->hotkeys.get(entry.first, item.button);
             }
             if (item.isUnit) {

@@ -281,6 +281,27 @@ describe("Button layout", () => {
     });
   });
 
+  test("gives a rearranged Dock one hotkey per button", () => {
+    const [changed, unchanged] = layout(
+      { tree: FULL_TREE, bonuses: [50, 51, 69] },
+      { tree: treeWith(KNIGHT) },
+    );
+    const dock = items(changed, DOCK);
+    const page = (from, to) =>
+      dock
+        .filter(({ button }) => button >= from && button <= to)
+        .map(({ hotkey }) => hotkey);
+    [page(1, 15), page(21, 35)].forEach((hotkeys) => {
+      expect(hotkeys.length).toBeGreaterThan(0);
+      hotkeys.forEach((hotkey) => expect(hotkey).toBeGreaterThan(0));
+      expect(new Set(hotkeys).size).toBe(hotkeys.length);
+    });
+
+    const unchangedDock = items(unchanged, DOCK);
+    expect(unchangedDock.length).toBeGreaterThan(0);
+    unchangedDock.forEach(({ hotkey }) => expect(hotkey).toBeUndefined());
+  });
+
   test("gives everything in the Castle the hotkey of its button", () => {
     const castleItems = (file) => {
       const info = path.join(dir, "castle.json");
