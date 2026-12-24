@@ -98,9 +98,10 @@ export function loadMod(file: string): Mod {
 	const input = json(mod, "data.json");
 	const { civs: datIDs } = json(mod, "techtree-ids.json");
 	const slots: { tech_tree_name: string }[] = json(data, `${DAT_FOLDER}/civilizations.json`).civilization_list;
-	// The mod only has trees for the civs that it replaces, in the order of the dat
-	const civs = slots.flatMap(({ tech_tree_name: slot }, id) => (data.has(`${DAT_FOLDER}/CivTechTrees/${slot}.json`) ? [{ id, slot }] : []));
-	if (civs.length < input.name.length) throw new Error(`${file} has ${input.name.length} civs, but only ${civs.length} tech trees`);
+	// In the order of the dat. After the civs of the mod come the game's own, which have no name in data.json.
+	const trees = slots.flatMap(({ tech_tree_name: slot }, id) => (data.has(`${DAT_FOLDER}/CivTechTrees/${slot}.json`) ? [{ id, slot }] : []));
+	if (trees.length < input.name.length) throw new Error(`${file} has ${input.name.length} civs, but only ${trees.length} tech trees`);
+	const civs = trees.slice(0, input.name.length);
 
 	const strings = read(inner("-ui.zip"), STRINGS).toString("utf8");
 	return {
@@ -109,7 +110,7 @@ export function loadMod(file: string): Mod {
 			return {
 				id,
 				slot,
-				name: input.name[i] ?? slot,
+				name: input.name[i],
 				tree: [...tree.civ_techs_buildings, ...tree.civ_techs_units],
 				uniqueUnit: datIDs[i]?.uniqueUnit?.base.id,
 				eliteUnit: datIDs[i]?.uniqueUnit?.elite.id,
