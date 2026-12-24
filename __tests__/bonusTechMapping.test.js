@@ -4,7 +4,7 @@ const os = require('os');
 const path = require('path');
 const { createTechtreeJson } = require('../process_mod/createTechtreeJson.js');
 const { indexDictionary, numBasicTechs, numBonuses } = require('../process_mod/constants.js');
-const { BONUS_TECH_MAPPINGS, PASTURE_TECHS, getBonusEffects } = require('../src/frontend/app/composables/useBonusTechMapping.ts');
+const { BONUS_TECH_MAPPINGS, getBonusEffects } = require('../src/frontend/app/composables/useBonusTechMapping.ts');
 const { getConnections, getDefaultTree } = require('../src/frontend/app/composables/useTechtree.ts');
 const { IMPERIAL_PALADIN } = require('../src/frontend/app/composables/useTechtreeData.ts');
 
@@ -43,7 +43,8 @@ describe('Bonuses that give units or techs', () => {
     const [type, number] = id.split('_');
     return `${type[0].toUpperCase()}${type.slice(1)}:${Number(number) === IMPERIAL_PALADIN ? IMPERIAL_PALADIN_IN_DAT : number}`;
   };
-  const isPastureTech = (key) => PASTURE_TECHS.some((id) => key === `Tech:${id}`);
+  const PASTURE_TECHS = ['Tech:1014', 'Tech:1013', 'Tech:1012'];
+  const isPastureTech = (key) => PASTURE_TECHS.includes(key);
   const select = (ids) => {
     const selected = { Unit: [...START.Unit], Building: [...START.Building], Tech: [...START.Tech] };
     ids.map(keyOf).forEach((key) => selected[key.split(':')[0]].push(Number(key.split(':')[1])));

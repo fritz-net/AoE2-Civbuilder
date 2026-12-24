@@ -612,9 +612,8 @@ watch(() => props.selectedBonuses, () => {
 
 // Switch on what the bonuses give and need, and drop the nodes of bonuses that aren't picked any more
 function applyBonusEffects() {
-  const { given, needed } = bonusEffects.value
-  const shown = new Set(allCarets.value.map(({ id }) => id))
-  const removed = localtree.value.flatMap((ids, type) => ids.map((id) => `${TYPE_NAMES[type]}_${id}`)).filter((id) => bonusOnlyNodes.has(id) && !shown.has(id))
+  const { given, needed, offered } = bonusEffects.value
+  const removed = localtree.value.flatMap((ids, type) => ids.map((id) => `${TYPE_NAMES[type]}_${id}`)).filter((id) => bonusOnlyNodes.has(id) && !given.has(id) && !offered.has(id))
   const missing = [...given, ...needed].filter((id) => !isEnabled(id))
   if (removed.length === 0 && missing.length === 0) return
 

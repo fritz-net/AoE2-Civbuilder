@@ -1,4 +1,6 @@
+import path from 'path';
 import { test, expect } from '@playwright/test';
+import { BuildPage } from './helpers/BuildPage';
 
 /**
  * E2E tests for bonus-granted units/techs in TechTree
@@ -463,4 +465,19 @@ test.describe('TechTree Bonus-Granted Units', () => {
     expect(Math.abs(newScroll.scrollLeft - initialScroll.scrollLeft)).toBeLessThan(5)
     expect(Math.abs(newScroll.scrollTop - initialScroll.scrollTop)).toBeLessThan(5)
   });
+});
+
+test('Saved civs with bonus units open in the builder', async ({ page }) => {
+  const buildPage = new BuildPage(page);
+  // The Khitans have Pastures and the Mounted Trebuchet
+  await buildPage.navigate();
+  await page.locator('.import-label input[type="file"]').setInputFiles(path.join(__dirname, '../../public/vanillaFiles/vanillaCivs/VanillaJson/Khitans.json'));
+  await buildPage.navigateToStep(6);
+  const node = (id: string) => page.locator('g.node', { has: page.locator(`[data-caret-id="${id}"]`) });
+  for (const id of ['building_1889', 'unit_1923']) {
+    await expect(node(id)).toBeVisible();
+    await expect(node(id).locator('.cross')).toHaveCount(0);
+  }
+  await page.locator('[data-caret-id="tech_1014"]').click({ force: true });
+  await expect(page.locator('[data-caret-id="building_50"]')).toHaveCount(0);
 });

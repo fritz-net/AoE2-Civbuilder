@@ -41,6 +41,8 @@ export interface BonusTechMapping {
   bonusId: number
   /** Free and always on while the bonus is picked */
   gives: BonusNode[]
+  /** Can be picked for points while the bonus is picked, getDefaultTree() adds them */
+  offers?: CaretId[]
   /** On while the bonus is picked, because the bonus does nothing without them. Free in drafts, they cost points in the builder */
   needs?: CaretId[]
   /** Hidden while the bonus is picked. The first given node takes over their connections */
@@ -197,19 +199,16 @@ export const BONUS_TECH_MAPPINGS: BonusTechMapping[] = [
     bonusType: 'civ',
     bonusId: 356,
     gives: [{ id: b(PASTURE) }],
+    offers: [t(DOMESTICATION), t(PASTORALISM), t(TRANSHUMANCE)],
     replaces: [b(FARM), t(HORSE_COLLAR), t(HEAVY_PLOW), t(CROP_ROTATION)],
     // Cheaper than the Horse Collar to make up for the picked bonus
     draftCosts: { [t(DOMESTICATION)]: 4 },
   },
 ]
 
-/** Techs that take the place of the Farm techs if a civ has Pastures */
-export const PASTURE_TECHS = [DOMESTICATION, PASTORALISM, TRANSHUMANCE]
-
 /** Nodes that are only in the tree with a bonus */
 export const bonusOnlyNodes = new Set<string>([
-  ...BONUS_TECH_MAPPINGS.flatMap(({ gives }) => gives.map(({ id }) => id)).filter((id) => id !== u(CAMEL_RIDER)),
-  ...PASTURE_TECHS.map(t),
+  ...BONUS_TECH_MAPPINGS.flatMap(({ gives, offers = [] }) => [...gives.map(({ id }) => id), ...offers]).filter((id) => id !== u(CAMEL_RIDER)),
 ])
 
 export type SelectedBonuses = Partial<Record<BonusType, (number | [number, number])[]>>
@@ -218,6 +217,7 @@ export interface BonusEffects {
   gives: BonusNode[]
   /** IDs of the given nodes */
   given: Set<string>
+  offered: Set<string>
   needed: Set<string>
   /** Replaced node -> the node that takes over its connections */
   replaced: Map<string, string>
@@ -230,13 +230,13 @@ export function getBonusEffects(selected: SelectedBonuses = {}): BonusEffects {
     (selected[bonusType] ?? []).some((entry) => (Array.isArray(entry) ? entry[0] : entry) === bonusId)
   const mappings = BONUS_TECH_MAPPINGS.filter(isSelected)
 
-  const effects: BonusEffects = { gives: [], given: new Set(), needed: new Set(), replaced: new Map(), draftCosts: new Map() }
+  const effects: BonusEffects = { gives: [], given: new Set(), offered: new Set(), needed: new Set(), replaced: new Map(), draftCosts: new Map() }
   for (const { gives, replaces = [] } of mappings) {
     for (const id of replaces) {
       if (!effects.replaced.has(id)) effects.replaced.set(id, gives[0]!.id)
     }
   }
-  for (const { gives, needs = [], draftCosts = {} } of mappings) {
+  for (const { gives, offers = [], needs = [], draftCosts = {} } of mappings) {
     // Civs with the Savar have no Paladin that could become an Imperial Paladin
     if (needs.some((id) => effects.replaced.has(id))) continue
     for (const node of gives) {
@@ -244,6 +244,7 @@ export function getBonusEffects(selected: SelectedBonuses = {}): BonusEffects {
       effects.given.add(node.id)
       effects.gives.push(node)
     }
+    offers.forEach((id) => effects.offered.add(id))
     needs.forEach((id) => effects.needed.add(id))
     Object.entries(draftCosts).forEach(([id, cost]) => effects.draftCosts.set(id, cost))
   }
