@@ -161,6 +161,13 @@ int main(int argc, char **argv) {
     techObj["language_dll_name"] = tech.LanguageDLLName;
     techObj["language_dll_description"] = tech.LanguageDLLDescription;
     techObj["civ"] = tech.Civ;
+    techObj["required_tech_count"] = tech.RequiredTechCount;
+    techObj["required_techs"] = Value(Json::arrayValue);
+    for (int requiredTech : tech.RequiredTechs) {
+      if (requiredTech != -1) {
+        techObj["required_techs"].append(requiredTech);
+      }
+    }
     if (!tech.ResearchLocations.empty()) {
       techObj["research_time"] = tech.ResearchLocations[0].QueueTime;
       techObj["research_location"] = tech.ResearchLocations[0].LocationID;
