@@ -66,6 +66,12 @@ const techtreeNames = [
 	"WEI",
 	"JURCHENS",
 	"KHITANS",
+	"MUISCA",
+	"MAPUCHE",
+	"TUPI",
+	"SAXONS",
+	"VARANGIANS",
+	"DANES",
 ];
 
 //Names and colours for flags
