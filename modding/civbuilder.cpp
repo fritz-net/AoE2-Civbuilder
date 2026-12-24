@@ -463,6 +463,8 @@ void Civbuilder::configure() {
 // Write the IDs collected while assigning, so the tech tree files can refer to the units and techs that are really in the dat
 void Civbuilder::writeTechtreeIDs(const string &path) {
     for (int i = 0; i < this->config["techtree"].size(); i++) {
+        this->techtreeIDs["civs"][i]["imperialPaladin"]["id"] = this->imperialPaladinID;
+        this->techtreeIDs["civs"][i]["imperialPaladin"]["tech"] = this->civBonuses[CIV_BONUS_363_CAN_UPGRADE_PALADINS_TO_IMPERIAL_PALADINS][0];
         for (const auto &[key, copyID] : allocatedCopies) {
             const auto &[civID, techID] = key;
             if (civID == getCivID(i)) {
@@ -2576,6 +2578,30 @@ void Civbuilder::createNewUnits() {
     this->unitClasses["elephant"].push_back(UNIT_ROYAL_ELEPHANT);
     this->unitClasses["stable"].push_back(UNIT_ROYAL_ELEPHANT);
 
+    // Create Imperial Paladin (Paladin with Crusader Knight graphics). It is a new unit, so its ID depends on the dat
+    this->imperialPaladinID = (int)(this->df->Civs[0].Units.size());
+    for (Civ &civ : this->df->Civs) {
+        civ.Units.push_back(civ.Units[UNIT_PALADIN]);
+        civ.UnitPointers.push_back(1);
+        Unit &imperialPaladin = civ.Units[this->imperialPaladinID];
+        const Unit &crusaderKnight = civ.Units[UNIT_CRUSADERKNIGHT];
+        imperialPaladin.Name = "IMPALADIN";
+        // Strings the game has but doesn't use, see the end of interperateLanguage in process_mod/modStrings.js
+        imperialPaladin.LanguageDLLName = 5069;
+        imperialPaladin.LanguageDLLCreation = 6069;
+        imperialPaladin.LanguageDLLHelp = 105115;
+        imperialPaladin.IconID = crusaderKnight.IconID;
+        imperialPaladin.StandingGraphic = crusaderKnight.StandingGraphic;
+        imperialPaladin.Type50.AttackGraphic = crusaderKnight.Type50.AttackGraphic;
+        imperialPaladin.DyingGraphic = crusaderKnight.DyingGraphic;
+        imperialPaladin.DeadFish.WalkingGraphic = crusaderKnight.DeadFish.WalkingGraphic;
+        imperialPaladin.DeadUnitID = crusaderKnight.DeadUnitID;
+        imperialPaladin.HitPoints = 180;
+    }
+    this->unitClasses["stable"].push_back(this->imperialPaladinID);
+    // Everything that affects Paladins affects them too
+    this->duplicationUnits.push_back({UNIT_PALADIN, this->imperialPaladinID, -1});
+
     // Create Imperial Scorpion
     for (Civ &civ : this->df->Civs) {
         civ.Units[UNIT_IMP_SCORPION] = civ.Units[542];
@@ -2966,6 +2992,36 @@ void Civbuilder::createCivBonuses() {
     this->df->Techs.push_back(t);
     this->civBonuses[CIV_BONUS_310_CAN_UPGRADE_ELITE_STEPPE_LANCERS_TO_ROYAL_LANCERS] = {(int)(this->df->Techs.size() - 1)};
     int royalLancerTech = (int)(this->df->Techs.size() - 1);
+
+    // Imperial Paladin
+    e.EffectCommands.clear();
+    e.Name = "Imperial Paladin";
+    e.EffectCommands.push_back(createEC(3, UNIT_KNIGHT, this->imperialPaladinID, -1, 0));
+    e.EffectCommands.push_back(createEC(3, UNIT_CAVALIER, this->imperialPaladinID, -1, 0));
+    e.EffectCommands.push_back(createEC(3, UNIT_PALADIN, this->imperialPaladinID, -1, 0));
+    this->df->Effects.push_back(e);
+
+    t = Tech();
+    t.Name = "Imperial Paladin";
+    t.LanguageDLLName = 7021;
+    t.LanguageDLLDescription = 8021;
+    t.LanguageDLLHelp = 107021;
+    t.LanguageDLLTechTree = 157021;
+    t.RequiredTechs.push_back(TECH_PALADIN);
+    t.RequiredTechCount = 1;
+    t.ResourceCosts[0].Type = 0;
+    t.ResourceCosts[0].Amount = 1300;
+    t.ResourceCosts[0].Flag = 1;
+    t.ResourceCosts[1].Type = 3;
+    t.ResourceCosts[1].Amount = 750;
+    t.ResourceCosts[1].Flag = 1;
+    setResearchLocation(t, 101, 150, 7); // Same button as Cavalier and Paladin
+    t.IconID = this->df->Techs[TECH_PALADIN].IconID;
+    t.Civ = 99;
+    t.FullTechMode = 1;
+    t.EffectID = (this->df->Effects.size() - 1);
+    this->df->Techs.push_back(t);
+    this->civBonuses[CIV_BONUS_363_CAN_UPGRADE_PALADINS_TO_IMPERIAL_PALADINS] = {(int)(this->df->Techs.size() - 1)};
 
     // Create civ bonuses that are just a list of free techs
     const vector<vector<int>> freeTechs = {
@@ -6281,6 +6337,26 @@ void Civbuilder::cleanup() {
 
     // Give effects that apply to a unique unit to their copies
     this->duplicateUnitEffects();
+
+    // Copying the effects also resets the attacks and armors to those of the Paladin
+    for (Civ &civ : this->df->Civs) {
+        Unit &imperialPaladin = civ.Units[this->imperialPaladinID];
+        for (auto &attack : imperialPaladin.Type50.Attacks) {
+            if (attack.Class == 4) {
+                attack.Amount = 16;
+            }
+        }
+        for (auto &armor : imperialPaladin.Type50.Armours) {
+            if (armor.Class == 4) {
+                armor.Amount = 3;
+            } else if (armor.Class == 3) {
+                armor.Amount = 4;
+            }
+        }
+        imperialPaladin.Type50.DisplayedAttack = 16;
+        imperialPaladin.Type50.DisplayedMeleeArmour = 3;
+        imperialPaladin.Creatable.DisplayedPierceArmour = 4;
+    }
 
     // Recalculate tech discounts
     recalculateTechDiscounts(this->df);

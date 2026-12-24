@@ -336,6 +336,7 @@ enum CivBonusIndex {
     CIV_BONUS_360_HEAVY_CAVALRY_ARCHER_UPGRADE_AVAILABLE_IN_CASTLE = 360, // Heavy Cavalry Archer upgrade available in Castle Age and costs -50%
     CIV_BONUS_361_CAN_TRAIN_MOUNTED_TREBUCHETS = 361, // Can train Mounted Trebuchets
     CIV_BONUS_362_BONUS_362 = 362, // BONUS_362
+    CIV_BONUS_363_CAN_UPGRADE_PALADINS_TO_IMPERIAL_PALADINS = 363, // Can upgrade Paladins to Imperial Paladins
 };
 
 #endif // CIV_BONUS_ENUM_H

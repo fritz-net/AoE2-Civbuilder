@@ -39,6 +39,7 @@ export interface LaneRows {
   castle_2: Caret[]
   imperial_1: Caret[]
   imperial_2: Caret[]
+  imperial_3: Caret[]
 }
 
 export interface Lane {
@@ -58,6 +59,7 @@ export interface TreeOffsets {
   castle_2: number
   imperial_1: number
   imperial_2: number
+  imperial_3: number
 }
 
 export interface Tree {
@@ -66,6 +68,7 @@ export interface Tree {
   width: number
   padding: number
   element_height: number
+  age_rows: number[] // Number of rows per age, Dark to Imperial
   lanes: Lane[]
   offset_x: number
 }
@@ -268,6 +271,7 @@ export const ARCHITECTURE = 51
 export const TREADMILL_CRANE = 54
 export const WINGED_HUSSAR = 1707
 export const SAVAR = 1813
+export const IMPERIAL_PALADIN = 100363 // Only used on the website, the ID in the dat is assigned by create-data-mod
 export const LEGIONARY = 1793
 export const FOLWARK = 1734
 export const FORTIFIED_CHURCH = 1806
