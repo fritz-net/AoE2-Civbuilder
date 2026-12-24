@@ -49,10 +49,10 @@ test.describe('Custom UU Editor - Autosave Persistence', () => {
     await expect(unitNameInput).toBeVisible({ timeout: 10000 });
     await unitNameInput.fill('PersistWarrior');
     
-    // Wait for autosave to trigger (check localStorage is set)
+    // Wait for autosave to save the name, selecting the unit type already triggers an earlier save
     await page.waitForFunction(() => {
       const key = 'aoe2-custom-uu-build';
-      return localStorage.getItem(key) !== null;
+      return localStorage.getItem(key)?.includes('PersistWarrior');
     }, { timeout: 5000 });
     
     // Step 5: Reload the page to test persistence
