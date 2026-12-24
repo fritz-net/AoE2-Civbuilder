@@ -21,7 +21,10 @@ function createCivilizationsJson(data_json, civilizations_json) {
 		const civilization = civilizations[civIDs[i]];
 		const { uniqueUnit, castletech, imptech } = datIds[i] ?? {};
 
-		civilization.hud_style = hud_styles[civ.architecture[i] - 1] ?? civilization.hud_style;
+		// Civs without a name are the game's own
+		if (i < civ.name.length) {
+			civilization.hud_style = hud_styles[civ.architecture[i] - 1] ?? civilization.hud_style;
+		}
 
 		// A custom unique unit uses the icon of the unit it is based on
 		const icon = civ.custom_units?.[i] ? uniqueUnit && String(uniqueUnit.base.icon).padStart(3, "0") : iconids[civ.techtree[i][0]];
