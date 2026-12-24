@@ -47,6 +47,9 @@ jobs:
         run: |
           cd modding
           ./scripts/build.sh
+        env:
+          # abort on out-of-bounds vector access instead of corrupting memory
+          CXXFLAGS: -D_GLIBCXX_ASSERTIONS
 
       - name: Check types
         run: npm run typecheck
@@ -92,6 +95,9 @@ jobs:
         run: |
           cd modding
           ./scripts/build.sh
+        env:
+          # abort on out-of-bounds vector access instead of corrupting memory
+          CXXFLAGS: -D_GLIBCXX_ASSERTIONS
 
       - name: Configure Playwright to use system Chromium
         run: |
