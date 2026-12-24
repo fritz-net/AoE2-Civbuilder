@@ -836,7 +836,7 @@ function interperateLanguage(json_path, txt_path) {
 				}
 			}
 		}
-		stringStream.write("\\n<b>Unique Unit:<b> \\n" + uniqueNames[civs.techtree[i][0]] + "\\n\\n");
+		stringStream.write("\\n<b>Unique Unit:<b> \\n" + (civs.custom_units?.[i]?.name ?? uniqueNames[civs.techtree[i][0]]) + "\\n\\n");
 		stringStream.write("<b>Unique Techs:<b> \\n");
 		for (var j = 0; j < civs.castletech[i].length; j++) {
 			if (!Array.isArray(civs.castletech[i][j])) {

@@ -60,6 +60,23 @@ test.describe('Combine Page - Multi-Civ Mod Creation', () => {
     await expect(createButton).toBeEnabled();
   });
 
+  test('should send the castle of each civilization', async ({ page }) => {
+    await page.goto('/v2/combine');
+    await page.locator('input[type="file"]').setInputFiles([
+      path.join(VANILLA_CIVS_DIR, 'Britons.json'),
+      path.join(VANILLA_CIVS_DIR, 'Franks.json'),
+    ]);
+
+    await page.route('**/create', route => route.abort());
+    page.on('dialog', dialog => dialog.accept());
+    const createRequest = page.waitForRequest('**/create');
+    await page.getByRole('button', { name: /Create Combined Mod/i }).click();
+
+    const body = new URLSearchParams((await createRequest).postData() ?? '');
+    const { presets } = JSON.parse(body.get('presets') ?? '{}');
+    expect(presets.map((civ: { castle: number }) => civ.castle)).toEqual([0, 1]);
+  });
+
   test('should remove individual civilizations', async ({ page }) => {
     await page.goto('/v2/combine');
     

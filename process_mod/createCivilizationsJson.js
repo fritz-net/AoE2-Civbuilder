@@ -21,7 +21,8 @@ function createCivilizationsJson(data_json, civilizations_json) {
 
 		civilization.hud_style = hud_styles[civ.architecture[i]] ?? civilization.hud_style;
 
-		const icon = iconids[civ.techtree[i][0]];
+		// A custom unique unit uses the icon of the unit it is based on
+		const icon = civ.custom_units?.[i] ? uniqueUnit && String(uniqueUnit.base.icon).padStart(3, "0") : iconids[civ.techtree[i][0]];
 		if (icon !== undefined) {
 			civilization.unique_unit_image_paths = [`/resources/uniticons/${icon}_50730.png`];
 		}
