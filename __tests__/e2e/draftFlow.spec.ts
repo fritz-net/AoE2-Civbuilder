@@ -169,8 +169,13 @@ test.describe('Draft Flow - Two Player Draft', () => {
       await expect(page1.locator('.draft-board')).toBeVisible();
       
       // Complete one round of card selection
-      const rounds = await player1.selectCards(2);
-      expect(rounds).toBeGreaterThanOrEqual(1);
+      // The server chooses at random who starts
+      const selectableCard = '.draft-card.card-selectable';
+      await expect(page1.locator(selectableCard).or(page1.locator('.draft-card.card-disabled')).first()).toBeVisible();
+      const hostStarts = (await page1.locator(selectableCard).count()) > 0;
+      const [first, second] = hostStarts ? [player1, player2] : [player2, player1];
+      await first.selectFirstCard();
+      await second.selectFirstCard();
     } finally {
       await context1.close();
       await context2.close();
