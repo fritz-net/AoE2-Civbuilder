@@ -93,6 +93,9 @@ class Civbuilder {
     void createTeamBonus(int civbuilderID, Effect e, string name);
     void createUU(int civbuilderID, int baseID, string name, vector<int> techCosts, int techTime, UniqueUnitStrings strings);
     void createCustomUU(int civIndex, Value customData);
+    bool hasCustomUnit(int civIndex);
+    int getCustomUnitIndex(int civIndex);
+    int getUniqueUnitIndex(int civIndex);
     void setupData();
     void createData();
     void assignData();

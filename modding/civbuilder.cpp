@@ -904,227 +904,223 @@ void Civbuilder::createUU(int civbuilderID, int baseID, string name, vector<int>
     this->unitClasses["unique"].push_back(eID);
 }
 
+struct CustomUnitStats {
+    int health;
+    int attack;
+    int meleeArmor;
+    int pierceArmor;
+    int range;
+};
+
+// The editor shows these stats, has to match calculateEliteStats in src/frontend/app/composables/useCustomUU.ts
+static CustomUnitStats getEliteStats(CustomUnitStats stats, const string &unitType) {
+    auto addHealth = [&stats](double factor) { stats.health = (int)floor(stats.health * factor + 0.5); };
+    if (unitType == "cavalry") {
+        addHealth(1.20);
+        stats.attack += 2;
+        stats.meleeArmor += 1;
+        stats.pierceArmor += 1;
+    } else if (unitType == "archer") {
+        addHealth(1.10);
+        stats.attack += 1;
+        stats.pierceArmor += 1;
+        stats.range += 1;
+    } else if (unitType == "siege") {
+        addHealth(1.25);
+        stats.attack += 3;
+        stats.pierceArmor += 1;
+        stats.range += stats.range > 0 ? 1 : 0;
+    } else {
+        addHealth(1.15);
+        stats.attack += 2;
+        stats.meleeArmor += 1;
+    }
+    return stats;
+}
+
+bool Civbuilder::hasCustomUnit(int civIndex) {
+    const Value &customUnits = this->config["custom_units"];
+    return customUnits.isArray() && civIndex < (int)customUnits.size() && !customUnits[civIndex].isNull();
+}
+
+// Key in uuTechIDs. Negative for custom units to avoid conflicts with the predefined ones.
+int Civbuilder::getCustomUnitIndex(int civIndex) {
+    return -1000 - civIndex;
+}
+
+int Civbuilder::getUniqueUnitIndex(int civIndex) {
+    return this->hasCustomUnit(civIndex) ? this->getCustomUnitIndex(civIndex) : this->config["techtree"][civIndex][0].asInt();
+}
+
 // Create a custom unique unit from JSON data
 void Civbuilder::createCustomUU(int civIndex, Value customData) {
     // Extract custom UU properties from JSON with defensive checks
     if (!customData.isMember("name") || !customData.isMember("baseUnit")) {
-        cerr << "[C++]: ERROR - Custom UU missing required fields (name, baseUnit) for civ " << civIndex << endl;
-        return;
+        throw invalid_argument("Custom unique unit without name or base unit for civ " + to_string(civIndex));
     }
-    
+
     string name = customData["name"].asString();
     int baseUnit = customData["baseUnit"].asInt();
-    
+    const vector<Unit> &units = this->df->Civs[getCivID(civIndex)].Units;
+    // 70 = combat units, everything else (dead units, projectiles, buildings) can't be trained
+    if (baseUnit < 0 || baseUnit >= (int)units.size() || units[baseUnit].Type != 70 || units[baseUnit].HitPoints <= 0) {
+        throw invalid_argument("Base unit " + to_string(baseUnit) + " of '" + name + "' is not a trainable unit");
+    }
+
     // Use get() with defaults for all fields to avoid crashes
-    int health = customData.get("health", 100).asInt();
-    int attack = customData.get("attack", 10).asInt();
-    int meleeArmor = customData.get("meleeArmor", 0).asInt();
-    int pierceArmor = customData.get("pierceArmor", 0).asInt();
+    CustomUnitStats base;
+    base.health = customData.get("health", 100).asInt();
+    base.attack = customData.get("attack", 10).asInt();
+    base.meleeArmor = customData.get("meleeArmor", 0).asInt();
+    // The game counts negative pierce armor as 10000
+    base.pierceArmor = max(0, customData.get("pierceArmor", 0).asInt());
+    base.range = customData.get("range", 0).asInt();
+    const CustomUnitStats elite = getEliteStats(base, customData.get("unitType", "infantry").asString());
+
     double speed = customData.get("speed", 1.0).asDouble();
     int trainTime = customData.get("trainTime", 30).asInt();
-    
-    // Cost extraction with defensive checks
-    int foodCost = 0, woodCost = 0, stoneCost = 0, goldCost = 0;
-    if (customData.isMember("cost") && customData["cost"].isObject()) {
-        foodCost = customData["cost"].get("food", 0).asInt();
-        woodCost = customData["cost"].get("wood", 0).asInt();
-        stoneCost = customData["cost"].get("stone", 0).asInt();
-        goldCost = customData["cost"].get("gold", 0).asInt();
-    }
-    
-    // Optional fields with defaults
     double attackSpeed = customData.get("attackSpeed", 2.0).asDouble();
-    int range = customData.get("range", 0).asInt();
+    int minRange = customData.get("minRange", 0).asInt();
     int lineOfSight = customData.get("lineOfSight", 5).asInt();
     bool heroMode = customData.get("heroMode", false).asBool();
-    
-    cout << "[C++]: Creating custom UU '" << name << "' for civ " << civIndex 
-         << " (base unit: " << baseUnit << ")" << endl;
-    
-    // Use negative civbuilderIDs for custom units to avoid conflicts with predefined UUs
-    // Start from -1000 and subtract civIndex
-    int customUUID = -1000 - civIndex;
-    
+
+    vector<int> costs = {0, 0, 0, 0}; // Resource types 0 to 3
+    if (customData.isMember("cost") && customData["cost"].isObject()) {
+        const vector<string> resources = {"food", "wood", "stone", "gold"};
+        for (int type = 0; type < 4; type++) {
+            costs[type] = customData["cost"].get(resources[type], 0).asInt();
+        }
+    }
+
+    cout << "[C++]: Creating custom UU '" << name << "' for civ " << civIndex << " (base unit: " << baseUnit << ")" << endl;
+
     // Default elite upgrade costs (can be customized later)
     vector<int> eliteCosts = {800, 0, 0, 800}; // Food, Wood, Stone, Gold
     int eliteResearchTime = 60;
 
-    // Name string IDs per civ, process_mod/modStrings.js writes the names. Further civs show the names of the base unit.
-    const vector<UniqueUnitStrings> customStrings = {
-        {208152, 208153, 208203}, {208251, 208252, 208253}, {208303, 208304, 208351}, {208352, 208353, 208354},
-        {208403, 208404, 208451}, {208452, 208453, 208454}, {208504, 208551, 208552}, {208553, 209101, 209102},
-    };
-    UniqueUnitStrings strings;
-    if (civIndex < (int)customStrings.size()) {
-        strings = customStrings[civIndex];
-    } else {
-        int baseName = this->df->Civs[0].Units[baseUnit].LanguageDLLName;
-        strings = {baseName, baseName, baseName};
-    }
-    
-    // Create the basic UU structure using existing createUU function
     // This creates both base and elite versions
-    createUU(customUUID, baseUnit, name, eliteCosts, eliteResearchTime, strings);
-    
-    // Get the IDs of the newly created units
+    const UniqueUnitStrings strings = {getCustomUnitStringID(civIndex, 0), getCustomUnitStringID(civIndex, 1), getCustomUnitStringID(civIndex, 2)};
+    createUU(getCustomUnitIndex(civIndex), baseUnit, name, eliteCosts, eliteResearchTime, strings);
     int uuID = (int)(this->df->Civs[0].Units.size() - 2);
     int eID = (int)(this->df->Civs[0].Units.size() - 1);
-    
-    cout << "[C++]: Custom UU created with IDs: base=" << uuID << ", elite=" << eID << endl;
-    
-    // Now customize the stats for all civs
+
+    if (heroMode) {
+        // Attribute 127 = 2: limited and can't be trained again after its death, 126: how many can be trained
+        Effect &available = this->df->Effects[this->df->Techs[this->uuTechIDs[getCustomUnitIndex(civIndex)].first].EffectID];
+        for (int unitID : {uuID, eID}) {
+            available.EffectCommands.push_back(createEC(0, unitID, -1, 126, 1));
+            available.EffectCommands.push_back(createEC(4, unitID, -1, 127, 2));
+        }
+    }
+
     for (Civ &civ : this->df->Civs) {
-        // Set unit names
-        civ.Units[uuID].Name = name;
-        civ.Units[eID].Name = "Elite " + name;
-        
-        // Get IconID from base unit (e.g., Teutonic Knight has IconID 45)
-        // This is used for display in game buildings when training units
-        int16_t baseUnitIconID = -1;
-        if (baseUnit > 0 && baseUnit < civ.Units.size()) {
-            baseUnitIconID = civ.Units[baseUnit].IconID;
-        }
-        
-        // Base unit stats
-        civ.Units[uuID].HitPoints = health;
-        civ.Units[uuID].Speed = speed;
-        civ.Units[uuID].LineOfSight = lineOfSight;
-        civ.Units[uuID].IconID = baseUnitIconID;  // Set IconID from base unit
-        setTrainTime(civ.Units[uuID].Creatable, trainTime);
-        civ.Units[uuID].Creatable.HeroMode = heroMode ? 1 : 0;
-        
-        // Elite unit stats (typically ~25% better)
-        civ.Units[eID].HitPoints = health + (health / 4);
-        civ.Units[eID].Speed = speed;
-        civ.Units[eID].LineOfSight = lineOfSight + 2;
-        civ.Units[eID].IconID = baseUnitIconID;  // Set IconID from base unit
-        setTrainTime(civ.Units[eID].Creatable, trainTime);
-        civ.Units[eID].Creatable.HeroMode = heroMode ? 1 : 0;
-        
-        // Hero mode: Unit can only be built once
-        // This is controlled via civ.Resources[29]
-        if (heroMode) {
-            // 19 = Total Units owned
-            civ.Resources[19] = 1;  // Enables hero mode for this civ
-        }
-        
-        // Set attack and armor for base unit
-        if (civ.Units[uuID].Type50.Attacks.size() > 0) {
-            civ.Units[uuID].Type50.Attacks[0].Amount = attack;
-            civ.Units[uuID].Type50.DisplayedAttack = attack;
-        }
-        if (civ.Units[uuID].Type50.Armours.size() > 2) {
-            civ.Units[uuID].Type50.Armours[0].Amount = meleeArmor;
-            civ.Units[uuID].Type50.DisplayedMeleeArmour = meleeArmor;
-            civ.Units[uuID].Creatable.DisplayedPierceArmour = pierceArmor;
-            // Find and set armor classes properly
-            // According to https://ageofempires.fandom.com/wiki/Armor_class_(Age_of_Empires_II)
-            for (auto &armor : civ.Units[uuID].Type50.Armours) {
+        for (int unitID : {uuID, eID}) {
+            const bool isElite = unitID == eID;
+            const CustomUnitStats &stats = isElite ? elite : base;
+            Unit &unit = civ.Units[unitID];
+
+            unit.Name = isElite ? "Elite " + name : name;
+
+            unit.HitPoints = stats.health;
+            unit.Speed = speed;
+            unit.LineOfSight = lineOfSight;
+            unit.Bird.SearchRadius = lineOfSight;
+            setTrainTime(unit.Creatable, trainTime);
+            unit.Creatable.HeroMode = heroMode ? 1 : 0;
+
+            for (auto &armor : unit.Type50.Armours) {
                 if (armor.Class == 3) {
-                    armor.Amount = pierceArmor; // Class 3 is pierce armor
+                    armor.Amount = stats.pierceArmor;
                 }
                 if (armor.Class == 4) {
-                    armor.Amount = meleeArmor; // Class 4 is melee armor
+                    armor.Amount = stats.meleeArmor;
                 }
             }
-        }
-        
-        // Set attack and armor for elite unit (+25% attack, +1 armor)
-        if (civ.Units[eID].Type50.Attacks.size() > 0) {
-            civ.Units[eID].Type50.Attacks[0].Amount = attack + (attack / 4);
-            civ.Units[eID].Type50.DisplayedAttack = attack + (attack / 4);
-        }
-        if (civ.Units[eID].Type50.Armours.size() > 2) {
-            civ.Units[eID].Type50.Armours[0].Amount = meleeArmor + 1;
-            civ.Units[eID].Type50.DisplayedMeleeArmour = meleeArmor + 1;
-            civ.Units[eID].Creatable.DisplayedPierceArmour = pierceArmor + 1;
-            for (auto &armor : civ.Units[eID].Type50.Armours) {
-                if (armor.Class == 3) {
-                    armor.Amount = pierceArmor + 1; // Class 3 is pierce armor
-                }
-                if (armor.Class == 4) {
-                    armor.Amount = meleeArmor + 1; // Class 4 is melee armor
+            unit.Type50.DisplayedMeleeArmour = stats.meleeArmor;
+            unit.Creatable.DisplayedPierceArmour = stats.pierceArmor;
+
+            // Pierce (3) or melee (4), whichever the base unit attacks with. Its own bonuses are not part of the
+            // design, so they are set to 0. The entries stay, because techs add to them.
+            auto &attacks = unit.Type50.Attacks;
+            int attackClass = 4;
+            int highest = 0;
+            for (const auto &attack : attacks) {
+                if ((attack.Class == 3 || attack.Class == 4) && attack.Amount > highest) {
+                    attackClass = attack.Class;
+                    highest = attack.Amount;
                 }
             }
-        }
-        
-        // Set attack speed if available
-        if (attackSpeed > 0) {
-            civ.Units[uuID].Type50.ReloadTime = attackSpeed;
-            civ.Units[uuID].Type50.DisplayedReloadTime = attackSpeed;
-            civ.Units[eID].Type50.ReloadTime = attackSpeed;
-            civ.Units[eID].Type50.DisplayedReloadTime = attackSpeed;
-        }
-        
-        // Set range for ranged units
-        if (range > 0) {
-            civ.Units[uuID].Type50.MaxRange = range;
-            civ.Units[uuID].Type50.DisplayedRange = range;
-            civ.Units[eID].Type50.MaxRange = range;
-            civ.Units[eID].Type50.DisplayedRange = range;
-        }
-        
-        // Set resource costs for base unit
-        // AoE2 uses resource types: 0=Food, 1=Wood, 2=Stone, 3=Gold
-        if (civ.Units[uuID].Creatable.ResourceCosts.size() >= 4) {
-            civ.Units[uuID].Creatable.ResourceCosts[0].Type = 0; // Food
-            civ.Units[uuID].Creatable.ResourceCosts[0].Amount = foodCost;
-            civ.Units[uuID].Creatable.ResourceCosts[0].Flag = foodCost > 0 ? 1 : 0;
-            
-            civ.Units[uuID].Creatable.ResourceCosts[1].Type = 1; // Wood
-            civ.Units[uuID].Creatable.ResourceCosts[1].Amount = woodCost;
-            civ.Units[uuID].Creatable.ResourceCosts[1].Flag = woodCost > 0 ? 1 : 0;
-            
-            civ.Units[uuID].Creatable.ResourceCosts[2].Type = 2; // Stone
-            civ.Units[uuID].Creatable.ResourceCosts[2].Amount = stoneCost;
-            civ.Units[uuID].Creatable.ResourceCosts[2].Flag = stoneCost > 0 ? 1 : 0;
-            
-            civ.Units[uuID].Creatable.ResourceCosts[3].Type = 3; // Gold
-            civ.Units[uuID].Creatable.ResourceCosts[3].Amount = goldCost;
-            civ.Units[uuID].Creatable.ResourceCosts[3].Flag = goldCost > 0 ? 1 : 0;
-        }
-        
-        // Set resource costs for elite unit (same as base)
-        if (civ.Units[eID].Creatable.ResourceCosts.size() >= 4) {
-            civ.Units[eID].Creatable.ResourceCosts[0].Type = 0; // Food
-            civ.Units[eID].Creatable.ResourceCosts[0].Amount = foodCost;
-            civ.Units[eID].Creatable.ResourceCosts[0].Flag = foodCost > 0 ? 1 : 0;
-            
-            civ.Units[eID].Creatable.ResourceCosts[1].Type = 1; // Wood
-            civ.Units[eID].Creatable.ResourceCosts[1].Amount = woodCost;
-            civ.Units[eID].Creatable.ResourceCosts[1].Flag = woodCost > 0 ? 1 : 0;
-            
-            civ.Units[eID].Creatable.ResourceCosts[2].Type = 2; // Stone
-            civ.Units[eID].Creatable.ResourceCosts[2].Amount = stoneCost;
-            civ.Units[eID].Creatable.ResourceCosts[2].Flag = stoneCost > 0 ? 1 : 0;
-            
-            civ.Units[eID].Creatable.ResourceCosts[3].Type = 3; // Gold
-            civ.Units[eID].Creatable.ResourceCosts[3].Amount = goldCost;
-            civ.Units[eID].Creatable.ResourceCosts[3].Flag = goldCost > 0 ? 1 : 0;
-        }
-        
-        // Handle attack bonuses if provided
-        if (customData.isMember("attackBonuses") && customData["attackBonuses"].isArray()) {
-            for (unsigned int i = 0; i < customData["attackBonuses"].size(); i++) {
-                int bonusClass = customData["attackBonuses"][i]["class"].asInt();
-                int bonusAmount = customData["attackBonuses"][i]["amount"].asInt();
-                
-                // Add attack bonus to base unit
-                unit::AttackOrArmor bonus;
-                bonus.Class = bonusClass;
-                bonus.Amount = bonusAmount;
-                civ.Units[uuID].Type50.Attacks.push_back(bonus);
-                
-                // Add enhanced attack bonus to elite unit
-                unit::AttackOrArmor eliteBonus;
-                eliteBonus.Class = bonusClass;
-                eliteBonus.Amount = bonusAmount + (bonusAmount / 2); // +50% for elite
-                civ.Units[eID].Type50.Attacks.push_back(eliteBonus);
+            for (auto &attack : attacks) {
+                attack.Amount = 0;
+            }
+            auto addAttack = [&attacks](int attackClass, int amount) {
+                for (auto &attack : attacks) {
+                    if (attack.Class == attackClass) {
+                        attack.Amount += amount;
+                        return;
+                    }
+                }
+                unit::AttackOrArmor attack;
+                attack.Class = attackClass;
+                attack.Amount = amount;
+                attacks.push_back(attack);
+            };
+            addAttack(attackClass, stats.attack);
+            unit.Type50.DisplayedAttack = stats.attack;
+            for (const Value &bonus : customData["attackBonuses"]) {
+                const int amount = bonus["amount"].asInt();
+                addAttack(bonus["class"].asInt(), isElite ? amount + amount / 2 : amount); // +50% for elite
+            }
+
+            // A charged attack (e.g. Samurai) would come on top of the attack of the design
+            if (unit.Creatable.ChargeType == 3) { // Area damage, only for the charged attack
+                unit.Type50.BlastWidth = 0;
+            }
+            unit.Creatable.MaxCharge = 0;
+            unit.Creatable.RechargeRate = 0;
+            unit.Creatable.ChargeEvent = 0;
+            unit.Creatable.ChargeType = 0;
+            unit.Creatable.ChargeTarget = 0;
+            unit.Creatable.ChargeProjectileUnit = -1;
+            if (unit.Creatable.SpecialAbility == 3) { // Charges at its target, with task 133
+                unit.Creatable.SpecialAbility = 0;
+            }
+            auto &tasks = unit.Bird.TaskList;
+            tasks.erase(remove_if(tasks.begin(), tasks.end(), [](const Task &task) { return task.ActionType == 133; }), tasks.end());
+
+            if (attackSpeed > 0) {
+                unit.Type50.ReloadTime = attackSpeed;
+                unit.Type50.DisplayedReloadTime = attackSpeed;
+            }
+            // 0 = melee, ranged base units keep their range then
+            if (stats.range > 0) {
+                unit.Type50.MinRange = minRange;
+                unit.Type50.MaxRange = stats.range;
+                unit.Type50.DisplayedRange = stats.range;
+            }
+
+            // A unit has three cost slots and one of them is the population, so only two resources fit
+            if (costs[0] + costs[1] + costs[2] + costs[3] > 0) {
+                vector<ResourceUsage<int16_t, int16_t, int16_t>> &slots = unit.Creatable.ResourceCosts;
+                int slot = 0;
+                for (int type = 0; type < 4 && slot < 2; type++) {
+                    if (costs[type] > 0) {
+                        slots[slot].Type = type;
+                        slots[slot].Amount = costs[type];
+                        slots[slot].Flag = 1;
+                        slot++;
+                    }
+                }
+                for (; slot < 2; slot++) {
+                    slots[slot].Type = -1;
+                    slots[slot].Amount = 0;
+                    slots[slot].Flag = 0;
+                }
             }
         }
     }
-    
-    cout << "[C++]: Custom UU '" << name << "' configured successfully" << endl;
+
+    cout << "[C++]: Custom UU '" << name << "' configured successfully, IDs: base=" << uuID << ", elite=" << eID << endl;
 }
 
 // Unique techs that no civ has anymore lost their requirements in the DAT but kept the count, so they never become available
@@ -6498,43 +6494,16 @@ void Civbuilder::recordUniqueTechID(int civIndex, const string &type, int source
 
 void Civbuilder::assignUniqueUnits() {
     for (int i = 0; i < this->config["techtree"].size(); i++) {
-        // Check if there's a custom unit for this civ
-        bool hasCustomUU = false;
-        if (this->config.isMember("custom_units") && 
-            this->config["custom_units"].isArray() &&
-            i < (int)this->config["custom_units"].size() &&
-            !this->config["custom_units"][i].isNull()) {
-            
-            // This civ has a custom UU - create it
-            cout << "[C++]: Processing custom UU for civ " << i << endl;
+        if (this->hasCustomUnit(i)) {
             createCustomUU(i, this->config["custom_units"][i]);
-            hasCustomUU = true;
-            
-            // Get the tech IDs that were just created for this custom unit
-            // The custom UUID is -1000 - i
-            int customUUID = -1000 - i;
-            if (this->uuTechIDs.find(customUUID) != this->uuTechIDs.end()) {
-                // Make unique unit available for this civ
-                allocateTech(this->df, this->uuTechIDs[customUUID].first, getCivID(i));
-                // Give them elite upgrade
-                int eliteTech = allocateTech(this->df, this->uuTechIDs[customUUID].second, getCivID(i));
-                this->recordUniqueUnitIDs(i, eliteTech);
-                cout << "[C++]: Custom UU techs allocated for civ " << i << endl;
-            } else {
-                cerr << "[C++]: ERROR - Custom UU tech IDs not found for civ " << i << endl;
-            }
         }
-        
-        // If no custom UU, use regular UU from techtree
-        if (!hasCustomUU) {
-            int uniqueUnit = this->config["techtree"][i][0].asInt();
-            if (uniqueUnit >= 0) {
-                // Make unique unit available
-                allocateTech(this->df, this->uuTechIDs[uniqueUnit].first, getCivID(i));
-                // Give them elite upgrade
-                int eliteTech = allocateTech(this->df, this->uuTechIDs[uniqueUnit].second, getCivID(i));
-                this->recordUniqueUnitIDs(i, eliteTech);
-            }
+        int uniqueUnit = this->getUniqueUnitIndex(i);
+        if (this->hasCustomUnit(i) || uniqueUnit >= 0) {
+            // Make unique unit available
+            allocateTech(this->df, this->uuTechIDs[uniqueUnit].first, getCivID(i));
+            // Give them elite upgrade
+            int eliteTech = allocateTech(this->df, this->uuTechIDs[uniqueUnit].second, getCivID(i));
+            this->recordUniqueUnitIDs(i, eliteTech);
         }
     }
 }
@@ -6583,7 +6552,7 @@ void Civbuilder::assignBasicTechs() {
 void Civbuilder::assignUniqueTechs() {
     // Castle age unique techs
     for (int i = 0; i < this->config["castletech"].size(); i++) {
-        int uniqueIndex = this->config["techtree"][i][0].asInt();
+        int uniqueIndex = this->getUniqueUnitIndex(i);
         int uniqueUnit = this->df->Effects[this->df->Techs[this->uuTechIDs[uniqueIndex].first].EffectID].EffectCommands[0].A;
         int uniqueElite = this->df->Effects[this->df->Techs[this->uuTechIDs[uniqueIndex].second].EffectID].EffectCommands[0].B;
 
@@ -6720,7 +6689,7 @@ void Civbuilder::assignUniqueTechs() {
 
     // Imperial age unique techs
     for (int i = 0; i < this->config["imptech"].size(); i++) {
-        int uniqueIndex = this->config["techtree"][i][0].asInt();
+        int uniqueIndex = this->getUniqueUnitIndex(i);
         int uniqueUnit = this->df->Effects[this->df->Techs[this->uuTechIDs[uniqueIndex].first].EffectID].EffectCommands[0].A;
         int uniqueElite = this->df->Effects[this->df->Techs[this->uuTechIDs[uniqueIndex].second].EffectID].EffectCommands[0].B;
 
@@ -6787,7 +6756,7 @@ void Civbuilder::assignCivBonuses() {
             }
 
             // Apply extra necessary effects
-            int uniqueIndex = this->config["techtree"][i][0].asInt();
+            int uniqueIndex = this->getUniqueUnitIndex(i);
             int uniqueUnit = this->df->Effects[this->df->Techs[this->uuTechIDs[uniqueIndex].first].EffectID].EffectCommands[0].A;
             int uniqueElite = this->df->Effects[this->df->Techs[this->uuTechIDs[uniqueIndex].second].EffectID].EffectCommands[0].B;
             switch (civBonusIndex) {

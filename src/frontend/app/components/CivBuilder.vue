@@ -116,7 +116,8 @@
         <h2 class="section-title">Design Your Custom Unique Unit</h2>
         <p class="section-subtitle">Create a unique unit with customizable stats and abilities (150 point budget)</p>
         <CustomUUEditor 
-          ref="customUUEditorRef"
+          :key="customUUEditorKey"
+          :initial-unit="customUUData"
           :show-mode-selector="false"
           :initial-mode="'build'"
           @update="handleCustomUUUpdate"
@@ -313,7 +314,7 @@ import { createDefaultCiv, architectures, languages, wonders, type CivConfig } f
 import { getBonusCards, maxSelections as bonusMaxSelections } from '~/composables/useBonusData'
 import { PASTURES_BONUS_ID } from '~/composables/useCivConstants'
 import { BONUS_INDEX } from '~/../../shared/bonusConstants'
-import { useCustomUU, type CustomUUData } from '~/composables/useCustomUU'
+import { isCustomUnit, upgradeCustomUnit, useCustomUU, type CustomUUData } from '~/composables/useCustomUU'
 import CustomUUEditor from '~/components/CustomUUEditor.vue'
 
 const props = withDefaults(defineProps<{
@@ -391,9 +392,9 @@ const selectedTeamBonus = ref<(number | [number, number])[]>([])
 
 // Custom UU state
 const isCustomUUMode = ref(false)
-const customUUEditorRef = ref<any>(null)
+const customUUEditorKey = ref(0) // Changed to reload the editor with another unit
 const customUUData = ref<CustomUUData | null>(null)
-const { setMode } = useCustomUU('build')
+const { validateUnit } = useCustomUU('build')
 const isCustomUUDisabled = computed(() => config.public.disableCustomUUBuild)
 
 // Computed sidebar content for techtree
@@ -645,8 +646,13 @@ function restoreBonusSelections() {
   if (civConfig.bonuses && Array.isArray(civConfig.bonuses)) {
     // Convert loaded bonuses to the expected format
     selectedCivBonuses.value = normalizeBonus(civConfig.bonuses[BONUS_INDEX.CIV])
+    const uniqueUnit: unknown = civConfig.bonuses[BONUS_INDEX.UNIQUE_UNIT]?.[0]
+    const customUnit = isCustomUnit(uniqueUnit) && !isCustomUUDisabled.value ? upgradeCustomUnit(uniqueUnit) : null
+    isCustomUUMode.value = customUnit !== null
+    customUUData.value = customUnit
+    customUUEditorKey.value++
     // Unique units are plain numbers in legacy format, but we normalize to [id, 1] internally
-    selectedUniqueUnit.value = normalizeBonus(civConfig.bonuses[BONUS_INDEX.UNIQUE_UNIT])
+    selectedUniqueUnit.value = isCustomUnit(uniqueUnit) ? [] : normalizeBonus(civConfig.bonuses[BONUS_INDEX.UNIQUE_UNIT])
     selectedCastleTech.value = normalizeBonus(civConfig.bonuses[BONUS_INDEX.CASTLE_TECH])
     selectedImpTech.value = normalizeBonus(civConfig.bonuses[BONUS_INDEX.IMPERIAL_TECH])
     selectedTeamBonus.value = normalizeBonus(civConfig.bonuses[BONUS_INDEX.TEAM])
@@ -692,6 +698,17 @@ function handleFinish() {
   if (!civConfig.alias || civConfig.alias.trim() === '') {
     alert('Please enter a civilization name before creating the mod')
     return
+  }
+
+  if (isCustomUUMode.value) {
+    const problem = customUUData.value
+      ? validateUnit(customUUData.value).find(error => error.severity === 'error')?.message
+      : 'Select a unit type'
+    if (problem) {
+      currentStep.value = 2
+      alert(`Custom unique unit: ${problem}`)
+      return
+    }
   }
   
   updateBonusesInConfig()
@@ -828,7 +845,7 @@ function debouncedSave() {
 }
 
 // Watch for changes and autosave
-watch([civConfig, selectedCivBonuses, selectedUniqueUnit, selectedTeamBonus, currentStep], () => {
+watch([civConfig, selectedCivBonuses, selectedUniqueUnit, customUUData, selectedCastleTech, selectedImpTech, selectedTeamBonus, currentStep], () => {
   if (autosaveEnabled.value) {
     debouncedSave()
   }

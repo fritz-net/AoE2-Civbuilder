@@ -914,6 +914,8 @@ const writeIconsJson = asyncStep(async (req, res, next) => {
 	mod_data.language = [];
 	mod_data.wonder = [];
 	mod_data.castle = [];
+	// Custom unique unit per civ, null for civs with a regular one
+	mod_data.custom_units = [];
 	mod_data.modifiers = modifiers;
 	mod_data.modifyDat = true;
 	for (var i = 0; i < civs.length; i++) {
@@ -942,11 +944,12 @@ const writeIconsJson = asyncStep(async (req, res, next) => {
 		}
 
 		//Unique Unit
-		if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.UNIQUE_UNIT] && civs[i]["bonuses"][BONUS_INDEX.UNIQUE_UNIT].length != 0) {
+		const uniqueUnit = civs[i]["bonuses"]?.[BONUS_INDEX.UNIQUE_UNIT]?.[0];
+		const customUnit = uniqueUnit?.type === "custom" ? uniqueUnit : null;
+		mod_data.custom_units.push(customUnit);
+		if (uniqueUnit !== undefined && !customUnit) {
 			// Extract ID from bonus data (could be number or [id, multiplier])
-			player_techtree[0] = extractBonusId(civs[i]["bonuses"][BONUS_INDEX.UNIQUE_UNIT][0], `unique unit for civ ${i}`);
-		} else {
-			player_techtree[0] = 0;
+			player_techtree[0] = extractBonusId(uniqueUnit, `unique unit for civ ${i}`);
 		}
 
 		//Castle Tech

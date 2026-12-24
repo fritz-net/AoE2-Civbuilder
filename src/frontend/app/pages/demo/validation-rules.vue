@@ -130,7 +130,7 @@
             <h3>Armor (Melee & Pierce)</h3>
             <div class="rule-details">
               <div class="constraint">
-                <strong>Range:</strong> -3 to 10
+                <strong>Range:</strong> -3 to 10 (melee), 0 to 10 (pierce)
               </div>
               <div class="description">
                 Negative armor means the unit takes extra damage

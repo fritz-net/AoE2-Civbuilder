@@ -49,7 +49,7 @@ describe('Strings and requirements of the units and techs in the dat', () => {
       language: perCiv(0),
       wonder: perCiv(0),
       castle: perCiv(0),
-      custom_units: uniqueUnits.map((_, i) => (i === CUSTOM_CIV ? { type: 'custom', name: 'My "Unit"', baseUnit: 25 } : null)),
+      custom_units: uniqueUnits.map((_, i) => (i === CUSTOM_CIV ? { type: 'custom', name: 'My "Unit"', baseUnit: 25, pierceArmor: -3 } : null)),
       modifiers: { randomCosts: false, hp: 1, speed: 1, blind: false, infinity: false, building: 1 },
       modifyDat: true,
     }));
