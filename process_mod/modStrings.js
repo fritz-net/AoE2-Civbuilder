@@ -962,17 +962,12 @@ function interperateLanguage(json_path, txt_path) {
 		}
 		stringStream.write("\\n");
 		stringStream.write("<b>Team Bonus:<b> \\n");
-		for (var j = 0; j < civs.team_bonus[i].length; j++) {
-			if (!Array.isArray(civs.team_bonus[i][j])) {
-				stringStream.write("• " + teamBonusStrings[civs.team_bonus[i][j]] + "\\n");
-			} else {
-				if (civs.team_bonus[i][j][1] > 1) {
-					stringStream.write("• " + teamBonusStrings[civs.team_bonus[i][j][0]] + " [x" + civs.team_bonus[i][j][1] + "]\\n");
-				} else {
-					stringStream.write("• " + teamBonusStrings[civs.team_bonus[i][j][0]] + "\\n");
-				}
-			}
-		}
+		// All on one line, because the civ picker of the game only shows the first line after "Team Bonus:"
+		const teamBonuses = civs.team_bonus[i].map((bonus) => {
+			const [id, copies] = Array.isArray(bonus) ? bonus : [bonus, 1];
+			return "• " + teamBonusStrings[id] + (copies > 1 ? " [x" + copies + "]" : "");
+		});
+		stringStream.write(teamBonuses.join(" "));
 		stringStream.write('"\n');
 	}
 	stringStream.write('209201 "Cow"\n');

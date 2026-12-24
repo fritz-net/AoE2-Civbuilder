@@ -44,7 +44,7 @@ describe('Strings and requirements of the units and techs in the dat', () => {
       castletech: uniqueUnits.map((_, i) => [castleTechs[i % castleTechs.length]]),
       imptech: uniqueUnits.map((_, i) => [CREATED_IMP_TECHS[i % CREATED_IMP_TECHS.length]]),
       civ_bonus: perCiv([]),
-      team_bonus: perCiv([0]),
+      team_bonus: uniqueUnits.map((_, i) => (i === 0 ? [[0, 1], [7, 2], 8] : [0])),
       architecture: perCiv(1),
       language: perCiv(0),
       wonder: perCiv(0),
@@ -78,6 +78,10 @@ describe('Strings and requirements of the units and techs in the dat', () => {
 
   test('only uses string IDs that the game has', () => {
     expect([...strings.keys()].filter((id) => id >= 5000 && !inGame(id))).toEqual([]);
+  });
+
+  test('all team bonuses are on one line, the civ picker shows no more', () => {
+    expect(strings.get(120150).split('<b>Team Bonus:<b> \\n')[1]).toBe('• Relics generate +33% gold • Siege Workshops work 20% faster [x2] • Farms +10% food');
   });
 
   test('every elite unit and elite upgrade has its own name, button and tooltip', () => {
