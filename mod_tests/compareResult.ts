@@ -108,9 +108,13 @@ export function compareResult(expected: Expected, lines: string[][]): Difference
 		for (const [entry, queued, before] of of("queued", player)) {
 			const { building, unit } = scenario.train[Number(entry)];
 			const label = `${unitName(unit)} at ${unitName(building)}`;
+			// Everything is tried for all players
+			if (!(unit in ages[ages.length - 1].units)) continue;
+			const isAvailable = units.some(([age, id]) => Number(age) === ages.length - 1 && Number(id) === unit);
 			const [first, second] = [counts.get(`${entry} 1`), counts.get(`${entry} 2`)];
 			if (queued === "0") add(player, `${label} can't be trained`);
-			else if (first !== undefined && first <= Number(before)) add(player, `${label} was trained, but never appeared`);
+			else if (!isAvailable) add(player, `${label} can be trained, although it is not available`);
+			else if (first !== undefined && Math.max(first, second ?? 0) <= Number(before)) add(player, `${label} was trained, but never appeared`);
 			else if (first !== undefined && second !== undefined && second < first) add(player, `${label} was trained, but is gone later`);
 		}
 	}

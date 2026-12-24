@@ -37,6 +37,12 @@ export type Expected = {
 const PLAYERS = 8;
 /** Walls and gates are not placed like other buildings */
 const NOT_CREATED_CLASSES = [27, 39];
+/** The foundation of the Town Center, it turns into other units when it is finished */
+const NOT_CREATED_UNITS = [621];
+/** The Trade Workshop of Chronicles. No other civ can build it, but the techs for its units and techs are researched for all of them. */
+const TRADE_WORKSHOP = 2172;
+/** Spies depend on the game mode */
+const IGNORED_TECHS = [408];
 
 function getAttributes(unit: Unit): (number | null)[] {
 	const cost = (id: number) => unit.costs.find(({ resource, paid }) => paid && resource === id)?.amount ?? null;
@@ -60,35 +66,41 @@ function writeData(testID: string, numPlayers: number, numbers: Record<string, n
 	].join("\n");
 }
 
+const isTradeWorkshop = ({ building }: { building: number }) => building === TRADE_WORKSHOP;
 const unique = (ids: number[]) => [...new Set(ids)].sort((a, b) => a - b);
 
 export function makeTest({ dump }: Mod, civs: ModCiv[], file: string, template: string, testID: string): { script: string; expected: ExpectedScenario } {
 	const players = civs.map(({ id, name }) => {
 		const ages = Object.values(AGES).map((age) => new Civ(dump, id).play(age));
 		const buttons = new Set(ages.flatMap((age) => trainable(age)));
-		const ids = unique(ages.flatMap((age) => [...age.available].filter((unit) => buttons.has(age.units.get(unit)!))));
+		const ids = unique(ages.flatMap((age) => [...age.available].filter((id) => {
+			const unit = age.units.get(id);
+			return unit && buttons.has(unit) && !unit.locations.every(isTradeWorkshop);
+		})));
 		return { id, name, ages, ids };
 	});
 	const civIDs = new Set(civs.map(({ id }) => id));
 	// Also units and techs that only one of the players should have, to notice if another one has them
 	const units = unique(players.flatMap(({ ids }) => ids));
 	const techs = [...dump.techs.entries()].flatMap(([id, { civ, locations, name }]) =>
-		locations.length > 0 && !isSetting(dump, id) && !Object.values(AGES).includes(id) && (civ === -1 || civIDs.has(civ)) && !name.includes("[FTT]") ? [id] : []
+		!locations.every(isTradeWorkshop) && !isSetting(dump, id) && !IGNORED_TECHS.includes(id) && !Object.values(AGES).includes(id) && (civ === -1 || civIDs.has(civ)) && !name.includes("[FTT]") ? [id] : []
 	);
 
 	const all = new Map(dump.civs[civs[0].id].units.map((unit) => [unit.id, unit]));
 	const isBuilding = (id: number) => all.get(id)?.type === BUILDING_TYPE;
-	const created = units.filter((id) => all.has(id) && !NOT_CREATED_CLASSES.includes(all.get(id)!.class));
+	const created = units.filter((id) => all.has(id) && !NOT_CREATED_CLASSES.includes(all.get(id)!.class) && !NOT_CREATED_UNITS.includes(id));
 	const train = [...new Set(players.flatMap(({ ages }) => ages.flatMap((age) => units.flatMap((unit) => (age.available.has(unit) ? (age.units.get(unit)?.locations ?? []).map(({ building }) => `${building} ${unit}`) : [])))))]
 		.map((pair) => pair.split(" ").map(Number))
 		.map(([building, unit]) => ({ building, unit }))
 		.filter(({ building, unit }) => created.includes(building) && created.includes(unit) && isBuilding(building) && !isBuilding(unit));
+	// Which one of the units at the same building it is
+	const trainRounds = train.map(({ building }, i) => train.slice(0, i).filter((other) => other.building === building).length);
 	const buildingTechs = units.filter((id) => isBuilding(id) && (all.get(id)!.tech ?? -1) >= 0);
 
 	const data = writeData(
 		testID,
 		civs.length,
-		{ numUnits: units.length, numTechs: techs.length, numCreate: created.length, numTrain: train.length, numBuildingTechs: buildingTechs.length },
+		{ numUnits: units.length, numTechs: techs.length, numCreate: created.length, numTrain: train.length, numTrainRounds: Math.max(0, ...trainRounds) + 1, numBuildingTechs: buildingTechs.length },
 		{
 			unitIDs: units,
 			techIDs: techs,
@@ -98,6 +110,7 @@ export function makeTest({ dump }: Mod, civs: ModCiv[], file: string, template: 
 			// Where they are placed, see place() in the script
 			createKinds: created.map((id) => (all.get(id)!.onLand === false ? 2 : isBuilding(id) ? 1 : 0)),
 			createIsBuilding: created.map((id) => (isBuilding(id) ? 1 : 0)),
+			trainRounds,
 			trainUnits: train.map(({ unit }) => unit),
 			trainUnitIndexes: train.map(({ unit }) => created.indexOf(unit)),
 			trainBuildingIndexes: train.map(({ building }) => created.indexOf(building)),

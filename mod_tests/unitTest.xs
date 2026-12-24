@@ -243,6 +243,9 @@ void prepareTraining() {
 			object = xsArrayGetInt(trainUnits, i);
 			if (xsIsObjectAvailable(object, player)) {
 				xsEffectAmount(cSetAttribute, object, cTrainTime, 1.0, player);
+				// Also what it was upgraded to
+				object = xsArrayGetInt(createdObjects, slot(player, xsArrayGetInt(trainUnitIndexes, i)));
+				if (object >= 0) xsEffectAmount(cSetAttribute, object, cTrainTime, 1.0, player);
 			}
 		}
 	}
@@ -251,10 +254,13 @@ void prepareTraining() {
 // The unit of a train entry has the ID that it had before its upgrades, but it is counted by its new one
 int countTrained(int player = 1, int index = 0) {
 	int object = xsArrayGetInt(createdObjects, slot(player, xsArrayGetInt(trainUnitIndexes, index)));
+	if (object < 0) return (0);
 	return (xsGetObjectCount(player, object));
 }
 
-void trainAll() {
+// One unit per building at a time, because computer players lose what waits in a queue.
+// It is also tried for units that are not available, in case the game says that wrongly.
+void trainRound(int turn = 0) {
 	int object = 0;
 	int building = 0;
 	int before = 0;
@@ -263,7 +269,7 @@ void trainAll() {
 		for (i = 0; < numTrain) {
 			object = xsArrayGetInt(trainUnits, i);
 			building = xsArrayGetInt(createdUnits, slot(player, xsArrayGetInt(trainBuildingIndexes, i)));
-			if (building >= 0 && xsIsObjectAvailable(object, player)) {
+			if (building >= 0 && xsArrayGetInt(trainRounds, i) == turn) {
 				before = countTrained(player, i);
 				queued = 0;
 				if (xsTrainObject(building, object, 1)) queued = 1;
@@ -345,9 +351,9 @@ rule civbuilderUnitTest
 				next();
 			}
 		} else if (step == 5) {
-			if (ticks == 3) {
-				trainAll();
-				next();
+			if (ticks % 4 == 0) {
+				trainRound(ticks / 4 - 1);
+				if (ticks / 4 == numTrainRounds) next();
 			}
 		} else if (step == 6) {
 			if (ticks == 30) countAll(1);

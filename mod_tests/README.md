@@ -27,7 +27,7 @@ listed in `__tests__/fixtures/knownModProblems.txt`. Remove a line when its faul
 ## In the game
 
 A scenario has up to eight civs of the mod. Its XS script researches everything age by age, creates every unit and
-building, trains every unit once, and writes what the game says to a file. That takes two to three minutes of game time.
+building, trains every unit once, and writes what the game says to a file. That takes about three minutes of game time.
 
 1. Make the scenarios. This needs Python and `pip install AoE2ScenarioParser`
    (on Linux also `chmod +x` for its `dependencies/xs-check/xs-check`):
@@ -53,7 +53,8 @@ It compares, for each civ:
 No unit should die: there are no animals or Gaia units, and all players become allies before units are created.
 If units are still killed by others, the comparison says so.
 
-Not covered: units of the Town Center, walls and gates, techs that are a setting (like the wood share of the Market), effects of bonuses on gathering or research time.
+Not covered: units of the Town Center, walls and gates, techs that are a setting (like the wood share of the Market), Spies, effects of bonuses on gathering or research time.
 
 CI only plays the script in a simulated game (`__tests__/helpers/fakeGame.js`). In the real game, the first version read units,
-names and values of the Dark Age correctly, but didn't get to the next age. **The fixed version hasn't run there yet.**
+names and values correctly in all ages. Training only worked for the human player there, because computer players lose what waits
+in a queue. **The version that trains one unit per building at a time hasn't run there yet.**
