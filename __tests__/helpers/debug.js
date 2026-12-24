@@ -7,7 +7,8 @@ const datFiles = [
   'empires2_x2_p1.dat',
   'empires2_x2_p1_3k.dat',
   'empires2_x2_p1_august2025.dat',
-  'empires2_x2_p1_october2025.dat'
+  'empires2_x2_p1_october2025.dat',
+  'empires2_x2_p1_december2025.dat'
 ];
 
 console.log('\nChecking dat file properties:\n');
