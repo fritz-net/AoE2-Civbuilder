@@ -19,7 +19,7 @@ Notes on moving the main DAT from VER 8.8 (December 2025) to VER 8.9 (Steam buil
 These are in the card texts, so `reconfigureEffects()` adds them again:
 
 - Villagers +5 attack vs. boar (bonus 7, last in the 3K DAT), Fishing Ships +2 pierce armor (bonus 16, last in the December 2025 DAT).
-- Gold from kills for Chieftains (last in the December 2025 DAT). It sets resources 274 and 33. In the game that gave 5 gold for a Villager and 20 for a Monk, but nothing for a Trade Cart, so all infantry also gets a task for Trade Carts. That task is not tested in the game yet.
+- Gold from kills for Chieftains (last in the December 2025 DAT). It sets resources 274 and 33. In the game that gave 5 gold for a Villager and 20 for a Monk, but nothing for a Trade Cart, so all infantry also gets a task for Trade Carts. With that task, the game gives 20 for a Trade Cart as well.
 - Docks can garrison Fishing Ships for every civ, so bonus 297 gives +10 garrison space.
 - Scorpions cost -50% gold in 8.9, bonus 306 keeps -60%.
 
