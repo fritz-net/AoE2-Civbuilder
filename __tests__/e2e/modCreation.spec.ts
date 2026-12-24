@@ -957,11 +957,11 @@ test.describe('Build Page - Full Flow to Zip Download', () => {
     test.setTimeout(90000); // Build flow + mod creation can take time
     
     const projectRoot = path.join(__dirname, '../..');
-    const extractDir = path.join(projectRoot, 'test-downloads', `extract-build-${Date.now()}`);
+    const extractDir = path.join(projectRoot, 'test-downloads', 'build', `extract-build-${Date.now()}`);
     
     try {
       // Create temp downloads directory
-      const downloadsDir = path.join(projectRoot, 'test-downloads');
+      const downloadsDir = path.join(projectRoot, 'test-downloads', 'build');
       fs.mkdirSync(downloadsDir, { recursive: true });
       
       // Use BuildPage helper (Page Object Model)
@@ -1051,7 +1051,7 @@ test.describe('Build Page - Full Flow to Zip Download', () => {
     } finally {
       // Clean up downloaded files and extract directory
       try {
-        const downloadsDir = path.join(projectRoot, 'test-downloads');
+        const downloadsDir = path.join(projectRoot, 'test-downloads', 'build');
         if (fs.existsSync(downloadsDir)) {
           fs.rmSync(downloadsDir, { recursive: true, force: true });
           console.log('[Test] Cleaned up downloads directory');
@@ -1072,11 +1072,11 @@ test.describe('Build Page - Full Flow to Zip Download', () => {
     test.setTimeout(90000);
     
     const projectRoot = path.join(__dirname, '../..');
-    const extractDir = path.join(projectRoot, 'test-downloads', `extract-build-customuu-${Date.now()}`);
+    const extractDir = path.join(projectRoot, 'test-downloads', 'build-customuu', `extract-build-customuu-${Date.now()}`);
     
     try {
       // Create temp downloads directory
-      const downloadsDir = path.join(projectRoot, 'test-downloads');
+      const downloadsDir = path.join(projectRoot, 'test-downloads', 'build-customuu');
       fs.mkdirSync(downloadsDir, { recursive: true });
       
       // Use BuildPage helper
@@ -1176,7 +1176,7 @@ test.describe('Build Page - Full Flow to Zip Download', () => {
     } finally {
       // Cleanup downloaded files and extract directory
       try {
-        const downloadsDir = path.join(projectRoot, 'test-downloads');
+        const downloadsDir = path.join(projectRoot, 'test-downloads', 'build-customuu');
         if (fs.existsSync(downloadsDir)) {
           fs.rmSync(downloadsDir, { recursive: true, force: true });
           console.log('[Test] Cleaned up downloads directory');
