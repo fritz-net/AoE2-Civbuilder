@@ -132,7 +132,7 @@
           <!-- Name text -->
           <text
             :x="caret.x + caret.width / 2"
-            :y="caret.y + caret.height / 1.5"
+            :y="caret.y + caret.height * 0.72"
             font-size="9"
             font-weight="bold"
             fill="#ffffff"
