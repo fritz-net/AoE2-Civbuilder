@@ -487,7 +487,7 @@ const card_descriptions = [
 		["Start with +25 of each resource", 0, -59, 0],
 		["Archery Range and Barracks upgrades cost -50% food", 1, -59, 0],
 		["Settlements replace Mills, Lumber and Mining Camps; Villagers can garrison inside", 0, -59, 0],
-		["Fallen units return 15% of their cost", 3, -59, 0],
+		["Fallen units return 15% of their cost (except siege weapons and ships)", 3, -59, 0],
 		["Towers and Castles provide +10 population space", 1, -59, 0],
 		["Mounted units generate +3 gold when defeating military units", 2, -58, 0],
 		["Advancing to the next Age costs -50% gold", 3, -57, 0],

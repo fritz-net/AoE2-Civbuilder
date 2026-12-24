@@ -484,7 +484,7 @@ const civBonusStrings = [
 	"Start with +25 of each resource",
 	"Archery Range and Barracks upgrades cost -50% food",
 	"Settlements replace Mills, Lumber and Mining Camps; Villagers can garrison inside",
-	"Fallen units return 15% of their cost",
+	"Fallen units return 15% of their cost (except siege weapons and ships)",
 	"Towers and Castles provide +10 population space",
 	"Mounted units generate +3 gold when defeating military units",
 	"Advancing to the next Age costs -50% gold",
