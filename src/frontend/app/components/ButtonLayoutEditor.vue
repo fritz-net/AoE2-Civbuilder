@@ -4,15 +4,16 @@
     <p class="layout-subtitle">
       Some units share a button in the game. They are placed automatically, on one page if possible.
       <template v-if="!disabled">To change it, select a unit or tech and then the button it should go to.</template>
+      Upgraded units keep the button and key of the first unit. The small pictures show them, research buttons are marked with “Upgrade”.
     </p>
 
     <div class="layout-toolbar">
       <label class="layout-toggle">
         <input v-model="showAll" type="checkbox" />
-        Show all buildings
+        Show all buildings<template v-if="hiddenBuildings > 0"> ({{ hiddenBuildings }} more without shared buttons)</template>
       </label>
       <button v-if="!disabled" class="layout-button" :disabled="modelValue.length === 0" @click="update([])">Reset all buttons</button>
-      <span class="layout-status" role="status">{{ isLoading ? 'Updating...' : '' }}</span>
+      <span class="layout-status" role="status">{{ isLoading ? 'Loading...' : '' }}</span>
     </div>
 
     <div v-if="error" class="layout-error" role="alert">
@@ -31,12 +32,16 @@
         <div v-for="conflict in conflictsOf(building)" :key="conflict[0]!.origin" class="conflict">
           <label>
             Keeps the shared button {{ gridKey(conflict[0]!.origin) }}:
-            <select :value="keeperOf(building, conflict)" :disabled="disabled || isLoading" @change="chooseKeeper(building, conflict, $event)">
+            <select :value="keeperOf(building, conflict)" :disabled="disabled" @change="chooseKeeper(building, conflict, $event)">
               <option :value="-1">Automatic</option>
               <option v-for="(item, index) in conflict" :key="index" :value="index" :disabled="item.key === undefined">{{ nameOf(item) }}</option>
             </select>
           </label>
         </div>
+
+        <button v-if="canTogglePage(building)" class="layout-button page-toggle" :aria-expanded="openPages.has(building.id)" @click="togglePage(building)">
+          {{ openPages.has(building.id) ? 'Hide empty page 2' : 'Show page 2 (empty)' }}
+        </button>
 
         <div class="pages">
           <div v-for="page in pagesOf(building)" :key="page" class="page">
@@ -50,18 +55,29 @@
                 :class="{
                   'cell-selected': cell.item && isSelected(building, cell.item),
                   'cell-chosen': cell.item && findEntry(modelValue, building, cell.item),
-                  'cell-target': isTarget(building, cell)
+                  'cell-target': isTarget(building, cell),
+                  'cell-upgrade': cell.item && isUpgrade(cell.item)
                 }"
-                :disabled="isLoading || !isClickable(building, cell)"
+                :disabled="!isClickable(building, cell)"
                 :aria-pressed="cell.item ? isSelected(building, cell.item) : undefined"
                 :aria-label="labelOf(cell)"
-                :title="labelOf(cell)"
+                :title="titleOf(cell)"
                 @click="clickCell(building, cell)"
               >
                 <span class="cell-key">{{ gridKey(cell.button) }}</span>
                 <template v-if="cell.item">
                   <img :key="`${uniqueUnitImage}-${imageOf(cell.item)}`" :src="imageOf(cell.item)" alt="" @error="useFallbackImage($event, building, cell.item)" />
+                  <span v-if="isUpgrade(cell.item)" class="cell-tag">Upgrade</span>
                   <span class="cell-name">{{ nameOf(cell.item) }}</span>
+                  <span v-if="laterUnits(cell.item).length > 0" class="cell-later">
+                    <img
+                      v-for="upgrade in laterUnits(cell.item)"
+                      :key="`${uniqueUnitImage}-${upgrade.id}`"
+                      :src="unitImage(upgrade.id)"
+                      alt=""
+                      @error="useFallbackImage($event, building, cell.item)"
+                    />
+                  </span>
                 </template>
                 <span v-else-if="cell.note" class="cell-note">{{ cell.note }}</span>
               </button>
@@ -74,7 +90,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, onBeforeUnmount } from 'vue'
+import { computed, ref, shallowRef, watch, onBeforeUnmount } from 'vue'
 import type { CivConfig } from '~/composables/useCivData'
 import {
   GATHER_POINT,
@@ -84,10 +100,13 @@ import {
   findEntry,
   gridKey,
   keepButton,
+  layoutRequest,
   moveItem,
+  placeLayout,
   type ButtonBuilding,
   type ButtonItem,
-  type ButtonLayoutEntry
+  type ButtonLayoutEntry,
+  type ButtonUpgrade
 } from '~/composables/useButtonLayout'
 
 const CASTLE = 82
@@ -114,22 +133,33 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: ButtonLayoutEntry[]): void
 }>()
 
-const buildings = ref<ButtonBuilding[]>([])
+// As the server sent them, without the buttons the player has chosen
+const baseBuildings = shallowRef<ButtonBuilding[]>([])
+const buildings = computed(() => placeLayout(baseBuildings.value, props.modelValue))
 const selected = ref<{ building: number; origin: number; id: number; type: string } | null>(null)
 const showAll = ref(false)
+const openPages = ref(new Set<number>())
 const isLoading = ref(false)
 const loaded = ref(false)
 const error = ref('')
 let request: AbortController | null = null
+let loadedCiv = ''
 
 async function load() {
+  const civ = layoutRequest(props.civ)
   request?.abort()
+  if (civ === loadedCiv) {
+    isLoading.value = false
+    error.value = ''
+    return
+  }
   const current = new AbortController()
   request = current
   isLoading.value = true
   error.value = ''
   try {
-    buildings.value = await fetchButtonLayout(props.civ, current.signal)
+    baseBuildings.value = await fetchButtonLayout(civ, current.signal)
+    loadedCiv = civ
     loaded.value = true
   } catch (err) {
     if (current.signal.aborted) return
@@ -139,9 +169,11 @@ async function load() {
   if (request === current) isLoading.value = false
 }
 
-watch(() => [props.active, props.modelValue], () => {
+watch(() => props.modelValue, () => { selected.value = null })
+
+watch(() => props.active, (active) => {
   selected.value = null
-  if (props.active) load()
+  if (active) load()
 }, { immediate: true })
 
 onBeforeUnmount(() => request?.abort())
@@ -149,6 +181,8 @@ onBeforeUnmount(() => request?.abort())
 const visibleBuildings = computed(() =>
   buildings.value.filter((building) => showAll.value || building.conflicts.length > 0 || hasEntries(building))
 )
+
+const hiddenBuildings = computed(() => buildings.value.length - visibleBuildings.value.length)
 
 function update(layout: ButtonLayoutEntry[]) {
   emit('update:modelValue', layout)
@@ -162,8 +196,18 @@ function resetBuilding(building: ButtonBuilding) {
   update(props.modelValue.filter((entry) => entry.building !== building.id))
 }
 
+function isUpgrade(item: ButtonItem): boolean {
+  return item.type === 'tech' && item.upgrades.length > 0
+}
+
 function nameOf(item: ButtonItem): string {
+  if (isUpgrade(item)) return item.upgrades[0]!.name
   return item.unique ? props.uniqueUnitName : item.name
+}
+
+/** Units that follow on the same button. A research button already shows the first one. */
+function laterUnits(item: ButtonItem): ButtonUpgrade[] {
+  return isUpgrade(item) ? item.upgrades.slice(1) : item.upgrades
 }
 
 // Shared buttons
@@ -193,7 +237,15 @@ function usesSecondPage(building: ButtonBuilding): boolean {
 }
 
 function pagesOf(building: ButtonBuilding): number[] {
-  return usesSecondPage(building) || selected.value?.building === building.id ? [1, 2] : [1]
+  return usesSecondPage(building) || openPages.value.has(building.id) || selected.value?.building === building.id ? [1, 2] : [1]
+}
+
+function canTogglePage(building: ButtonBuilding): boolean {
+  return !usesSecondPage(building) && !props.disabled
+}
+
+function togglePage(building: ButtonBuilding) {
+  if (!openPages.value.delete(building.id)) openPages.value.add(building.id)
 }
 
 function cellsOf(building: ButtonBuilding, page: number): Cell[] {
@@ -209,7 +261,13 @@ function cellsOf(building: ButtonBuilding, page: number): Cell[] {
 
 function labelOf(cell: Cell): string {
   const page = cell.button > 20 ? ', page 2' : ''
-  return `${cell.item ? nameOf(cell.item) : cell.note || 'Free'} (${gridKey(cell.button)}${page})`
+  const name = cell.item ? `${isUpgrade(cell.item) ? 'Upgrade to ' : ''}${nameOf(cell.item)}` : cell.note || 'Free'
+  return `${name} (${gridKey(cell.button)}${page})`
+}
+
+function titleOf(cell: Cell): string {
+  const later = cell.item ? laterUnits(cell.item).map(({ name }) => name) : []
+  return [labelOf(cell), ...(later.length > 0 ? [`Later on the same button: ${later.join(', ')}`] : [])].join('\n')
 }
 
 function isTarget(building: ButtonBuilding, cell: Cell): boolean {
@@ -232,15 +290,19 @@ function clickCell(building: ButtonBuilding, cell: Cell) {
   }
 }
 
+function unitImage(id: number): string {
+  return `${props.imagePath}/Units/${id}.jpg`
+}
+
 function imageOf(item: ButtonItem): string {
-  if (item.type === 'unit') return `${props.imagePath}/Units/${item.id}.jpg`
-  return item.upgrades_to === undefined ? `${props.imagePath}/Techs/${item.id}.jpg` : `${props.imagePath}/Units/${item.upgrades_to}.jpg`
+  if (item.type === 'unit') return unitImage(item.id)
+  return isUpgrade(item) ? unitImage(item.upgrades[0]!.id) : `${props.imagePath}/Techs/${item.id}.jpg`
 }
 
 // Created units and most unique techs have no image of their own
 function fallbackImage(building: ButtonBuilding, item: ButtonItem): string {
   const hasUniqueUnit = building.items.some((other) => other.unique)
-  if (item.unique || (item.upgrades_to !== undefined && hasUniqueUnit)) return props.uniqueUnitImage
+  if (item.unique || (isUpgrade(item) && hasUniqueUnit)) return props.uniqueUnitImage
   if (item.type === 'tech' && building.id === CASTLE && (item.origin === 7 || item.origin === 8)) {
     return `${props.imagePath}/Techs/unique_tech_${item.origin - 6}.jpg`
   }
@@ -384,7 +446,7 @@ function useFallbackImage(event: Event, building: ButtonBuilding, item: ButtonIt
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  height: 80px;
+  height: 106px;
   padding: 4px 2px;
   overflow: hidden;
   background: rgba(0, 0, 0, 0.5);
@@ -414,6 +476,42 @@ function useFallbackImage(event: Event, building: ButtonBuilding, item: ButtonIt
 .cell img {
   width: 36px;
   height: 36px;
+}
+
+.cell-upgrade {
+  border-style: dashed;
+}
+
+.cell-tag {
+  position: absolute;
+  top: 28px;
+  padding: 0 4px;
+  background: hsl(52, 100%, 50%);
+  border-radius: 3px;
+  color: #2a1a10;
+  font-family: sans-serif;
+  font-size: 0.55rem;
+  line-height: 12px;
+}
+
+.cell .cell-later {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  gap: 1px;
+  margin-top: auto;
+}
+
+.cell .cell-later img {
+  flex: 0 1 22px;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.page-toggle {
+  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
 }
 
 .cell-key {
