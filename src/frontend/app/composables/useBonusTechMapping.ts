@@ -67,7 +67,7 @@ export const BONUS_TECH_MAPPINGS: BonusTechMapping[] = [
     units: [831, 832],  // Turtle Ship + Elite Turtle Ship (auto-enable elite)
   },
   
-  // CIV_BONUS_51: "Can recruit Longboats from docks"
+  // CIV_BONUS_51: "Can recruit Longships from docks"
   {
     bonusId: 51,
     bonusType: 'civ',

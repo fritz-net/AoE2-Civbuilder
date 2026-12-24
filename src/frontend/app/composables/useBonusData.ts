@@ -154,7 +154,7 @@ const cardDescriptions: [string, number, number, number][][] = [
     ["Ranged Soldiers and Infantry cost -50% wood, Warships cost -20% wood", 2, -18, 0],
     ["Archer armor upgrades free", 1, -18, 0],
     ["Can train Turtle Ships in docks", 0, -18, 0],
-    ["Can recruit Longboats from docks", 2, -11, 0],
+    ["Can recruit Longships from docks", 2, -11, 0],
     ["Gunpowder units cost -20%", 2, -19, 0],
     ["Can upgrade Heavy Camel Riders to Imperial Camel Riders", 2, -20, 0],
     ["Fishermen work 10% faster", 0, 1, 0],

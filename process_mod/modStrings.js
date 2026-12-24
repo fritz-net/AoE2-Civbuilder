@@ -160,7 +160,7 @@ const civBonusStrings = [
 	"Ranged Soldiers and Infantry cost -50% wood, Warships cost -20% wood",
 	"Archer armor upgrades free",
 	"Can train Turtle Ships in docks",
-	"Can recruit Longboats from docks",
+	"Can recruit Longships from docks",
 	"Gunpowder units cost -20%",
 	"Can upgrade Heavy Camel Riders to Imperial Camel Riders",
 	"Fishermen work 10% faster",
