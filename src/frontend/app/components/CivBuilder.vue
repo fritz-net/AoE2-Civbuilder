@@ -191,8 +191,21 @@
       />
     </div>
 
-    <!-- Step 8: Review -->
-    <div v-show="currentStep === 7" class="step-content">
+    <!-- Step 8: Buttons -->
+    <div v-show="currentStep === BUTTONS_STEP" class="step-content">
+      <ButtonLayoutEditor
+        v-model="buttonLayout"
+        :civ="civConfig"
+        :active="currentStep === BUTTONS_STEP"
+        :unique-unit-name="getUniqueUnitName()"
+        :unique-unit-image="getUniqueUnitImage()"
+        :image-path="`${techtreePath}/img`"
+        :disabled="readOnly"
+      />
+    </div>
+
+    <!-- Step 9: Review -->
+    <div v-show="currentStep === 8" class="step-content">
       <div class="review-section">
         <h2 class="review-title">Review Your Civilization</h2>
         
@@ -311,10 +324,11 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { createDefaultCiv, architectures, languages, wonders, type CivConfig } from '~/composables/useCivData'
-import { getBonusCards, maxSelections as bonusMaxSelections } from '~/composables/useBonusData'
+import { getBonusCards, getBonusImageUrl, maxSelections as bonusMaxSelections } from '~/composables/useBonusData'
 import { PASTURES_BONUS_ID } from '~/composables/useCivConstants'
 import { BONUS_INDEX } from '~/../../shared/bonusConstants'
 import { isCustomUnit, upgradeCustomUnit, useCustomUU, type CustomUUData } from '~/composables/useCustomUU'
+import type { ButtonLayoutEntry } from '~/composables/useButtonLayout'
 import CustomUUEditor from '~/components/CustomUUEditor.vue'
 
 const props = withDefaults(defineProps<{
@@ -341,8 +355,9 @@ const emit = defineEmits<{
 const STORAGE_KEY = 'aoe2-civbuilder-config'
 const AUTOSAVE_KEY = 'aoe2-civbuilder-autosave'
 
-// Steps: Basic Info, Civ Bonuses, Unique Unit, Castle Tech, Imperial Tech, Team Bonus, Tech Tree, Review
-const stepLabels = ['Basic Info', 'Civ Bonuses', 'Unique Unit', 'Castle Tech', 'Imperial Tech', 'Team Bonus', 'Tech Tree', 'Review']
+// Steps: Basic Info, Civ Bonuses, Unique Unit, Castle Tech, Imperial Tech, Team Bonus, Tech Tree, Buttons, Review
+const stepLabels = ['Basic Info', 'Civ Bonuses', 'Unique Unit', 'Castle Tech', 'Imperial Tech', 'Team Bonus', 'Tech Tree', 'Buttons', 'Review']
+const BUTTONS_STEP = stepLabels.indexOf('Buttons')
 const currentStep = ref(0)
 const showAdvanced = ref(true)
 const fileInput = ref<HTMLInputElement | null>(null)
@@ -375,6 +390,18 @@ const techtreeData = computed({
   set: (value: number[][]) => {
     civConfig.tree = value
   }
+})
+
+const buttonLayout = computed({
+  get: () => civConfig.button_layout ?? [],
+  set: (value: ButtonLayoutEntry[]) => {
+    civConfig.button_layout = value
+  }
+})
+
+// The preview needs the selected bonuses
+watch(currentStep, (step) => {
+  if (step === BUTTONS_STEP) updateBonusesInConfig()
 })
 
 // Bonus sources from composable
@@ -535,6 +562,14 @@ function getUniqueUnitName(): string {
   return unit?.name || 'Unknown'
 }
 
+function getUniqueUnitImage(): string {
+  if (isCustomUUMode.value) return ''
+  const [firstUnit] = selectedUniqueUnit.value
+  const unitId = Array.isArray(firstUnit) ? firstUnit[0] : firstUnit
+  const unit = uniqueUnits.value.find(u => u.id === unitId)
+  return unit ? getBonusImageUrl('uu', unit.id, unit.imageVersion) : ''
+}
+
 // Handle switching between custom and existing UU modes
 function handleUUModeChange() {
   if (isCustomUUMode.value) {
@@ -567,7 +602,6 @@ function previousStep() {
 function handleTechtreeDone(tree: number[][], points: number) {
   techtreeData.value = tree
   techtreePointsRemaining.value = points
-  // Move to next step (currentStep is 4 for techtree, so next is 5 for review)
   nextStep()
 }
 

@@ -6,6 +6,7 @@ const fs = require("fs");
 const parser = require("body-parser");
 const app = (module.exports = require("express")());
 const path = require("path");
+const { randomUUID } = require("crypto");
 const icons = require("./process_mod/random/random_icon.js");
 const process = require("process");
 
@@ -19,6 +20,8 @@ const { normalizeDescription } = require("./process_mod/civDataUtils.js");
 const commonJs = require("./public/js/common.js");
 const { integrateNuxt } = require("./nuxt-integration.js");
 const { BONUS_INDEX } = require("./src/shared/bonusConstants.js");
+const { sanitizeButtonLayout, findSharedButton } = require("./src/shared/buttonLayout.js");
+const { previewButtonLayout } = require("./process_mod/buttonLayoutPreview.ts");
 const { generateModFilename, generateModFilenameNoExt } = require("./process_mod/modFilename.js");
 const modFiles = require("./process_mod/modFiles.ts");
 const { ModQueue } = require("./process_mod/modQueue.js");
@@ -727,6 +730,129 @@ function safeJsonParse(fieldName, jsonString, defaultValue = null) {
 	}
 }
 
+// Turns civ presets into the config of create-data-mod
+function createModData(civs, modifiers) {
+	var mod_data = {};
+	mod_data.name = [];
+	mod_data.description = [];
+	mod_data.techtree = [];
+	mod_data.castletech = [];
+	mod_data.imptech = [];
+	mod_data.civ_bonus = [];
+	mod_data.team_bonus = [];
+	mod_data.architecture = [];
+	mod_data.language = [];
+	mod_data.wonder = [];
+	mod_data.castle = [];
+	mod_data.button_layout = [];
+	// Custom unique unit per civ, null for civs with a regular one
+	mod_data.custom_units = [];
+	mod_data.modifiers = modifiers;
+	mod_data.modifyDat = true;
+	for (var i = 0; i < civs.length; i++) {
+		// Name
+		mod_data.name.push(civs[i]["alias"]);
+
+		// Description - normalize to ensure it's always a string
+		civs[i]["description"] = normalizeDescription(civs[i]["description"]);
+		mod_data.description.push(civs[i]["description"]);
+
+		// Wonder
+		if (!civs[i]["wonder"]) {
+			civs[i]["wonder"] = 0;
+		}
+		mod_data.wonder.push(civs[i]["wonder"]);
+
+		// Castle
+		if (!civs[i]["castle"]) {
+			civs[i]["castle"] = 0;
+		}
+		mod_data.castle.push(civs[i]["castle"]);
+
+		// Buttons the player has chosen
+		mod_data.button_layout.push(sanitizeButtonLayout(civs[i]["button_layout"]));
+
+		var player_techtree = [];
+		for (var j = 0; j < numBasicTechs; j++) {
+			player_techtree.push(0);
+		}
+
+		//Unique Unit
+		const uniqueUnit = civs[i]["bonuses"]?.[BONUS_INDEX.UNIQUE_UNIT]?.[0];
+		const customUnit = uniqueUnit?.type === "custom" ? uniqueUnit : null;
+		mod_data.custom_units.push(customUnit);
+		if (uniqueUnit !== undefined && !customUnit) {
+			// Extract ID from bonus data (could be number or [id, multiplier])
+			player_techtree[0] = extractBonusId(uniqueUnit, `unique unit for civ ${i}`);
+		}
+
+		//Castle Tech
+		if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH] && civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH].length != 0) {
+			var castletechs = [];
+			for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH].length; j++) {
+				// Preserve the original entry so multipliers ([id, copies]) are kept for the C++ builder
+				castletechs.push(civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH][j]);
+			}
+			mod_data.castletech.push(castletechs);
+		} else {
+			mod_data.castletech.push([0]);
+		}
+
+		//Imp Tech
+		if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH] && civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH].length != 0) {
+			var imptechs = [];
+			for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH].length; j++) {
+				// Preserve [id, multiplier] tuples when provided
+				imptechs.push(civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH][j]);
+			}
+			mod_data.imptech.push(imptechs);
+		} else {
+			mod_data.imptech.push([0]);
+		}
+
+		//Tech Tree
+		if (civs[i]["tree"] && Array.isArray(civs[i]["tree"])) {
+			for (var j = 0; j < civs[i]["tree"].length; j++) {
+				for (var k = 0; k < civs[i]["tree"][j].length; k++) {
+					player_techtree[indexDictionary[j][civs[i]["tree"][j][k].toString()]] = 1;
+				}
+			}
+		}
+		mod_data.techtree.push(player_techtree);
+
+		// Civ bonuses - these can be multiplier tuples too
+		var civBonuses = [];
+		if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.CIV] && Array.isArray(civs[i]["bonuses"][BONUS_INDEX.CIV])) {
+			for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.CIV].length; j++) {
+				// Keep multiplier tuples intact (e.g. [id, copies]) so the C++ builder can multiply effects
+				civBonuses.push(civs[i]["bonuses"][BONUS_INDEX.CIV][j]);
+			}
+		}
+		mod_data.civ_bonus.push(civBonuses);
+		
+		if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.TEAM] && civs[i]["bonuses"][BONUS_INDEX.TEAM].length != 0) {
+			var team_bonuses = [];
+			for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.TEAM].length; j++) {
+				team_bonuses.push(civs[i]["bonuses"][BONUS_INDEX.TEAM][j]);
+			}
+			mod_data.team_bonus.push(team_bonuses);
+		} else {
+			mod_data.team_bonus.push([0]);
+		}
+		if (civs[i]["architecture"] === undefined) {
+			mod_data.architecture.push(1);
+		} else {
+			mod_data.architecture.push(civs[i]["architecture"]);
+		}
+		if (civs[i]["language"] === undefined) {
+			mod_data.language.push(0);
+		} else {
+			mod_data.language.push(civs[i]["language"]);
+		}
+	}
+	return mod_data;
+}
+
 const writeIconsJson = asyncStep(async (req, res, next) => {
 	console.log(`[${req.body.seed}]: Writing icons and json...`);
 	
@@ -757,6 +883,11 @@ const writeIconsJson = asyncStep(async (req, res, next) => {
 	const civsError = findCivsError(civs);
 	if (civsError) {
 		return res.status(400).json({ error: civsError });
+	}
+	for (const civ of civs) {
+		if (findSharedButton(sanitizeButtonLayout(civ["button_layout"]))) {
+			return res.status(400).json({ error: `${civ["alias"]}: two units or techs are set to the same button` });
+		}
 	}
 	//Create Civ Icons
 	var blankOthers = false;
@@ -902,120 +1033,7 @@ const writeIconsJson = asyncStep(async (req, res, next) => {
 	//Copy Civ Icons
 	await modFiles.copyCivIcons(req.body.seed);
 	//Generate Json
-	var mod_data = {};
-	mod_data.name = [];
-	mod_data.description = [];
-	mod_data.techtree = [];
-	mod_data.castletech = [];
-	mod_data.imptech = [];
-	mod_data.civ_bonus = [];
-	mod_data.team_bonus = [];
-	mod_data.architecture = [];
-	mod_data.language = [];
-	mod_data.wonder = [];
-	mod_data.castle = [];
-	// Custom unique unit per civ, null for civs with a regular one
-	mod_data.custom_units = [];
-	mod_data.modifiers = modifiers;
-	mod_data.modifyDat = true;
-	for (var i = 0; i < civs.length; i++) {
-		// Name
-		mod_data.name.push(civs[i]["alias"]);
-
-		// Description - normalize to ensure it's always a string
-		civs[i]["description"] = normalizeDescription(civs[i]["description"]);
-		mod_data.description.push(civs[i]["description"]);
-
-		// Wonder
-		if (!civs[i]["wonder"]) {
-			civs[i]["wonder"] = 0;
-		}
-		mod_data.wonder.push(civs[i]["wonder"]);
-
-		// Castle
-		if (!civs[i]["castle"]) {
-			civs[i]["castle"] = 0;
-		}
-		mod_data.castle.push(civs[i]["castle"]);
-
-		var player_techtree = [];
-		for (var j = 0; j < numBasicTechs; j++) {
-			player_techtree.push(0);
-		}
-
-		//Unique Unit
-		const uniqueUnit = civs[i]["bonuses"]?.[BONUS_INDEX.UNIQUE_UNIT]?.[0];
-		const customUnit = uniqueUnit?.type === "custom" ? uniqueUnit : null;
-		mod_data.custom_units.push(customUnit);
-		if (uniqueUnit !== undefined && !customUnit) {
-			// Extract ID from bonus data (could be number or [id, multiplier])
-			player_techtree[0] = extractBonusId(uniqueUnit, `unique unit for civ ${i}`);
-		}
-
-		//Castle Tech
-		if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH] && civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH].length != 0) {
-			var castletechs = [];
-			for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH].length; j++) {
-				// Preserve the original entry so multipliers ([id, copies]) are kept for the C++ builder
-				castletechs.push(civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH][j]);
-			}
-			mod_data.castletech.push(castletechs);
-		} else {
-			mod_data.castletech.push([0]);
-		}
-
-		//Imp Tech
-		if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH] && civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH].length != 0) {
-			var imptechs = [];
-			for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH].length; j++) {
-				// Preserve [id, multiplier] tuples when provided
-				imptechs.push(civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH][j]);
-			}
-			mod_data.imptech.push(imptechs);
-		} else {
-			mod_data.imptech.push([0]);
-		}
-
-		//Tech Tree
-		if (civs[i]["tree"] && Array.isArray(civs[i]["tree"])) {
-			for (var j = 0; j < civs[i]["tree"].length; j++) {
-				for (var k = 0; k < civs[i]["tree"][j].length; k++) {
-					player_techtree[indexDictionary[j][civs[i]["tree"][j][k].toString()]] = 1;
-				}
-			}
-		}
-		mod_data.techtree.push(player_techtree);
-
-		// Civ bonuses - these can be multiplier tuples too
-		var civBonuses = [];
-		if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.CIV] && Array.isArray(civs[i]["bonuses"][BONUS_INDEX.CIV])) {
-			for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.CIV].length; j++) {
-				// Keep multiplier tuples intact (e.g. [id, copies]) so the C++ builder can multiply effects
-				civBonuses.push(civs[i]["bonuses"][BONUS_INDEX.CIV][j]);
-			}
-		}
-		mod_data.civ_bonus.push(civBonuses);
-		
-		if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.TEAM] && civs[i]["bonuses"][BONUS_INDEX.TEAM].length != 0) {
-			var team_bonuses = [];
-			for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.TEAM].length; j++) {
-				team_bonuses.push(civs[i]["bonuses"][BONUS_INDEX.TEAM][j]);
-			}
-			mod_data.team_bonus.push(team_bonuses);
-		} else {
-			mod_data.team_bonus.push([0]);
-		}
-		if (civs[i]["architecture"] === undefined) {
-			mod_data.architecture.push(1);
-		} else {
-			mod_data.architecture.push(civs[i]["architecture"]);
-		}
-		if (civs[i]["language"] === undefined) {
-			mod_data.language.push(0);
-		} else {
-			mod_data.language.push(civs[i]["language"]);
-		}
-	}
+	const mod_data = createModData(civs, modifiers);
 	fs.writeFileSync(`./modding/requested_mods/${req.body.seed}/data.json`, JSON.stringify(mod_data, null, 2));
 	next();
 });
@@ -1042,6 +1060,26 @@ router.post("/create", validateCustomUU, createMod(createModFolder, writeIconsJs
 	console.log(`[${req.body.seed}]: Completed generation!`);
 	const filename = req.modFilename || req.body.seed;
 	res.download(__dirname + "/modding/requested_mods/" + filename + ".zip");
+});
+
+// Shows where the units and techs of a civ end up, without creating a mod
+router.post("/button-layout", async (req, res) => {
+	const civsError = findCivsError([req.body.civ]);
+	if (civsError) {
+		return res.status(400).json({ error: civsError });
+	}
+	// Needs about as much memory as a mod
+	if (modQueue.isFull()) {
+		return res.status(503).set("Retry-After", "60").json({ error: "Too many mods are being created, try again later" });
+	}
+	try {
+		const modData = createModData([req.body.civ], { randomCosts: false, hp: 1, speed: 1, blind: false, infinity: false, building: 1 });
+		const id = `buttons-${randomUUID()}`;
+		res.json(await modQueue.run(id, () => previewButtonLayout(id, modData)));
+	} catch (error) {
+		console.error("Failed to create the button layout:", error.message);
+		res.status(500).json({ error: "Unable to create the button layout" });
+	}
 });
 
 router.post("/setCookie", (req, res) => {

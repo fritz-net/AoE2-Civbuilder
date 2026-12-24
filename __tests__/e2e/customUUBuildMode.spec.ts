@@ -227,7 +227,7 @@ test.describe('Custom UU Editor - Civ Builder', () => {
   async function createMod(page: Page) {
     const requestPromise = page.waitForRequest('**/create');
     await page.route('**/create', (route) => route.abort());
-    for (let step = 2; step < 7; step++) await next(page);
+    for (let step = 2; step < 8; step++) await next(page);
     await page.getByRole('button', { name: /Create Mod/i }).click();
     const presets = JSON.parse(new URLSearchParams((await requestPromise).postData()!).get('presets')!);
     return presets.presets[0].bonuses[1];
@@ -272,7 +272,7 @@ test.describe('Custom UU Editor - Civ Builder', () => {
     await openEditor(page);
     await page.getByTestId('type-button-infantry').click();
     await page.getByLabel('Wood').fill('20');
-    for (let step = 2; step < 7; step++) await next(page);
+    for (let step = 2; step < 8; step++) await next(page);
 
     const dialogPromise = page.waitForEvent('dialog');
     const click = page.getByRole('button', { name: /Create Mod/i }).click();

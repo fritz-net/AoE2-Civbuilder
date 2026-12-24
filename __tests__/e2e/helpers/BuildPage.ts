@@ -1,4 +1,4 @@
-import { Page, expect } from '@playwright/test';
+import { Locator, Page, expect } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 /**
@@ -85,8 +85,9 @@ export class BuildPage extends BasePage {
   /**
    * Complete tech tree and submit for mod creation
    * This handles the multi-step process:
-   * 1. Click "Done" on Tech Tree step to advance to Review step
-   * 2. Click "Create Mod" on Review step to trigger download
+   * 1. Click "Done" on Tech Tree step to advance to Buttons step
+   * 2. Click "Next" on Buttons step to advance to Review step
+   * 3. Click "Create Mod" on Review step to trigger download
    */
   async completeTechTree(): Promise<void> {
     await this.waitForTechTree();
@@ -99,7 +100,7 @@ export class BuildPage extends BasePage {
       await expect(doneButton).toBeEnabled();
       console.log('[BuildPage] Found and clicking Done button on Tech Tree');
       await doneButton.click();
-      console.log('[BuildPage] Done button clicked - advancing to Review step');
+      console.log('[BuildPage] Done button clicked - advancing to Buttons step');
     } catch (error) {
       console.error('[BuildPage] Failed to find or click Done button:', error);
       // Take a screenshot for debugging
@@ -118,8 +119,11 @@ export class BuildPage extends BasePage {
       console.log('[BuildPage] No confirmation modal found (this is OK)');
     }
     
-    // Step 2: Wait for Review step to load and click "Create Mod"
+    // Step 2: Keep the automatic buttons
     await this.wait(500); // Give time for step transition
+    await this.clickNext();
+
+    // Step 3: Wait for Review step to load and click "Create Mod"
     const createModButton = this.page.getByRole('button', { name: /Create Mod/i });
     
     try {
@@ -134,6 +138,36 @@ export class BuildPage extends BasePage {
       await this.page.screenshot({ path: `debug-create-mod-button-not-found-${Date.now()}.png` });
       throw new Error('Create Mod button not found or not clickable on Review step');
     }
+  }
+
+  /**
+   * Load a civ from a JSON file and go to the Buttons step
+   */
+  async openButtonsStep(civ: object): Promise<void> {
+    await this.navigate();
+    await this.page.locator('.import-label input[type="file"]').setInputFiles({
+      name: 'civ.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(civ)),
+    });
+    await this.navigateToStep(7);
+    await expect(this.page.getByRole('heading', { name: 'Buttons' })).toBeVisible();
+  }
+
+  /**
+   * The button grid of a building on the Buttons step
+   */
+  building(name: string): Locator {
+    return this.page.getByRole('region', { name });
+  }
+
+  /**
+   * Select a unit or tech on the Buttons step and put it on another button.
+   * Buttons are named like "Knight (W)" or "Free (A, page 2)".
+   */
+  async moveToButton(building: string, item: string, target: string): Promise<void> {
+    await this.building(building).getByRole('button', { name: item, exact: true }).click();
+    await this.building(building).getByRole('button', { name: target, exact: true }).click();
   }
 
   /**
