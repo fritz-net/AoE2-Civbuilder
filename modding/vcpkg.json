@@ -1,0 +1,14 @@
+{
+  "dependencies": [
+    {
+      "name": "boost-iostreams",
+      "default-features": false,
+      "features": [
+        "zlib"
+      ]
+    },
+    "jsoncpp",
+    "lz4",
+    "zlib"
+  ]
+}

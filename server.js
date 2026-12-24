@@ -5,12 +5,8 @@ const express = require("express");
 const fs = require("fs");
 const parser = require("body-parser");
 const app = (module.exports = require("express")());
-const exec = require("child_process").exec;
-const { execSync } = require("child_process");
 const path = require("path");
 const icons = require("./process_mod/random/random_icon.js");
-const zip = require("express-easy-zip");
-const cookieParser = require("cookie-parser");
 const process = require("process");
 
 const makejson = require("./process_mod/random/random_json.js");
@@ -24,6 +20,9 @@ const commonJs = require("./public/js/common.js");
 const { integrateNuxt } = require("./nuxt-integration.js");
 const { BONUS_INDEX } = require("./src/shared/bonusConstants.js");
 const { generateModFilename, generateModFilenameNoExt } = require("./process_mod/modFilename.js");
+const modFiles = require("./process_mod/modFiles.ts");
+const { ModQueue } = require("./process_mod/modQueue.js");
+const { isValidId, isValidPlayerNumber, normalizeFlagPalette, findCivsError, findDraftSettingsError } = require("./process_mod/requestValidation.js");
 
 console.log("Starting server...");
 
@@ -40,6 +39,9 @@ const port = 4000;
 const disableCustomUUBuild = process.env.DISABLE_CUSTOM_UU_BUILD === 'true';
 const disableCustomUUDraft = process.env.DISABLE_CUSTOM_UU_DRAFT === 'true';
 
+// Requests above the limit wait, and are rejected when too many are waiting. Finished drafts always wait.
+const modQueue = new ModQueue(Math.max(parseInt(process.env.MAX_PARALLEL_MODS, 10) || 2, 1), 20);
+
 console.log("running with hostname:", hostname);
 console.log("route subdir:", routeSubdir);
 console.log("temp directory:", tempdir);
@@ -51,6 +53,16 @@ if (!fs.existsSync(tempdir)) {
 
 	// Ensure drafts directory exists
 	fs.mkdirSync(`${tempdir}/drafts`, { recursive: true });
+}
+
+// Mounted volumes can belong to another user than the server runs as
+const modsDir = path.join(__dirname, "modding", "requested_mods");
+try {
+	fs.mkdirSync(modsDir, { recursive: true });
+	fs.accessSync(modsDir, fs.constants.W_OK);
+} catch (error) {
+	console.error(`Can't write to ${modsDir}, change its owner to the user of the server (uid ${process.getuid?.()}):`, error.message);
+	process.exit(1);
 }
 
 app.set("view engine", "pug");
@@ -66,7 +78,7 @@ app.use(
 app.use(parser.json({ limit: "20mb" }));
 // Serve dynamic common.js with correct hostname and route
 // TODO maybe always set those lines on top without replacing at all? or inject them into index html script tag
-app.get(path.join(routeSubdir, "js/common.js"), (req, res) => {
+app.get(path.posix.join(routeSubdir, "js/common.js"), (req, res) => {
 	const defaultHostname = "https://krakenmeister.com";
 	const defaultRoute = "/civbuilder";
 	const jsPath = path.join(__dirname, "public/js/common.js");
@@ -101,12 +113,12 @@ const serveChangelog = (req, res) => {
 
 // Serve changelog at all relevant paths to support different configurations
 // 1. At the configured routeSubdir (e.g., /civbuilder/CHANGELOG.md)
-app.get(path.join(routeSubdir, "CHANGELOG.md"), serveChangelog);
+app.get(path.posix.join(routeSubdir, "CHANGELOG.md"), serveChangelog);
 
 // 2. At root for Vue UI and direct access
 if (routeSubdir !== "/") {
 	app.get("/CHANGELOG.md", serveChangelog);
-	console.log("[Changelog] Available at both", path.join(routeSubdir, "CHANGELOG.md"), "and /CHANGELOG.md");
+	console.log("[Changelog] Available at both", path.posix.join(routeSubdir, "CHANGELOG.md"), "and /CHANGELOG.md");
 }
 
 // 3. At /v2 for Vue UI references
@@ -157,37 +169,8 @@ if (routeSubdir !== "/") {
 	console.log(`[API] Routes and static files available at both ${routeSubdir} and / (for Vue UI)`);
 }
 
-app.use(zip());
-app.use(cookieParser());
-
 // Integrate Vue3/Nuxt4 frontend at /v2 routes
 integrateNuxt(app);
-
-function os_func() {
-	this.execCommand = function (cmd, callback, failure) {
-		// Always execute commands from the app directory to enable parallel execution
-		// This avoids using process.chdir() which is not safe for concurrent requests
-		exec(cmd, { cwd: __dirname }, (error, stdout, stderr) => {
-			if (error) {
-				console.log(`stdout: ${stdout}`);
-				console.error(`exec error: ${error}`);
-				console.error(`failed command: ${cmd}`);
-				if (typeof failure === 'function') {
-					failure();
-				} else {
-					// If no failure callback provided, log error and continue
-					console.error('Command failed but no failure callback provided');
-				}
-			}
-			if (stdout) {
-				console.log(stdout);
-			}
-			callback();
-		});
-	};
-}
-
-var osUtil = new os_func();
 
 function retrieveCookies(header) {
 	let pairs = header.split(";");
@@ -200,6 +183,11 @@ function retrieveCookies(header) {
 }
 
 const createDraft = (req, res, next) => {
+	const settingsError = findDraftSettingsError(req.body);
+	if (settingsError) {
+		return res.status(400).json({ error: settingsError });
+	}
+
 	let uniqueID = false;
 	let id;
 	while (uniqueID == false) {
@@ -337,6 +325,10 @@ const checkCookies = (req, res, next) => {
 };
 
 const authenticateDraft = (req, res, next) => {
+	if (!isValidId(req.params.id)) {
+		req.authenticated = 0;
+		return next();
+	}
 	if (req.authenticated == -1) {
 		return next();
 	}
@@ -348,7 +340,7 @@ const authenticateDraft = (req, res, next) => {
 };
 
 function getDraft(id) {
-	if (!fs.existsSync(`${tempdir}/drafts/${id}.json`)) {
+	if (!isValidId(id) || !fs.existsSync(`${tempdir}/drafts/${id}.json`)) {
 		return -1;
 	}
 	let data = fs.readFileSync(`${tempdir}/drafts/${id}.json`);
@@ -363,7 +355,7 @@ const setID = (req, res, next) => {
 
 //Check if there's room in the lobby for another player
 const checkSpace = (req, res, next) => {
-	if (req.authenticated == -1) {
+	if (req.authenticated != 1) {
 		return next();
 	}
 	if (!fs.existsSync(`${tempdir}/drafts/${req.body.draftID}.json`)) {
@@ -450,9 +442,55 @@ function reshuffleCards(draft) {
 	return available_bonuses;
 }
 
-// Note: chToTmpDir and chToAppDir have been removed.
-// All commands now use { cwd: __dirname } option to enable parallel execution.
-// Using process.chdir() is not safe for concurrent requests as it changes global state.
+// Paths are relative to the app directory. Don't use process.chdir(), it changes global state
+// and is not safe for concurrent requests.
+
+// Makes errors of async middleware reach the express error handler instead of crashing the server
+const asyncStep = (step) => (req, res, next) =>
+	step(req, res, next).catch((error) => {
+		console.error(`[${req.body.seed}]: Mod creation failed:`, error);
+		next(error);
+	});
+
+/** Runs the steps one after another. Returns false if a step sent a response instead of calling next. */
+async function runSteps(steps, req, res) {
+	for (const step of steps) {
+		let continued = false;
+		let stepError;
+		await step(req, res, (error) => {
+			continued = true;
+			stepError = error;
+		});
+		if (stepError) throw stepError;
+		if (!continued) return false;
+	}
+	return true;
+}
+
+/** Creates the mod of a request when it is its turn, and removes the unfinished files if that fails */
+const createMod = (...steps) => async (req, res, next) => {
+	const seed = req.body.seed;
+	if (!isValidId(seed)) {
+		return res.status(400).json({ error: "Invalid seed" });
+	}
+	if (modQueue.isFull()) {
+		return res.status(503).set("Retry-After", "60").json({ error: "Too many mods are being created, try again later" });
+	}
+	try {
+		const created = await modQueue.run(seed, async () => {
+			let success = false;
+			try {
+				success = await runSteps(steps, req, res);
+			} finally {
+				if (!success) await modFiles.removeModFolder(seed);
+			}
+			return success;
+		});
+		if (created) next();
+	} catch (error) {
+		next(error);
+	}
+};
 
 const validateCustomUU = (req, res, next) => {
 	// Skip validation if custom UU is allowed (flag not set)
@@ -485,38 +523,33 @@ const validateCustomUU = (req, res, next) => {
 	next();
 };
 
-const createModFolder = (req, res, next) => {
+const createModFolder = asyncStep(async (req, res, next) => {
 	console.log(`[${req.body.seed}]: creating mod folder`);
-	if (req.body.civs === "false") {
-		execSync(`bash ./process_mod/createModFolder.sh ./modding/requested_mods ${req.body.seed} ${__dirname} 0`, { cwd: __dirname });
-	} else {
-		execSync(`bash ./process_mod/createModFolder.sh ./modding/requested_mods ${req.body.seed} ${__dirname} 1`, { cwd: __dirname });
-	}
+	await modFiles.createModFolder(req.body.seed, req.body.civs !== "false");
 	next();
-};
+});
 
-const createCivIcons = (req, res, next) => {
+const createCivIcons = asyncStep(async (req, res, next) => {
 	if (req.body.civs === "false") {
 		next();
 		return;
 	}
 
 	console.log(`[${req.body.seed}]: Creating civ icons...`);
-	icons.generateFlags(`./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/menu/civs`, `./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons`, `./public/img/symbols`);
+	await icons.generateFlags(`./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/menu/civs`, `./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons`, `./public/img/symbols`);
 	next();
-};
+});
 
-const copyCivIcons = (req, res, next) => {
+const copyCivIcons = asyncStep(async (req, res, next) => {
 	if (req.body.civs === "false") {
 		next();
 		return;
 	}
 
 	console.log(`[${req.body.seed}]: Copying civ icons...`);
-	osUtil.execCommand(`cp -r ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/. ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/resources/_common/wpfg/resources/civ_techtree`, function () {
-		next();
-	});
-};
+	await modFiles.copyCivIcons(req.body.seed);
+	next();
+});
 
 const generateJson = (req, res, next) => {
 	console.log(`[${req.body.seed}]: Generating data json...`);
@@ -535,82 +568,62 @@ const writeNames = (req, res, next) => {
 	next();
 };
 
-const copyNames = (req, res, next) => {
+const copyNames = asyncStep(async (req, res, next) => {
 	if (req.body.civs === "false") {
 		next();
 		return;
 	}
 
 	console.log(`[${req.body.seed}]: Copying strings...`);
-	osUtil.execCommand(`sh ./process_mod/copyLanguages.sh ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/resources`, function () {
-		next();
-	});
-};
+	await modFiles.copyLanguages(req.body.seed);
+	next();
+});
 
-const addVoiceFiles = (req, res, next) => {
+const addVoiceFiles = asyncStep(async (req, res, next) => {
 	if (req.body.civs === "false") {
 		next();
 		return;
 	}
 
 	console.log(`[${req.body.seed}]: Adding voice files...`);
-	let command = `sh ./process_mod/copyVoices.sh ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/resources/_common/drs/sounds ./public/vanillaFiles/voiceFiles`;
-	let data = fs.readFileSync(path.join(__dirname, `/modding/requested_mods/${req.body.seed}/data.json`));
-	let info = JSON.parse(data);
+	const info = JSON.parse(fs.readFileSync(`./modding/requested_mods/${req.body.seed}/data.json`));
+	await modFiles.copyVoices(req.body.seed, info.language);
+	next();
+});
 
-	let uniqueLanguages = [];
-
-	for (var i = 0; i < info.language.length; i++) {
-		if (uniqueLanguages.indexOf(info.language[i]) == -1) {
-			uniqueLanguages.push(info.language[i]);
-			command += ` ${info.language[i]}`;
+/**
+ * Icon sources of the unique units, civs with a custom unique unit or an unknown unit are skipped
+ */
+function getUnitIcons(id, modData) {
+	const unitIcons = [];
+	modData.techtree.forEach((techtree, i) => {
+		const customUnit = modData.custom_units && modData.custom_units[i];
+		if (customUnit) {
+			console.log(`[${id}]: Skipping icon copy for civ ${i} (has custom UU: ${customUnit.name})`);
+			return;
 		}
-	}
-
-	osUtil.execCommand(command, function () {
-		next();
+		//Persians and Saracens are index 7 & 8 but War Elephants and Mamelukes are index 8 & 7
+		const icon = iconids[techtree[0]];
+		if (icon === undefined) {
+			console.error(`[${id}]: Warning - No icon found for unit ID ${techtree[0]} at techtree index ${i}`);
+			return;
+		}
+		unitIcons.push(icon);
 	});
-};
+	return unitIcons;
+}
 
-const writeUUIcons = (req, res, next) => {
+const writeUUIcons = asyncStep(async (req, res, next) => {
 	if (req.body.civs === "false") {
 		next();
 		return;
 	}
 
 	console.log(`[${req.body.seed}]: Writing UU icons...`);
-	for (var i = 0; i < blanks.length; i++) {
-		osUtil.execCommand(`cp ./public/img/uniticons/blank.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/resources/_common/wpfg/resources/uniticons/${blanks[i]}_50730.png`, function () {});
-	}
-	var data = fs.readFileSync(`./modding/requested_mods/${req.body.seed}/data.json`);
-	var civ = JSON.parse(data);
-	for (var i = 0; i < civ.techtree.length; i++) {
-		//Persians and Saracens are index 7 & 8 but War Elephants and Mamelukes are index 8 & 7
-		var unitId = civ.techtree[i][0];
-		
-		// Validate that unitId is defined and within valid range
-		if (unitId === undefined || unitId === null) {
-			console.error(`[${req.body.seed}]: Warning - Unit ID is undefined for civ techtree index ${i}`);
-			continue;
-		}
-		
-		var iconsrc = iconids[unitId];
-		
-		// Validate that icon source exists
-		if (iconsrc === undefined) {
-			console.error(`[${req.body.seed}]: Warning - No icon found for unit ID ${unitId} at techtree index ${i}`);
-			continue;
-		}
-		
-		if (i == civ.techtree.length - 1) {
-			osUtil.execCommand(`cp ./public/img/uniticons/${iconsrc}_50730.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/resources/_common/wpfg/resources/uniticons/${iconsrc}_50730.png`, function () {
-				next();
-			});
-		} else {
-			osUtil.execCommand(`cp ./public/img/uniticons/${iconsrc}_50730.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/resources/_common/wpfg/resources/uniticons/${iconsrc}_50730.png`, function () {});
-		}
-	}
-};
+	const modData = JSON.parse(fs.readFileSync(`./modding/requested_mods/${req.body.seed}/data.json`));
+	await modFiles.copyUnitIcons(req.body.seed, getUnitIcons(req.body.seed, modData), blanks);
+	next();
+});
 
 const writeCivilizations = (req, res, next) => {
 	if (req.body.civs === "false") {
@@ -634,20 +647,17 @@ const writeTechTree = (req, res, next) => {
 	next();
 };
 
-const writeDatFile = async (req, res, next) => {
-	console.log(`[${req.body.seed}]: Writing dat file (with gdb)...`);
-	const cmd = `./modding/build/create-data-mod ./modding/requested_mods/${req.body.seed}/data.json ./public/vanillaFiles/empires2_x2_p1.dat ./modding/requested_mods/${req.body.seed}/${req.body.seed}-data/resources/_common/dat/empires2_x2_p1.dat ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/resources/_common/ai/aiconfig.json`;
-	osUtil.execCommand(
-		cmd,
-		() => {
-			next();
-		},
-		(error) => {
-			console.error(`[${req.body.seed}]: Failed to create data mod:`, error);
-			res.status(500).send("Mod creation failed: Unable to generate data mod");
-		}
-	);
-};
+const writeDatFile = asyncStep(async (req, res, next) => {
+	console.log(`[${req.body.seed}]: Writing dat file...`);
+	try {
+		await modFiles.createDataMod(req.body.seed);
+	} catch (error) {
+		console.error(`[${req.body.seed}]: Failed to create data mod:`, error);
+		res.status(500).send("Mod creation failed: Unable to generate data mod");
+		return;
+	}
+	next();
+});
 
 const writeAIFiles = (req, res, next) => {
 	if (req.body.civs === "false") {
@@ -660,23 +670,16 @@ const writeAIFiles = (req, res, next) => {
 	next();
 };
 
-const zipModFolder = (req, res, next) => {
+const zipModFolder = asyncStep(async (req, res, next) => {
 	console.log(`[${req.body.seed}]: Zipping folder...`);
 	
 	// Generate new filename with version, datetime, and hex
 	const newFilename = generateModFilenameNoExt(__dirname);
 	req.modFilename = newFilename; // Store for download route
 	
-	if (req.body.civs === "false") {
-		osUtil.execCommand(`bash ./process_mod/zipModFolder.sh ${req.body.seed} 0 ${newFilename}`, function () {
-			next();
-		});
-	} else {
-		osUtil.execCommand(`bash ./process_mod/zipModFolder.sh ${req.body.seed} 1 ${newFilename}`, function () {
-			next();
-		});
-	}
-};
+	await modFiles.zipModFolder(req.body.seed, req.body.civs !== "false", newFilename);
+	next();
+});
 
 /**
  * Helper function to extract bonus ID from bonus data
@@ -724,7 +727,7 @@ function safeJsonParse(fieldName, jsonString, defaultValue = null) {
 	}
 }
 
-const writeIconsJson = async (req, res, next) => {
+const writeIconsJson = asyncStep(async (req, res, next) => {
 	console.log(`[${req.body.seed}]: Writing icons and json...`);
 	
 	// Validate required fields
@@ -751,27 +754,32 @@ const writeIconsJson = async (req, res, next) => {
 		return res.status(400).json({ error: 'Invalid presets JSON or missing presets array' });
 	}
 	var civs = raw_presets["presets"];
+	const civsError = findCivsError(civs);
+	if (civsError) {
+		return res.status(400).json({ error: civsError });
+	}
 	//Create Civ Icons
 	var blankOthers = false;
 	for (var i = 0; i < civs.length; i++) {
 		var civName = nameArr[i];
 		// Ensure flag_palette exists with default values if missing
-		if (!civs[i]["flag_palette"] || !Array.isArray(civs[i]["flag_palette"]) || civs[i]["flag_palette"].length < 8) {
-			civs[i]["flag_palette"] = [3, 4, 5, 6, 7, 3, 3, 3]; // Default flag palette
-		}
+		civs[i]["flag_palette"] = normalizeFlagPalette(civs[i]["flag_palette"], true);
 		if (civs[i]["flag_palette"][0] == -1) {
 			//Secret password unlocked a vanilla flag
-			if (civName == "berber" || civName == "inca") {
-				execSync(`cp ./public/vanillaFiles/vanillaCivs/flag_${civs[i]["flag_palette"][1]}.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/menu/civs/${civName}s.png`, { cwd: __dirname });
-			} else {
-				execSync(`cp ./public/vanillaFiles/vanillaCivs/flag_${civs[i]["flag_palette"][1]}.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/menu/civs/${civName}.png`, { cwd: __dirname });
+			const ui = `./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures`;
+			const data = `./modding/requested_mods/${req.body.seed}/${req.body.seed}-data/resources/_common/wpfg/resources`;
+			const plural = civName == "berber" || civName == "inca" ? "s" : "";
+			for (const target of [
+				`${ui}/menu/civs/${civName}${plural}.png`,
+				`${ui}/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}.png`,
+				`${ui}/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}_hover.png`,
+				`${ui}/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}_pressed.png`,
+				`${data}/civ_techtree/menu_techtree_${civName}.png`,
+				`${data}/civ_techtree/menu_techtree_${civName}_hover.png`,
+				`${data}/civ_techtree/menu_techtree_${civName}_pressed.png`,
+			]) {
+				fs.copyFileSync(`./public/vanillaFiles/vanillaCivs/flag_${civs[i]["flag_palette"][1]}.png`, target);
 			}
-			execSync(`cp ./public/vanillaFiles/vanillaCivs/flag_${civs[i]["flag_palette"][1]}.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}.png`, { cwd: __dirname });
-			execSync(`cp ./public/vanillaFiles/vanillaCivs/flag_${civs[i]["flag_palette"][1]}.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}_hover.png`, { cwd: __dirname });
-			execSync(`cp ./public/vanillaFiles/vanillaCivs/flag_${civs[i]["flag_palette"][1]}.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}_pressed.png`, { cwd: __dirname });
-			execSync(`cp ./public/vanillaFiles/vanillaCivs/flag_${civs[i]["flag_palette"][1]}.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-data/resources/_common/wpfg/resources/civ_techtree/menu_techtree_${civName}.png`, { cwd: __dirname });
-			execSync(`cp ./public/vanillaFiles/vanillaCivs/flag_${civs[i]["flag_palette"][1]}.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-data/resources/_common/wpfg/resources/civ_techtree/menu_techtree_${civName}_hover.png`, { cwd: __dirname });
-			execSync(`cp ./public/vanillaFiles/vanillaCivs/flag_${civs[i]["flag_palette"][1]}.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-data/resources/_common/wpfg/resources/civ_techtree/menu_techtree_${civName}_pressed.png`, { cwd: __dirname });
 			blankOthers = true;
 		} else if (civs[i]["customFlag"] && civs[i]["customFlagData"]) {
 			// Load in custom image for flag
@@ -859,7 +867,7 @@ const writeIconsJson = async (req, res, next) => {
 			var symbol = civs[i]["flag_palette"][7] - 1;
 
 			if (civName == "berber" || civName == "inca") {
-				icons.drawFlag(
+				await icons.drawFlag(
 					seed,
 					symbol,
 					[
@@ -874,7 +882,7 @@ const writeIconsJson = async (req, res, next) => {
 					`./public/img/symbols`
 				);
 			} else {
-				icons.drawFlag(
+				await icons.drawFlag(
 					seed,
 					symbol,
 					[
@@ -891,143 +899,123 @@ const writeIconsJson = async (req, res, next) => {
 			}
 		}
 	}
-	// if (blankOthers) {
-	//   //If there was a vanilla civ amongst the bunch, blank out all others to make it clearer
-	//   for (var i = civs.length; i < 39; i++) {
-	//     if (nameArr[i] == "berber" || nameArr[i] == "inca") {
-	//       execSync(`cp ./public/vanillaFiles/vanillaCivs/blank.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/menu/civs/${nameArr[i]}s.png`);
-	//     } else {
-	//       execSync(`cp ./public/vanillaFiles/vanillaCivs/blank.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/menu/civs/${nameArr[i]}.png`);
-	//     }
-	//     execSync(
-	//       `cp ./public/vanillaFiles/vanillaCivs/blank.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${nameArr[i]}.png`
-	//     );
-	//     execSync(
-	//       `cp ./public/vanillaFiles/vanillaCivs/blank.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${nameArr[i]}_hover.png`
-	//     );
-	//     execSync(
-	//       `cp ./public/vanillaFiles/vanillaCivs/blank.png ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${nameArr[i]}_pressed.png`
-	//     );
-	//   }
-	// }
 	//Copy Civ Icons
-	osUtil.execCommand(`cp -r ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/. ./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/resources/_common/wpfg/resources/civ_techtree`, function () {
-		//Generate Json
-		var mod_data = {};
-		mod_data.name = [];
-		mod_data.description = [];
-		mod_data.techtree = [];
-		mod_data.castletech = [];
-		mod_data.imptech = [];
-		mod_data.civ_bonus = [];
-		mod_data.team_bonus = [];
-		mod_data.architecture = [];
-		mod_data.language = [];
-		mod_data.wonder = [];
-		mod_data.castle = [];
-		mod_data.modifiers = modifiers;
-		mod_data.modifyDat = true;
-		for (var i = 0; i < civs.length; i++) {
-			// Name
-			mod_data.name.push(civs[i]["alias"]);
+	await modFiles.copyCivIcons(req.body.seed);
+	//Generate Json
+	var mod_data = {};
+	mod_data.name = [];
+	mod_data.description = [];
+	mod_data.techtree = [];
+	mod_data.castletech = [];
+	mod_data.imptech = [];
+	mod_data.civ_bonus = [];
+	mod_data.team_bonus = [];
+	mod_data.architecture = [];
+	mod_data.language = [];
+	mod_data.wonder = [];
+	mod_data.castle = [];
+	mod_data.modifiers = modifiers;
+	mod_data.modifyDat = true;
+	for (var i = 0; i < civs.length; i++) {
+		// Name
+		mod_data.name.push(civs[i]["alias"]);
 
-			// Description - normalize to ensure it's always a string
-			civs[i]["description"] = normalizeDescription(civs[i]["description"]);
-			mod_data.description.push(civs[i]["description"]);
+		// Description - normalize to ensure it's always a string
+		civs[i]["description"] = normalizeDescription(civs[i]["description"]);
+		mod_data.description.push(civs[i]["description"]);
 
-			// Wonder
-			if (!civs[i]["wonder"]) {
-				civs[i]["wonder"] = 0;
+		// Wonder
+		if (!civs[i]["wonder"]) {
+			civs[i]["wonder"] = 0;
+		}
+		mod_data.wonder.push(civs[i]["wonder"]);
+
+		// Castle
+		if (!civs[i]["castle"]) {
+			civs[i]["castle"] = 0;
+		}
+		mod_data.castle.push(civs[i]["castle"]);
+
+		var player_techtree = [];
+		for (var j = 0; j < numBasicTechs; j++) {
+			player_techtree.push(0);
+		}
+
+		//Unique Unit
+		if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.UNIQUE_UNIT] && civs[i]["bonuses"][BONUS_INDEX.UNIQUE_UNIT].length != 0) {
+			// Extract ID from bonus data (could be number or [id, multiplier])
+			player_techtree[0] = extractBonusId(civs[i]["bonuses"][BONUS_INDEX.UNIQUE_UNIT][0], `unique unit for civ ${i}`);
+		} else {
+			player_techtree[0] = 0;
+		}
+
+		//Castle Tech
+		if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH] && civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH].length != 0) {
+			var castletechs = [];
+			for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH].length; j++) {
+				// Preserve the original entry so multipliers ([id, copies]) are kept for the C++ builder
+				castletechs.push(civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH][j]);
 			}
-			mod_data.wonder.push(civs[i]["wonder"]);
+			mod_data.castletech.push(castletechs);
+		} else {
+			mod_data.castletech.push([0]);
+		}
 
-			// Castle
-			if (!civs[i]["castle"]) {
-				civs[i]["castle"] = 0;
+		//Imp Tech
+		if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH] && civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH].length != 0) {
+			var imptechs = [];
+			for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH].length; j++) {
+				// Preserve [id, multiplier] tuples when provided
+				imptechs.push(civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH][j]);
 			}
-			mod_data.castle.push(civs[i]["castle"]);
+			mod_data.imptech.push(imptechs);
+		} else {
+			mod_data.imptech.push([0]);
+		}
 
-			var player_techtree = [];
-			for (var j = 0; j < numBasicTechs; j++) {
-				player_techtree.push(0);
-			}
-
-			//Unique Unit
-			if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.UNIQUE_UNIT] && civs[i]["bonuses"][BONUS_INDEX.UNIQUE_UNIT].length != 0) {
-				// Extract ID from bonus data (could be number or [id, multiplier])
-				player_techtree[0] = extractBonusId(civs[i]["bonuses"][BONUS_INDEX.UNIQUE_UNIT][0], `unique unit for civ ${i}`);
-			} else {
-				player_techtree[0] = 0;
-			}
-
-			//Castle Tech
-			if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH] && civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH].length != 0) {
-				var castletechs = [];
-				for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH].length; j++) {
-					// Preserve the original entry so multipliers ([id, copies]) are kept for the C++ builder
-					castletechs.push(civs[i]["bonuses"][BONUS_INDEX.CASTLE_TECH][j]);
+		//Tech Tree
+		if (civs[i]["tree"] && Array.isArray(civs[i]["tree"])) {
+			for (var j = 0; j < civs[i]["tree"].length; j++) {
+				for (var k = 0; k < civs[i]["tree"][j].length; k++) {
+					player_techtree[indexDictionary[j][civs[i]["tree"][j][k].toString()]] = 1;
 				}
-				mod_data.castletech.push(castletechs);
-			} else {
-				mod_data.castletech.push([0]);
-			}
-
-			//Imp Tech
-			if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH] && civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH].length != 0) {
-				var imptechs = [];
-				for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH].length; j++) {
-					// Preserve [id, multiplier] tuples when provided
-					imptechs.push(civs[i]["bonuses"][BONUS_INDEX.IMPERIAL_TECH][j]);
-				}
-				mod_data.imptech.push(imptechs);
-			} else {
-				mod_data.imptech.push([0]);
-			}
-
-			//Tech Tree
-			if (civs[i]["tree"] && Array.isArray(civs[i]["tree"])) {
-				for (var j = 0; j < civs[i]["tree"].length; j++) {
-					for (var k = 0; k < civs[i]["tree"][j].length; k++) {
-						player_techtree[indexDictionary[j][civs[i]["tree"][j][k].toString()]] = 1;
-					}
-				}
-			}
-			mod_data.techtree.push(player_techtree);
-
-			// Civ bonuses - these can be multiplier tuples too
-			var civBonuses = [];
-			if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.CIV] && Array.isArray(civs[i]["bonuses"][BONUS_INDEX.CIV])) {
-				for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.CIV].length; j++) {
-					// Keep multiplier tuples intact (e.g. [id, copies]) so the C++ builder can multiply effects
-					civBonuses.push(civs[i]["bonuses"][BONUS_INDEX.CIV][j]);
-				}
-			}
-			mod_data.civ_bonus.push(civBonuses);
-			
-			if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.TEAM] && civs[i]["bonuses"][BONUS_INDEX.TEAM].length != 0) {
-				var team_bonuses = [];
-				for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.TEAM].length; j++) {
-					team_bonuses.push(civs[i]["bonuses"][BONUS_INDEX.TEAM][j]);
-				}
-				mod_data.team_bonus.push(team_bonuses);
-			} else {
-				mod_data.team_bonus.push([0]);
-			}
-			if (civs[i]["architecture"] === undefined) {
-				mod_data.architecture.push(1);
-			} else {
-				mod_data.architecture.push(civs[i]["architecture"]);
-			}
-			if (civs[i]["language"] === undefined) {
-				mod_data.language.push(0);
-			} else {
-				mod_data.language.push(civs[i]["language"]);
 			}
 		}
-		fs.writeFileSync(`./modding/requested_mods/${req.body.seed}/data.json`, JSON.stringify(mod_data, null, 2));
-		next();
-	});
-};
+		mod_data.techtree.push(player_techtree);
+
+		// Civ bonuses - these can be multiplier tuples too
+		var civBonuses = [];
+		if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.CIV] && Array.isArray(civs[i]["bonuses"][BONUS_INDEX.CIV])) {
+			for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.CIV].length; j++) {
+				// Keep multiplier tuples intact (e.g. [id, copies]) so the C++ builder can multiply effects
+				civBonuses.push(civs[i]["bonuses"][BONUS_INDEX.CIV][j]);
+			}
+		}
+		mod_data.civ_bonus.push(civBonuses);
+		
+		if (civs[i]["bonuses"] && civs[i]["bonuses"][BONUS_INDEX.TEAM] && civs[i]["bonuses"][BONUS_INDEX.TEAM].length != 0) {
+			var team_bonuses = [];
+			for (var j = 0; j < civs[i]["bonuses"][BONUS_INDEX.TEAM].length; j++) {
+				team_bonuses.push(civs[i]["bonuses"][BONUS_INDEX.TEAM][j]);
+			}
+			mod_data.team_bonus.push(team_bonuses);
+		} else {
+			mod_data.team_bonus.push([0]);
+		}
+		if (civs[i]["architecture"] === undefined) {
+			mod_data.architecture.push(1);
+		} else {
+			mod_data.architecture.push(civs[i]["architecture"]);
+		}
+		if (civs[i]["language"] === undefined) {
+			mod_data.language.push(0);
+		} else {
+			mod_data.language.push(civs[i]["language"]);
+		}
+	}
+	fs.writeFileSync(`./modding/requested_mods/${req.body.seed}/data.json`, JSON.stringify(mod_data, null, 2));
+	next();
+});
 
 router.get("/", function (req, res) {
 	res.sendFile(__dirname + "/public/html/civbuilder_home.html");
@@ -1041,13 +1029,13 @@ router.get("/build", function (req, res) {
 	// res.sendFile(__dirname + "/public/html/donation.html");
 });
 
-router.post("/random", createModFolder, createCivIcons, copyCivIcons, generateJson, writeNames, copyNames, addVoiceFiles, writeUUIcons, writeDatFile, writeCivilizations, writeTechTree, writeAIFiles, zipModFolder, (req, res) => {
+router.post("/random", createMod(createModFolder, createCivIcons, copyCivIcons, generateJson, writeNames, copyNames, addVoiceFiles, writeUUIcons, writeDatFile, writeCivilizations, writeTechTree, writeAIFiles, zipModFolder), (req, res) => {
 	console.log(`[${req.body.seed}]: Completed generation!`);
 	const filename = req.modFilename || req.body.seed;
 	res.download(__dirname + "/modding/requested_mods/" + filename + ".zip");
 });
 
-router.post("/create", validateCustomUU, createModFolder, writeIconsJson, writeNames, copyNames, addVoiceFiles, writeUUIcons, writeDatFile, writeCivilizations, writeTechTree, writeAIFiles, zipModFolder, (req, res) => {
+router.post("/create", validateCustomUU, createMod(createModFolder, writeIconsJson, writeNames, copyNames, addVoiceFiles, writeUUIcons, writeDatFile, writeCivilizations, writeTechTree, writeAIFiles, zipModFolder), (req, res) => {
 	console.log(`[${req.body.seed}]: Completed generation!`);
 	const filename = req.modFilename || req.body.seed;
 	res.download(__dirname + "/modding/requested_mods/" + filename + ".zip");
@@ -1071,7 +1059,7 @@ router.get("/view", function (req, res) {
 });
 
 router.post("/view", (req, res) => {
-	res.sendFile(__dirname + "/public/html/view.html", req.body.civ);
+	res.sendFile(__dirname + "/public/html/view.html");
 });
 
 router.get("/edit", function (req, res) {
@@ -1079,12 +1067,12 @@ router.get("/edit", function (req, res) {
 });
 
 router.post("/edit", (req, res) => {
-	res.sendFile(__dirname + "/public/html/edit.html", req.body.civ);
+	res.sendFile(__dirname + "/public/html/edit.html");
 });
 
 router.get("/draft/host/:id", checkCookies, authenticateDraft, function (req, res) {
 	if (req.authenticated == -1) {
-		res.redirect(path.join(hostname, "/draft/" + req.params.id));
+		res.redirect(`${hostname.replace(/\/$/, "")}/draft/${req.params.id}`);
 	} else if (req.authenticated == 0) {
 		res.render(__dirname + "/public/pug/error", { error: "Draft does not exist" });
 	} else if (req.authenticated == 1) {
@@ -1147,7 +1135,10 @@ router.get("/api/draft/:id", checkCookies, authenticateDraft, function (req, res
 router.post("/download", (req, res) => {
 	// Try to load draft to get the stored filename
 	const draft = getDraft(req.body.draftID);
-	const filename = (draft && draft.modFilename) ? draft.modFilename : req.body.draftID;
+	if (draft === -1) {
+		return res.status(404).json({ error: "Draft does not exist" });
+	}
+	const filename = draft.modFilename ? draft.modFilename : req.body.draftID;
 	res.download(__dirname + "/modding/requested_mods/" + filename + ".zip");
 });
 
@@ -1288,8 +1279,247 @@ function processCardPick(draft, pick) {
 	return { success: true };
 }
 
+/**
+ * Creates the mod of a finished draft and returns its filename without extension:
+ * 1. Create mod folder structure
+ * 2. Generate civ icons
+ * 3. Generate data.json
+ * 4. Write language strings, unit icons and voices
+ * 5. Create DAT file
+ * 6. Write tech tree and civilizations JSON
+ * 7. Zip the mod
+ */
+async function createDraftMod(draft) {
+	const numPlayers = draft["preset"]["slots"];
+
+	//Create Mod Folder
+	await modFiles.createModFolder(draft["id"], true);
+	//Create Civ Icons
+	for (var i = 0; i < numPlayers; i++) {
+		var civName = nameArr[i];
+		draft["players"][i]["flag_palette"] = normalizeFlagPalette(draft["players"][i]["flag_palette"], false);
+		var seed = [[colours[draft["players"][i]["flag_palette"][0]], colours[draft["players"][i]["flag_palette"][1]], colours[draft["players"][i]["flag_palette"][2]], colours[draft["players"][i]["flag_palette"][3]], colours[draft["players"][i]["flag_palette"][4]]], draft["players"][i]["flag_palette"][5], draft["players"][i]["flag_palette"][6]];
+		var symbol = draft["players"][i]["flag_palette"][7] - 1;
+		if (civName == "berber" || civName == "inca") { // TODO why do we have this here? both branches have exactly the same code
+			await icons.drawFlag(
+				seed,
+				symbol,
+				[
+					`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/menu/civs/${civName}s.png`,
+					`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}.png`,
+					`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}_hover.png`,
+					`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}_pressed.png`,
+					`./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/wpfg/resources/civ_techtree/menu_techtree_${civName}.png`,
+					`./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/wpfg/resources/civ_techtree/menu_techtree_${civName}_hover.png`,
+					`./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/wpfg/resources/civ_techtree/menu_techtree_${civName}_pressed.png`,
+				],
+				`./public/img/symbols`
+			);
+		} else {
+			await icons.drawFlag(
+				seed,
+				symbol,
+				[
+					`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/menu/civs/${civName}s.png`,
+					`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}.png`,
+					`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}_hover.png`,
+					`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}_pressed.png`,
+					`./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/wpfg/resources/civ_techtree/menu_techtree_${civName}.png`,
+					`./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/wpfg/resources/civ_techtree/menu_techtree_${civName}_hover.png`,
+					`./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/wpfg/resources/civ_techtree/menu_techtree_${civName}_pressed.png`,
+				],
+				`./public/img/symbols`
+			);
+		}
+	}
+	//Copy Civ Icons
+	await modFiles.copyCivIcons(draft["id"]);
+	//Generate Json
+	var mod_data = {};
+	mod_data.name = [];
+	mod_data.description = [];
+	mod_data.techtree = [];
+	mod_data.castletech = [];
+	mod_data.imptech = [];
+	mod_data.civ_bonus = [];
+	mod_data.team_bonus = [];
+	mod_data.architecture = [];
+	mod_data.language = [];
+	mod_data.castle = [];
+	mod_data.wonder = [];
+	// Array to store custom UU data for each player
+	// Each entry is either null (regular UU or no UU) or a custom UU object
+	// Custom UU objects have: type, unitType, baseUnit, name, health, attack, armor, speed, etc.
+	// This array parallels the players array and is used by the C++ mod builder
+	mod_data.custom_units = [];
+	mod_data.modifiers = {
+		randomCosts: false,
+		hp: 1,
+		speed: 1,
+		blind: false,
+		infinity: false,
+		building: 1,
+	};
+	mod_data.modifyDat = true;
+	for (var i = 0; i < numPlayers; i++) {
+		mod_data.name.push(draft["players"][i]["alias"]);
+		var player_techtree = [];
+		for (var j = 0; j < numBasicTechs; j++) {
+			player_techtree.push(0);
+		}
+		// Normalize description to ensure it's always a string
+		draft["players"][i]["description"] = normalizeDescription(draft["players"][i]["description"]);
+		mod_data.description.push(draft["players"][i]["description"]);
+		mod_data.castle.push(draft["players"][i]["castle"]);
+		mod_data.wonder.push(draft["players"][i]["wonder"]);
+		//Unique Unit - check if it's a custom UU or regular UU
+		var customUUForPlayer = null;
+		if (draft["players"][i]["bonuses"] && draft["players"][i]["bonuses"][1] && draft["players"][i]["bonuses"][1][0] !== undefined) {
+			var uuData = draft["players"][i]["bonuses"][1][0];
+			// Check if this is a custom UU object (has type: 'custom')
+			if (typeof uuData === 'object' && uuData !== null && uuData.type === 'custom') {
+				// It's a custom UU - store it separately and don't add to techtree
+				customUUForPlayer = uuData;
+				console.log(`[${draft["id"]}]: Player ${i} has custom UU: ${uuData.name}`);
+				// Set techtree[0] to 0 (no unique unit in traditional sense)
+				player_techtree[0] = 0;
+			} else {
+				// Regular unique unit - extract the ID
+				player_techtree[0] = extractBonusId(uuData, "unique unit");
+			}
+		}
+		// Store custom UU (or null if player doesn't have one)
+		mod_data.custom_units.push(customUUForPlayer);
+		//Castle Tech
+		var castletechs = [];
+		if (draft["players"][i]["bonuses"] && draft["players"][i]["bonuses"][2] && draft["players"][i]["bonuses"][2][0] !== undefined) {
+			// Preserve [id, multiplier] tuples when written to mod_data
+			castletechs.push(draft["players"][i]["bonuses"][2][0]);
+		} else {
+			castletechs.push(0);
+		}
+		mod_data.castletech.push(castletechs);
+		//Imp Tech
+		var imptechs = [];
+		if (draft["players"][i]["bonuses"] && draft["players"][i]["bonuses"][3] && draft["players"][i]["bonuses"][3][0] !== undefined) {
+			imptechs.push(draft["players"][i]["bonuses"][3][0]);
+		} else {
+			imptechs.push(0);
+		}
+		mod_data.imptech.push(imptechs);
+		//Tech Tree
+		for (var j = 0; j < draft["players"][i]["tree"].length; j++) {
+			for (var k = 0; k < draft["players"][i]["tree"][j].length; k++) {
+				player_techtree[indexDictionary[j][draft["players"][i]["tree"][j][k].toString()]] = 1;
+			}
+		}
+		mod_data.techtree.push(player_techtree);
+		// Civ bonuses - these can be multiplier tuples too
+		var civBonuses = [];
+		if (draft["players"][i]["bonuses"] && draft["players"][i]["bonuses"][0] && Array.isArray(draft["players"][i]["bonuses"][0])) {
+			for (var j = 0; j < draft["players"][i]["bonuses"][0].length; j++) {
+				civBonuses.push(draft["players"][i]["bonuses"][0][j]);
+			}
+		}
+		mod_data.civ_bonus.push(civBonuses);
+		mod_data.architecture.push(draft["players"][i]["architecture"]);
+		mod_data.language.push(draft["players"][i]["language"]);
+		var team_bonuses = [];
+		if (draft["players"][i]["bonuses"] && draft["players"][i]["bonuses"][4] && draft["players"][i]["bonuses"][4][0] !== undefined) {
+			team_bonuses.push(draft["players"][i]["bonuses"][4][0]);
+		} else {
+			team_bonuses.push(0);
+		}
+		mod_data.team_bonus.push(team_bonuses);
+	}
+	console.log(JSON.stringify(mod_data, null, 2));
+	fs.writeFileSync(`./modding/requested_mods/${draft["id"]}/data.json`, JSON.stringify(mod_data, null, 2));
+	//Write Names
+	modStrings.interperateLanguage(`./modding/requested_mods/${draft["id"]}/data.json`, `./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/resources/en/strings/key-value/key-value-modded-strings-utf8.txt`);
+	//Copy Names
+	await modFiles.copyLanguages(draft["id"]);
+	//Write UUIcons
+	await modFiles.copyUnitIcons(draft["id"], getUnitIcons(draft["id"], mod_data), blanks);
+	//Add voices
+	await modFiles.copyVoices(draft["id"], mod_data.language);
+	//Write Dat File
+	await modFiles.createDataMod(draft["id"]);
+	//Write Tech Tree (after the dat file, it refers to the IDs in there)
+	createTechtreeJson.createTechtreeJson(`./modding/requested_mods/${draft["id"]}/data.json`, `./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/dat/CivTechTrees`);
+	createCivilizationsJson(`./modding/requested_mods/${draft["id"]}/data.json`, `./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/dat/civilizations.json`);
+	// Copy JSON files to mod folder for user reference
+	try {
+		const sourcePath = path.join(tempdir, 'drafts', `${draft["id"]}.json`);
+		const destPath = path.join(__dirname, 'modding', 'requested_mods', draft["id"], 'draft-config.json');
+		
+		// Check if source file exists before copying
+		if (!fs.existsSync(sourcePath)) {
+			console.error(`[${draft["id"]}]: Source draft JSON not found at ${sourcePath}`);
+		} else {
+			fs.copyFileSync(sourcePath, destPath);
+			
+			// Create individual civ JSON files for each player (for combine compatibility)
+			draft["players"].forEach((player, index) => {
+				const civJson = {
+					alias: player.alias || `Civ${index + 1}`,
+					description: player.description || '',
+					flag_palette: player.flag_palette,
+					tree: player.tree,
+					bonuses: player.bonuses,
+					architecture: player.architecture,
+					language: player.language,
+					wonder: player.wonder,
+					castle: player.castle,
+					customFlag: player.customFlag || false,
+					customFlagData: player.customFlagData || ''
+				};
+				
+				// Create filename based on player alias, sanitized for filesystem
+				const safeName = (player.alias || `Civ${index + 1}`)
+					.replace(/[^a-zA-Z0-9_-]/g, '_')
+					.substring(0, 50);
+				const civFilePath = path.join(__dirname, 'modding', 'requested_mods', draft["id"], `${safeName}.json`);
+				fs.writeFileSync(civFilePath, JSON.stringify(civJson, null, 2));
+			});
+			
+			console.log(`[${draft["id"]}]: Added draft-config.json, data.json, and ${draft["players"].length} individual civ JSON file(s) to mod folder`);
+		}
+	} catch (error) {
+		console.error(`[${draft["id"]}]: Error copying JSON files from ${error.path || 'unknown path'}:`, error.message);
+	}
+	
+	//Zip Files with new filename format
+	const newFilename = generateModFilenameNoExt(__dirname);
+	await modFiles.zipModFolder(draft["id"], true, newFilename);
+	return newFilename;
+}
+
+// Socket events with the player number as second argument
+const playerEvents = ["toggle ready", "update civ info", "update tree", "update tree progress", "submit custom uu", "update custom uu"];
+
+/** Checks the ids of all messages, and logs errors of the handlers instead of stopping the server */
+function checkedSocket(socket) {
+	return {
+		id: socket.id,
+		join: (room) => socket.join(room),
+		on: (event, handler) =>
+			socket.on(event, (roomID, ...args) => {
+				if (!isValidId(roomID) || (playerEvents.includes(event) && !isValidPlayerNumber(args[0]))) {
+					console.log(`Ignoring "${event}" with invalid room or player`);
+					return;
+				}
+				try {
+					handler(roomID, ...args);
+				} catch (error) {
+					console.error(`[${roomID}]: Error in "${event}":`, error);
+				}
+			}),
+	};
+}
+
 function draftIO(io) {
-	io.on("connection", function (socket) {
+	io.on("connection", function (rawSocket) {
+		const socket = checkedSocket(rawSocket);
 		socket.on("join room", (roomID) => {
 			socket.join(roomID);
 		});
@@ -1501,6 +1731,11 @@ function draftIO(io) {
 				return;
 			}
 			
+			// The mod is created once, after the last player has finished the tech tree
+			if (draft["gamestate"]["phase"] !== 3) {
+				return;
+			}
+
 			var numPlayers = draft["preset"]["slots"];
 
 			draft["players"][playerNumber]["tree"] = tree;
@@ -1518,297 +1753,22 @@ function draftIO(io) {
 				fs.writeFileSync(`${tempdir}/drafts/${draft["id"]}.json`, JSON.stringify(draft, null, 2));
 				io.in(roomID).emit("set gamestate", draft);
 
-				// Create the mod by executing a series of steps:
-				// 1. Create mod folder structure
-				// 2. Generate civ icons
-				// 3. Generate data.json
-				// 4. Write language strings
-				// 5. Write unit icons
-				// 6. Write tech tree and civilizations JSON
-				// 7. Create DAT file
-				// 8. Zip the mod
-				
-				//Create Mod Folder
-				osUtil.execCommand(`bash ./process_mod/createModFolder.sh ./modding/requested_mods ${draft["id"]} ${__dirname} 1`, function () {
-					//Create Civ Icons
-					for (var i = 0; i < numPlayers; i++) {
-						var civName = nameArr[i];
-						var seed = [[colours[draft["players"][i]["flag_palette"][0]], colours[draft["players"][i]["flag_palette"][1]], colours[draft["players"][i]["flag_palette"][2]], colours[draft["players"][i]["flag_palette"][3]], colours[draft["players"][i]["flag_palette"][4]]], draft["players"][i]["flag_palette"][5], draft["players"][i]["flag_palette"][6]];
-						var symbol = draft["players"][i]["flag_palette"][7] - 1;
-						if (civName == "berber" || civName == "inca") { // TODO why do we have this here? both branches have exactly the same code
-							icons.drawFlag(
-								seed,
-								symbol,
-								[
-									`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/menu/civs/${civName}s.png`,
-									`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}.png`,
-									`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}_hover.png`,
-									`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}_pressed.png`,
-									`./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/wpfg/resources/civ_techtree/menu_techtree_${civName}.png`,
-									`./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/wpfg/resources/civ_techtree/menu_techtree_${civName}_hover.png`,
-									`./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/wpfg/resources/civ_techtree/menu_techtree_${civName}_pressed.png`,
-								],
-								`./public/img/symbols`
-							);
-						} else {
-							icons.drawFlag(
-								seed,
-								symbol,
-								[
-									`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/menu/civs/${civName}s.png`,
-									`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}.png`,
-									`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}_hover.png`,
-									`./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_${civName}_pressed.png`,
-									`./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/wpfg/resources/civ_techtree/menu_techtree_${civName}.png`,
-									`./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/wpfg/resources/civ_techtree/menu_techtree_${civName}_hover.png`,
-									`./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/wpfg/resources/civ_techtree/menu_techtree_${civName}_pressed.png`,
-								],
-								`./public/img/symbols`
-							);
-						}
-					}
-					//Copy Civ Icons
-					osUtil.execCommand(`cp -r ./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/widgetui/textures/ingame/icons/civ_techtree_buttons/. ./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/resources/_common/wpfg/resources/civ_techtree`, function () {
-						//Generate Json
-						var mod_data = {};
-						mod_data.name = [];
-						mod_data.description = [];
-						mod_data.techtree = [];
-						mod_data.castletech = [];
-						mod_data.imptech = [];
-						mod_data.civ_bonus = [];
-						mod_data.team_bonus = [];
-						mod_data.architecture = [];
-						mod_data.language = [];
-						mod_data.castle = [];
-						mod_data.wonder = [];
-						// Array to store custom UU data for each player
-						// Each entry is either null (regular UU or no UU) or a custom UU object
-						// Custom UU objects have: type, unitType, baseUnit, name, health, attack, armor, speed, etc.
-						// This array parallels the players array and is used by the C++ mod builder
-						mod_data.custom_units = [];
-						mod_data.modifiers = {
-							randomCosts: false,
-							hp: 1,
-							speed: 1,
-							blind: false,
-							infinity: false,
-							building: 1,
-						};
-						mod_data.modifyDat = true;
-						for (var i = 0; i < numPlayers; i++) {
-							mod_data.name.push(draft["players"][i]["alias"]);
-							var player_techtree = [];
-							for (var j = 0; j < numBasicTechs; j++) {
-								player_techtree.push(0);
-							}
-							// Normalize description to ensure it's always a string
-							draft["players"][i]["description"] = normalizeDescription(draft["players"][i]["description"]);
-							mod_data.description.push(draft["players"][i]["description"]);
-							mod_data.castle.push(draft["players"][i]["castle"]);
-							mod_data.wonder.push(draft["players"][i]["wonder"]);
-							//Unique Unit - check if it's a custom UU or regular UU
-							var customUUForPlayer = null;
-							if (draft["players"][i]["bonuses"] && draft["players"][i]["bonuses"][1] && draft["players"][i]["bonuses"][1][0] !== undefined) {
-								var uuData = draft["players"][i]["bonuses"][1][0];
-								// Check if this is a custom UU object (has type: 'custom')
-								if (typeof uuData === 'object' && uuData !== null && uuData.type === 'custom') {
-									// It's a custom UU - store it separately and don't add to techtree
-									customUUForPlayer = uuData;
-									console.log(`[${draft["id"]}]: Player ${i} has custom UU: ${uuData.name}`);
-									// Set techtree[0] to 0 (no unique unit in traditional sense)
-									player_techtree[0] = 0;
-								} else {
-									// Regular unique unit - extract the ID
-									player_techtree[0] = extractBonusId(uuData, "unique unit");
-								}
-							}
-							// Store custom UU (or null if player doesn't have one)
-							mod_data.custom_units.push(customUUForPlayer);
-							//Castle Tech
-							var castletechs = [];
-							if (draft["players"][i]["bonuses"] && draft["players"][i]["bonuses"][2] && draft["players"][i]["bonuses"][2][0] !== undefined) {
-								// Preserve [id, multiplier] tuples when written to mod_data
-								castletechs.push(draft["players"][i]["bonuses"][2][0]);
-							} else {
-								castletechs.push(0);
-							}
-							mod_data.castletech.push(castletechs);
-							//Imp Tech
-							var imptechs = [];
-							if (draft["players"][i]["bonuses"] && draft["players"][i]["bonuses"][3] && draft["players"][i]["bonuses"][3][0] !== undefined) {
-								imptechs.push(draft["players"][i]["bonuses"][3][0]);
-							} else {
-								imptechs.push(0);
-							}
-							mod_data.imptech.push(imptechs);
-							//Tech Tree
-							for (var j = 0; j < draft["players"][i]["tree"].length; j++) {
-								for (var k = 0; k < draft["players"][i]["tree"][j].length; k++) {
-									player_techtree[indexDictionary[j][draft["players"][i]["tree"][j][k].toString()]] = 1;
-								}
-							}
-							mod_data.techtree.push(player_techtree);
-							// Civ bonuses - these can be multiplier tuples too
-							var civBonuses = [];
-							if (draft["players"][i]["bonuses"] && draft["players"][i]["bonuses"][0] && Array.isArray(draft["players"][i]["bonuses"][0])) {
-								for (var j = 0; j < draft["players"][i]["bonuses"][0].length; j++) {
-									civBonuses.push(draft["players"][i]["bonuses"][0][j]);
-								}
-							}
-							mod_data.civ_bonus.push(civBonuses);
-							mod_data.architecture.push(draft["players"][i]["architecture"]);
-							mod_data.language.push(draft["players"][i]["language"]);
-							var team_bonuses = [];
-							if (draft["players"][i]["bonuses"] && draft["players"][i]["bonuses"][4] && draft["players"][i]["bonuses"][4][0] !== undefined) {
-								team_bonuses.push(draft["players"][i]["bonuses"][4][0]);
-							} else {
-								team_bonuses.push(0);
-							}
-							mod_data.team_bonus.push(team_bonuses);
-						}
-						console.log(JSON.stringify(mod_data, null, 2));
-						fs.writeFileSync(`./modding/requested_mods/${draft["id"]}/data.json`, JSON.stringify(mod_data, null, 2));
-						//Write Names
-						modStrings.interperateLanguage(`./modding/requested_mods/${draft["id"]}/data.json`, `./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/resources/en/strings/key-value/key-value-modded-strings-utf8.txt`);
-						//Copy Names
-						osUtil.execCommand(`sh ./process_mod/copyLanguages.sh ./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/resources`, function () {
-							//Write UUIcons
-							for (var i = 0; i < blanks.length; i++) {
-								osUtil.execCommand(`cp ./public/img/uniticons/blank.png ./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/resources/_common/wpfg/resources/uniticons/${blanks[i]}_50730.png`, function () {});
-							}
-							
-							// Process unique unit icons
-							var iconCopyNeeded = false;
-							var lastIconIndex = -1;
-							
-							// First, determine if any icon copying is needed and find the last valid index
-							for (var i = 0; i < mod_data.techtree.length; i++) {
-								var unitId = mod_data.techtree[i][0];
-								
-								// Skip icon copying for custom UUs (unitId will be 0, which is the Longbowman)
-								if (mod_data.custom_units && mod_data.custom_units[i] !== null && mod_data.custom_units[i] !== undefined) {
-									continue;
-								}
-								
-								// Check if this unit needs icon copying
-								if (iconids[unitId] !== undefined) {
-									iconCopyNeeded = true;
-									lastIconIndex = i;
-								}
-							}
-							
-							// Function to continue after icon copying (or immediately if no icons needed)
-							var continueAfterIcons = function() {
-								//Add voices
-								let command = `sh ./process_mod/copyVoices.sh ./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/resources/_common/drs/sounds ./public/vanillaFiles/voiceFiles`;
-								let uniqueLanguages = [];
-								for (var i = 0; i < mod_data.language.length; i++) {
-									if (uniqueLanguages.indexOf(mod_data.language[i]) == -1) {
-										uniqueLanguages.push(mod_data.language[i]);
-										command += ` ${mod_data.language[i]}`;
-									}
-								}
-								osUtil.execCommand(command, function () {
-											//Write Dat File
-											osUtil.execCommand(`./modding/build/create-data-mod ./modding/requested_mods/${draft["id"]}/data.json ./public/vanillaFiles/empires2_x2_p1.dat ./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/dat/empires2_x2_p1.dat ./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/resources/_common/ai/aiconfig.json`, function () {
-												//Write Tech Tree (after the dat file, it refers to the IDs in there)
-												try {
-													createTechtreeJson.createTechtreeJson(`./modding/requested_mods/${draft["id"]}/data.json`, `./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/dat/CivTechTrees`);
-													createCivilizationsJson(`./modding/requested_mods/${draft["id"]}/data.json`, `./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/dat/civilizations.json`);
-												} catch (error) {
-													// Reached without the IDs if create-data-mod failed, don't take the server down with it
-													console.error(`[${draft["id"]}]: Error writing tech tree:`, error.message);
-												}
-												// Copy JSON files to mod folder for user reference
-												try {
-													const sourcePath = path.join(tempdir, 'drafts', `${draft["id"]}.json`);
-													const destPath = path.join(__dirname, 'modding', 'requested_mods', draft["id"], 'draft-config.json');
-													
-													// Check if source file exists before copying
-													if (!fs.existsSync(sourcePath)) {
-														console.error(`[${draft["id"]}]: Source draft JSON not found at ${sourcePath}`);
-													} else {
-														fs.copyFileSync(sourcePath, destPath);
-														
-														// Create individual civ JSON files for each player (for combine compatibility)
-														draft["players"].forEach((player, index) => {
-															const civJson = {
-																alias: player.alias || `Civ${index + 1}`,
-																description: player.description || '',
-																flag_palette: player.flag_palette,
-																tree: player.tree,
-																bonuses: player.bonuses,
-																architecture: player.architecture,
-																language: player.language,
-																wonder: player.wonder,
-																castle: player.castle,
-																customFlag: player.customFlag || false,
-																customFlagData: player.customFlagData || ''
-															};
-															
-															// Create filename based on player alias, sanitized for filesystem
-															const safeName = (player.alias || `Civ${index + 1}`)
-																.replace(/[^a-zA-Z0-9_-]/g, '_')
-																.substring(0, 50);
-															const civFilePath = path.join(__dirname, 'modding', 'requested_mods', draft["id"], `${safeName}.json`);
-															fs.writeFileSync(civFilePath, JSON.stringify(civJson, null, 2));
-														});
-														
-														console.log(`[${draft["id"]}]: Added draft-config.json, data.json, and ${draft["players"].length} individual civ JSON file(s) to mod folder`);
-													}
-												} catch (error) {
-													console.error(`[${draft["id"]}]: Error copying JSON files from ${error.path || 'unknown path'}:`, error.message);
-												}
-												
-												//Zip Files with new filename format
-												const newFilename = generateModFilenameNoExt(__dirname);
-												draft["modFilename"] = newFilename; // Store filename in draft for download
-												osUtil.execCommand(`bash ./process_mod/zipModFolder.sh ${draft["id"]} 1 ${newFilename}`, function () {
-													draft["gamestate"]["phase"] = 6;
-													fs.writeFileSync(`${tempdir}/drafts/${draft["id"]}.json`, JSON.stringify(draft, null, 2));
-													io.in(roomID).emit("set gamestate", draft);
-												});
-											});
-										});
-									};
-							
-							// If no icons need to be copied, proceed directly
-							if (!iconCopyNeeded) {
-								console.log(`[${draft["id"]}]: No unique unit icons to copy (all players have custom UUs or no UUs)`);
-								continueAfterIcons();
-							} else {
-								// Copy icons for players with regular (non-custom) unique units
-								for (var i = 0; i < mod_data.techtree.length; i++) {
-									var unitId = mod_data.techtree[i][0];
-									
-									// Skip icon copying for custom UUs
-									if (mod_data.custom_units && mod_data.custom_units[i] !== null && mod_data.custom_units[i] !== undefined) {
-										console.log(`[${draft["id"]}]: Skipping icon copy for player ${i} (has custom UU: ${mod_data.custom_units[i].name})`);
-										continue;
-									}
-									
-									var iconsrc = iconids[unitId];
-									
-									// Validate that icon source exists
-									if (iconsrc === undefined) {
-										console.error(`[${draft["id"]}]: Warning - No icon found for unit ID ${unitId} at techtree index ${i}`);
-										continue;
-									}
-									
-									// Copy the icon, and if this is the last one, continue
-									if (i == lastIconIndex) {
-										osUtil.execCommand(`cp ./public/img/uniticons/${iconsrc}_50730.png ./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/resources/_common/wpfg/resources/uniticons/${iconsrc}_50730.png`, function () {
-											continueAfterIcons();
-										});
-									} else {
-										osUtil.execCommand(`cp ./public/img/uniticons/${iconsrc}_50730.png ./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/resources/_common/wpfg/resources/uniticons/${iconsrc}_50730.png`, function () {});
-									}
-								}
-							}
-						});
+				modQueue
+					.run(draft["id"], () =>
+						createDraftMod(draft).catch(async (error) => {
+							await modFiles.removeModFolder(draft["id"]);
+							throw error;
+						})
+					)
+					.then((modFilename) => {
+						draft["modFilename"] = modFilename; // Store filename in draft for download
+						draft["gamestate"]["phase"] = 6;
+						fs.writeFileSync(`${tempdir}/drafts/${draft["id"]}.json`, JSON.stringify(draft, null, 2));
+						io.in(roomID).emit("set gamestate", draft);
+					})
+					.catch((error) => {
+						console.error(`[${draft["id"]}]: Mod creation failed:`, error);
 					});
-				});
 				// fs.writeFileSync(`${dir}/drafts/${roomID}.json`, JSON.stringify(draft, null, 2));
 				// io.in(roomID).emit("set gamestate", draft);
 			} else {
@@ -1840,6 +1800,11 @@ function draftIO(io) {
 			if (!draft || draft === -1) {
 				console.log(`Draft not found: ${roomID}`);
 				io.to(socket.id).emit("draft not found", roomID);
+				return;
+			}
+
+			if (!Number.isInteger(pick)) {
+				console.log(`Invalid pick in draft ${roomID}`);
 				return;
 			}
 
@@ -1927,7 +1892,7 @@ function draftIO(io) {
 		// Timer control - pause (host only)
 		socket.on("pause timer", (roomID) => {
 			let draft = getDraft(roomID);
-			if (!draft || !draft["preset"]["timer_enabled"]) return;
+			if (draft === -1 || !draft["preset"]["timer_enabled"]) return;
 			
 			// Update timer before pausing to save current state
 			updateTimerRemaining(draft);
@@ -1940,7 +1905,7 @@ function draftIO(io) {
 		// Timer control - resume (host only)
 		socket.on("resume timer", (roomID) => {
 			let draft = getDraft(roomID);
-			if (!draft || !draft["preset"]["timer_enabled"]) return;
+			if (draft === -1 || !draft["preset"]["timer_enabled"]) return;
 			
 			draft["gamestate"]["timer_paused"] = false;
 			draft["gamestate"]["timer_last_update"] = Date.now();
@@ -1951,7 +1916,7 @@ function draftIO(io) {
 		// Get timer sync - lightweight update for timer only
 		socket.on("sync timer", (roomID) => {
 			let draft = getDraft(roomID);
-			if (!draft || !draft["preset"]["timer_enabled"]) return;
+			if (draft === -1 || !draft["preset"]["timer_enabled"]) return;
 			
 			updateTimerRemaining(draft);
 			
@@ -2003,7 +1968,7 @@ function draftIO(io) {
 		// Timer expired - make random selection
 		socket.on("timer expired", (roomID, client_turn) => {
 			let draft = getDraft(roomID);
-			if (!draft || !draft["preset"]["timer_enabled"]) return;
+			if (draft === -1 || !draft["preset"]["timer_enabled"]) return;
 			
 			// Only process if it's the correct turn (prevent duplicate processing)
 			if (client_turn !== draft["gamestate"]["turn"]) {

@@ -304,6 +304,7 @@ enum CivBonusIndex {
     CIV_BONUS_328_CAV_ARCHERS_DODGE = 328, // C-Bonus, cav archers dodge
     CIV_BONUS_329_FARMERS_DON_T_REQUIRE_MILLS_TOWN_CENTERS = 329, // Farmers don't require Mills/Town Centers to drop off food
     CIV_BONUS_330_2X2_FARMS = 330, // C-Bonus, 2x2 farms
+    CIV_BONUS_331_ARCHERY_RANGE_TECHNOLOGIES_COST_50 = 331, // Archery range techs cost -50%
     CIV_BONUS_332_KNIGHTS_AVAILABLE_IN_FEUDAL_AGE_WITH_30HP = 332, // Knights available in Feudal Age with 30HP
     CIV_BONUS_333_SIEGE_TOWERS_CAN_FIRE_ARROWS = 333, // Siege Towers can fire arrows
     CIV_BONUS_334_FIRE_LANCERS_AND_FIRE_SHIPS_MOVE_5 = 334, // Fire Lancers and Fire Ships move +5/10% faster in Castle/Imperial Age

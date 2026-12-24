@@ -506,7 +506,7 @@ var uniqueCastleStrings = [
 	"Nomads (lost houses do not decrease population headroom)",
 	"Kamandaran (Archer-line gold cost is replaced by additional wood cost)",
 	"Carrack (Ships +1/+1 armor)",
-	"Madrasah (Monks return 50 gold when killed)",
+	"Madrasah (Monks return 33 gold when killed)",
 	"First Crusade (Each Town Center (maxiumum 5) spawns a one-time batch of 5 of your Unique Unit; units are more resistant to conversion)",
 	"Orthodoxy (Monk units +3/+3P armor)",
 	"Inquisition (Monks and Missionaries convert faster; Missionaries +1 range)",
@@ -751,7 +751,9 @@ function getCivType(techtree) {
 function interperateLanguage(json_path, txt_path) {
 	var data = fs.readFileSync(json_path);
 	var civs = JSON.parse(data);
-	var stringStream = fs.createWriteStream(txt_path, { flags: "a" });
+	// Written in one go at the end, the next steps need the finished file
+	var strings = [];
+	var stringStream = { write: (text) => strings.push(text) };
 
 	let getUniqueName = (tech, type) => {
 		let index = -1;
@@ -974,7 +976,7 @@ function interperateLanguage(json_path, txt_path) {
 	stringStream.write('26670 "Create <b>Legionary<b> (<cost>) \\nHeavy infantry unit. Very versatile, and particularly trained against ranged attacks.<i> Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed (Castle); more resistant to Monks (Monastery).<i>\\n <hp> <attack> <armor> <piercearmor> <range>"\n');
 	stringStream.write('202403 "Monkey Boy"\n');
 	stringStream.write('203403 "Create Monkey Boy"\n');
-	stringStream.write('223403 "Create <b>Monkey Boy<b> \\nWild and erratic carnivorous monkey. Strong vs. melee and siege. Weak vs. ranged and hunting units.<i> Upgrades: more resistant to Monks (Monastery)<i>\\n <hp> <attack> <armor> <piercearmor> <range>"\n');
+	stringStream.write('223403 "Create <b>Monkey Boy<b> (<cost>) \\nWild and erratic carnivorous monkey. Strong vs. melee and siege. Weak vs. ranged and hunting units.<i> Upgrades: more resistant to Monks (Monastery)<i>\\n <hp> <attack> <armor> <piercearmor> <range>"\n');
 	stringStream.write('202504 "Elite Monkey Boy"\n');
 	stringStream.write('203504 "Create Elite Monkey Boy"\n');
 	stringStream.write('223504 "Create <b>Elite Monkey Boy<b> (<cost>) \\nWild and erratic carnivorous monkey. Strong vs. melee and siege. Weak vs. ranged and hunting units.<i> Upgrades: more resistant to Monks (Monastery)<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');
@@ -1345,5 +1347,5 @@ function interperateLanguage(json_path, txt_path) {
 		stringStream.write(`${eliteTech + 21000} "Upgrade to <b>Elite ${name}<b> (<cost>) \\nUpgrades your ${name} to Elite ${name}."\n`);
 	});
 
-	stringStream.end();
+	fs.appendFileSync(txt_path, strings.join(""));
 }

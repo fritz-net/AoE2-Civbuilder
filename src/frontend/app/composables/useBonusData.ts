@@ -591,7 +591,7 @@ const cardDescriptions: [string, number, number, number][][] = [
     ["Nomads (lost houses do not decrease population headroom) [300W 150G]", 0, -12, 0],
     ["Kamandaran (Archer-line gold cost is replaced by additional wood cost) [400F 300G]", 3, -8, 0],
     ["Carrack (Ships +1/+1 armor) [200W 300G]", 1, -24, 0],
-    ["Madrasah (Monks return 50 gold when killed) [200F 100G]", 0, 1, 0],
+    ["Madrasah (Monks return 33 gold when killed) [200F 100G]", 0, 1, 0],
     ["First Crusade (Each Town Center (maxiumum 5) spawns a one-time batch of 5 of your Unique Unit; units are more resistant to conversion) [400F 300G]", 3, -37, 0],
     ["Orthodoxy (Monk units +3/+3P armor) [200F 300G]", 1, 1, 0],
     ["Inquisition (Monks and Missionaries convert faster; Missionaries +1 range) [100F 300G]", 1, -14, 0],

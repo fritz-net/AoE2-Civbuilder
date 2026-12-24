@@ -15,6 +15,9 @@ The backend is split into two main components:
    - Coordinates mod creation workflow
    - Manages draft sessions via Socket.io
    - Serves both legacy and new Vue frontends
+   - `process_mod/modFiles.ts` - File steps of the mod creation (folders, copies, running the C++ tool, zip)
+   - Must run on Linux and Windows: no shell commands, use Node APIs
+   - Node runs `.ts` files directly (type stripping), check types with `npm run typecheck`
    
 2. **C++ Backend** (`modding/create-data-mod`) - DAT file editor
    - Uses genieutils library to modify game files
@@ -134,6 +137,11 @@ branch name should start with "agent/123-description-of-task" where 123 is the c
     - good: https://github.com/user-attachments/assets/7091a86c-8cbf-4970-bccd-1c3fee4780fe
     - good: https://private-user-images.githubusercontent.com/122795841/518943158-75803498-1b92-4fce-9b8e-75e68400169c.png?jwt=...token... # gets replaced from former link
 - PR title should follow conventional commit style
+
+## Screenshots
+- do NOT save, commit or upload screenshots taken on a user's local machine (game, desktop, any app) to the repo, PRs or issues unless the user has approved those exact images
+  - this includes crops, edited copies and test reference images made from them
+- screenshots of the web page made in a cloud/CI environment are fine without asking
 
 ## git usage
 - create commits after each step/task

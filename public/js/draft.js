@@ -31,7 +31,7 @@ function renderLobby(draft) {
 
 		var name = document.createElement("div");
 		name.className = "column2";
-		name.innerHTML = draft["players"][i]["name"];
+		name.textContent = draft["players"][i]["name"];
 
 		var ready = document.createElement("div");
 		ready.className = "column3";
@@ -147,7 +147,7 @@ function createPlayerCards(draft, showStatus) {
 
 		var alias = document.createElement("div");
 		alias.className = "alias";
-		alias.innerHTML = draft["players"][i]["alias"];
+		alias.textContent = draft["players"][i]["alias"];
 
 		player.appendChild(image);
 		player.appendChild(alias);
@@ -583,7 +583,7 @@ function renderDraftTable(draft) {
 				name.style.fontSize = 2 * Math.exp(-1 * (draft["players"][i]["name"].length / 28)) + "vw";
 				name.style.lineHeight = 1.5 * Math.exp(-1 * (draft["players"][i]["name"].length / 28)) + "vw";
 			}
-			name.innerHTML = draft["players"][i]["name"];
+			name.textContent = draft["players"][i]["name"];
 
 			var alias = document.createElement("div");
 			alias.className = "alias";
@@ -591,7 +591,7 @@ function renderDraftTable(draft) {
 				alias.style.fontSize = 3.3 * Math.exp(-1 * (draft["players"][i]["alias"].length / 25)) + "vw";
 				alias.style.lineHeight = 2.6 * Math.exp(-1 * (draft["players"][i]["alias"].length / 25)) + "vw";
 			}
-			alias.innerHTML = draft["players"][i]["alias"];
+			alias.textContent = draft["players"][i]["alias"];
 
 			image.appendChild(canvas);
 			text.appendChild(alias);
