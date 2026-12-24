@@ -125,6 +125,10 @@ jobs:
           $env:PATH = $path
           & "$app\node.exe" windows/smoke-test.mjs "$app" mods
           $result = $LASTEXITCODE
+          # Any other address makes the Windows firewall ask the user
+          $addresses = (Get-NetTCPConnection -State Listen -LocalPort 4000).LocalAddress
+          Write-Output "Listening on: $addresses"
+          if ("$addresses" -ne "127.0.0.1") { $result = 1 }
           if ($result -ne 0) { Get-Content server.log, server-error.log -Tail 100 }
           exit $result
 
