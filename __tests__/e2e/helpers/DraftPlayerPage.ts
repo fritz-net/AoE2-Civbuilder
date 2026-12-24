@@ -136,12 +136,11 @@ export class DraftPlayerPage extends BasePage {
   }
 
   /**
-   * Wait for download phase (mod generation can take up to 10 seconds)
+   * Wait for download phase (the mod can wait in the queue behind the mods of other tests)
    */
   async waitForDownloadPhase(): Promise<void> {
     const downloadPhase = this.page.locator(this.selectors.downloadPhase);
-    // Mod generation is the exception that can take up to 10 seconds
-    await expect(downloadPhase).toBeVisible({ timeout: 30000 });
+    await expect(downloadPhase).toBeVisible({ timeout: 60000 });
   }
 
   /**
