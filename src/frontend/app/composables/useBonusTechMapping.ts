@@ -38,6 +38,7 @@ export const BONUS_ID_IBIRAPEMA_WARRIOR = 382
 export const BONUS_ID_FLEMISH_MILITIA = 400
 // All bonuses for Settlements make them available, 379 does nothing else
 export const BONUS_IDS_SETTLEMENT = [367, 371, 374, 379]
+export const BONUS_ID_LIVESTOCK_GARRISON = 295
 
 export interface BonusTechMapping {
   bonusId: number
@@ -447,6 +448,12 @@ export function getAllGrantedEntities(selectedBonuses: Map<string, { id: number;
         mapping.replaces.buildings?.forEach(id => result.replaces.buildings.add(id))
       }
     }
+  }
+  
+  // Livestock produces no food in a Settlement, so civs that garrison it keep the Mill
+  const civBonuses = (selectedBonuses.get('civ') ?? []).map(({ id }) => id)
+  if (civBonuses.includes(BONUS_ID_LIVESTOCK_GARRISON) && !civBonuses.includes(BONUS_ID_FOLWARK)) {
+    result.replaces.buildings.delete(68)
   }
   
   return result

@@ -58,6 +58,16 @@ const vector<int> vedicTeachingsTechs = {50, 51, 194, 47, 93, 377, 140, 63, 380,
 // Team bonuses for faster techs: what is added to the name of the effect, and the building of the techs
 const map<int, pair<string, int>> fasterTeamTechs = {{86, {", Stable techs", 101}}, {87, {", Dock techs", 45}}, {88, {", Barracks techs", 12}}};
 const vector<int> ecoBuildings = {68, 129, 130, 131, 562, 563, 564, 565, 584, 585, 586, 587, 1711, 1720, 1734, 1808, UNIT_SETTLEMENT, UNIT_SETTLEMENT_FEUDAL, UNIT_SETTLEMENT_CASTLE};
+// Resources the engine uses for the Folwark and the Pasture
+const int RESOURCE_FOLWARK_COLLECTION = 237;
+const int RESOURCE_PASTURE_FOOD = 288;
+
+// Bit of the garrison type
+const int GARRISON_LIVESTOCK = 16;
+
+const vector<int> mills = {68, 129, 130, 131};
+const vector<int> folwarks = {1734, 1711, 1720};
+const vector<int> settlements = {UNIT_SETTLEMENT, UNIT_SETTLEMENT_FEUDAL, UNIT_SETTLEMENT_CASTLE};
 const vector<int> galleys = {539, 21, 442};
 const vector<int> houses = {70, 191, 192, 463, 464, 465};
 const vector<int> barracks = {12, 20, 132, 498};
