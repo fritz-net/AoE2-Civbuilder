@@ -1279,9 +1279,14 @@ void Civbuilder::setupData() {
     }
 
     // Genericize unique units outside of castle
-    df->Effects[714].EffectCommands.pop_back();
+    // Newer dat files no longer have a second command in the "make avail" effects,
+    // popping the only one would leave the Konnik and Serjeant unavailable
+    for (int effectID : {714, 788}) {
+        if (df->Effects[effectID].EffectCommands.size() > 1) {
+            df->Effects[effectID].EffectCommands.pop_back();
+        }
+    }
     df->Effects[715].EffectCommands.pop_back();
-    df->Effects[788].EffectCommands.pop_back();
     df->Effects[789].EffectCommands.pop_back();
     df->Effects[363].EffectCommands.pop_back();
     df->Effects[454].EffectCommands.pop_back();
@@ -1739,6 +1744,9 @@ void Civbuilder::createNewUnits() {
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     this->unitClasses["footArcher"].push_back(uuID);
     this->unitClasses["footArcher"].push_back(eID);
+    unit::AttackOrArmor animal_bonus = unit::AttackOrArmor();
+    animal_bonus.Class = 14;
+    animal_bonus.Amount = 5;
     for (Civ &civ : this->df->Civs) {
         civ.Units[eID].Name = "Elite Amazon Archer";
         civ.Units[eID].LanguageDLLName = 5807;
@@ -1749,14 +1757,12 @@ void Civbuilder::createNewUnits() {
         civ.Units[uuID].Creatable.DisplayedPierceArmour = 0;
         civ.Units[uuID].Type50.Attacks[2].Class = 10;
         civ.Units[uuID].Type50.Attacks[2].Amount = 5;
-        civ.Units[uuID].Type50.Attacks[5].Class = 14;
-        civ.Units[uuID].Type50.Attacks[5].Amount = 5;
+        civ.Units[uuID].Type50.Attacks.push_back(animal_bonus);
         civ.Units[uuID].Type50.Attacks[3].Amount = 4;
         civ.Units[uuID].Type50.DisplayedAttack = 4;
         civ.Units[eID].Type50.Attacks[2].Class = 10;
         civ.Units[eID].Type50.Attacks[2].Amount = 10;
-        civ.Units[eID].Type50.Attacks[5].Class = 14;
-        civ.Units[eID].Type50.Attacks[5].Amount = 5;
+        civ.Units[eID].Type50.Attacks.push_back(animal_bonus);
         civ.Units[eID].Type50.Attacks[3].Amount = 5;
         civ.Units[eID].Type50.DisplayedAttack = 5;
         civ.Units[uuID].HitPoints = 35;
