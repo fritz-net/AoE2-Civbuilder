@@ -38,8 +38,8 @@ class Civbuilder {
    private:
     map<int, vector<int>> civBonuses;
     map<int, pair<int, int>> uuTechIDs;
-    // The unique units each civ has in the game
-    map<int, set<int>> vanillaUniqueUnits;
+    // The unique and regional units (and buildings) each civ has in the game
+    map<int, set<int>> vanillaSpecialUnits;
     map<int, int> castleUniqueTechIDs;
     map<int, int> impUniqueTechIDs;
     map<int, int> teamBonuses;
@@ -103,6 +103,7 @@ class Civbuilder {
     bool hasCustomUnit(int civIndex);
     int getCustomUnitIndex(int civIndex);
     int getUniqueUnitIndex(int civIndex);
+    void findVanillaSpecialUnits();
     void setupData();
     void createData();
     void assignData();

@@ -1147,26 +1147,42 @@ void Civbuilder::restoreUniqueTechRequirements() {
     restore(this->impUniqueTechIDs, 103, 8);
 }
 
-void Civbuilder::setupData() {
-    this->restoreUniqueTechRequirements();
-
-    // Units that only one civ can upgrade. Not all of them are in uuTechIDs, for example the Centurion
-    for (const Tech &tech : this->df->Techs) {
-        if (tech.Civ <= 0 || tech.Civ >= (int)this->df->Civs.size() || tech.EffectID < 0) {
+// Has to run before the techs are taken from the civs of the game
+void Civbuilder::findVanillaSpecialUnits() {
+    for (int civID = 1; civID < (int)this->df->Civs.size(); civID++) {
+        if (isChroniclesCiv(civID)) {
             continue;
         }
-        const vector<Unit> &units = this->df->Civs[tech.Civ].Units;
-        for (const EffectCommand &ec : this->df->Effects[tech.EffectID].EffectCommands) {
-            if (ec.Type != 3 || ec.A < 0 || ec.B < 0) {
+        // Techs of regional units are turned off by default, the tech trees of the civs that have them turn them on
+        set<int> regionalTechs;
+        int techTreeID = this->df->Civs[civID].TechTreeID;
+        if (techTreeID >= 0) {
+            for (const EffectCommand &ec : this->df->Effects[techTreeID].EffectCommands) {
+                if (ec.Type == 8 && ec.B == 12 && ec.D == 1) {
+                    regionalTechs.insert(ec.A);
+                }
+            }
+        }
+        for (int techID = 0; techID < (int)this->df->Techs.size(); techID++) {
+            const Tech &tech = this->df->Techs[techID];
+            if (tech.EffectID < 0 || (tech.Civ != civID && regionalTechs.count(techID) == 0)) {
                 continue;
             }
-            const auto &locations = units[ec.A].Creatable.TrainLocations;
-            // Castle, Krepost and Donjon
-            if (any_of(locations.begin(), locations.end(), [](const auto &l) { return l.LocationID == 82 || l.LocationID == 1251 || l.LocationID == 1665; })) {
-                this->vanillaUniqueUnits[tech.Civ].insert({ec.A, ec.B});
+            for (const EffectCommand &ec : this->df->Effects[tech.EffectID].EffectCommands) {
+                if (ec.Type == 2 && ec.B == 1) {
+                    this->vanillaSpecialUnits[civID].insert(ec.A);
+                } else if (ec.Type == 3) {
+                    this->vanillaSpecialUnits[civID].insert({ec.A, ec.B});
+                }
             }
         }
     }
+}
+
+void Civbuilder::setupData() {
+    this->restoreUniqueTechRequirements();
+
+    this->findVanillaSpecialUnits();
 
     // Deactivate all civ bonuses tied to techs
     for (Tech &tech : this->df->Techs) {
@@ -6448,7 +6464,7 @@ void Civbuilder::assignButtons() {
         ButtonLayout layout(this->df, this->hotkeys, getCivID(i), this->config["button_layout"][i], uniqueUnits, {UNIT_CONDOTTIERO_1, UNIT_GENITOUR},
                             this->numOriginalUnits, this->numOriginalTechs);
         layout.resolve();
-        layout.hideUnits(this->vanillaUniqueUnits[getCivID(i)]);
+        layout.hideUnits(this->vanillaSpecialUnits[getCivID(i)]);
         this->buttonLayouts.append(layout.toJson());
     }
 }

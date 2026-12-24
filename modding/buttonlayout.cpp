@@ -644,8 +644,67 @@ void ButtonLayout::apply() {
 }
 
 void ButtonLayout::hideUnits(const set<int> &unitIDs) {
+    // Effect commands for the whole team have the same types plus 10, the ones for other players plus 20 to 40
+    map<int, set<int>> links;
+    set<int> needed = this->units;
+    needed.insert(this->uniqueUnits.begin(), this->uniqueUnits.end());
+
+    // Units of the civ's own techs stay even if their requirements don't seem to be met
+    set<int> ownTechs;
+    auto addTurnedOn = [&](int effectID) {
+        for (const EffectCommand &ec : this->commands(effectID)) {
+            if (ec.Type == EC_MODIFY_TECH && ec.B == TECH_STATE && ec.D == 1) {
+                ownTechs.insert(ec.A);
+            }
+        }
+    };
+    addTurnedOn(this->df->Civs[this->civID].TechTreeID);
+    addTurnedOn(this->df->Civs[this->civID].TeamBonusID);
+    for (int i = 0; i < (int)this->df->Techs.size(); i++) {
+        if (this->df->Techs[i].Civ == this->civID) {
+            ownTechs.insert(i);
+            addTurnedOn(this->df->Techs[i].EffectID);
+        }
+    }
+    for (int techID : ownTechs) {
+        if (techID < 0 || techID >= (int)this->df->Techs.size()) {
+            continue;
+        }
+        for (const EffectCommand &ec : this->commands(this->df->Techs[techID].EffectID)) {
+            if (ec.Type == EC_ENABLE_UNIT && ec.B == 1) {
+                needed.insert(ec.A);
+            }
+        }
+    }
+
+    for (const Effect &effect : this->df->Effects) {
+        for (const EffectCommand &ec : effect.EffectCommands) {
+            if (ec.Type >= 50) {
+                continue;
+            }
+            if (ec.Type % 10 == EC_UPGRADE_UNIT) {
+                links[ec.A].insert(ec.B);
+                links[ec.B].insert(ec.A);
+            } else if (ec.Type > 10 && ec.Type % 10 == EC_ENABLE_UNIT && ec.B == 1) {
+                // An ally can bring this unit
+                needed.insert(ec.A);
+            }
+        }
+    }
+    // An upgrade has to stay as long as the civ has any unit of the line, no matter where the upgrade comes from
+    vector<int> open(needed.begin(), needed.end());
+    while (!open.empty()) {
+        int id = open.back();
+        open.pop_back();
+        for (int linked : links[id]) {
+            if (needed.insert(linked).second) {
+                open.push_back(linked);
+            }
+        }
+    }
+
     for (int id : unitIDs) {
-        if (this->units.count(id) || this->uniqueUnits.count(id)) {
+        if (needed.count(id)) {
             continue;
         }
         // Every civ has its own copy of the unit, so the others can still train it
