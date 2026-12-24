@@ -1635,6 +1635,12 @@ void Civbuilder::createNewUnits() {
         civ.Units[eID].Type50.BlastWidth = 2.5;
     }
     setUnitCosts(this->df, {uuID, eID}, {0, 0, 50, 50});
+    // Siege Engineers: +40% attack against buildings and castles, like Petards
+    for (int unitID : {uuID, eID}) {
+        for (int attackClass : {11, 26}) {
+            this->df->Effects[this->df->Techs[TECH_SIEGE_ENGINEERS].EffectID].EffectCommands.push_back(createEC(5, unitID, -1, 9, amountTypetoD(140, attackClass)));
+        }
+    }
     // Ninja
     createUU(UU_NINJA, 1145, "Ninja", {0, 500, 0, 600}, 100, {5016, 201554, 202105});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
@@ -1773,7 +1779,7 @@ void Civbuilder::createNewUnits() {
         civ.Units[uuID].Creatable.ResourceCosts[1].Type = 3;
         civ.Units[uuID].Creatable.ResourceCosts[1].Flag = 1;
         civ.Units[uuID].Type50.Attacks[0].Amount = -99;
-        civ.Units[eID].ResourceStorages = civ.Units[1].ResourceStorages;
+        civ.Units[uuID].ResourceStorages = civ.Units[1].ResourceStorages;
         civ.Units[eID].Creatable.ResourceCosts[0].Amount = 105;
         civ.Units[eID].Creatable.ResourceCosts[1].Amount = 25;
         civ.Units[eID].Creatable.ResourceCosts[1].Type = 3;
@@ -2208,10 +2214,12 @@ void Civbuilder::createNewUnits() {
         setTrainTime(civ.Units[eID].Creatable, 10);
         civ.Units[uuID].Speed = 0.95;
         civ.Units[eID].Speed = 0.95;
-        civ.Units[uuID].Creatable.MaxCharge = 10;
-        civ.Units[uuID].Creatable.RechargeRate = 0.1;
-        civ.Units[uuID].Creatable.ChargeEvent = 0;
-        civ.Units[uuID].Creatable.ChargeType = 2;
+        for (int unitID : {uuID, eID}) {
+            civ.Units[unitID].Creatable.MaxCharge = 10;
+            civ.Units[unitID].Creatable.RechargeRate = 0.1;
+            civ.Units[unitID].Creatable.ChargeEvent = 0;
+            civ.Units[unitID].Creatable.ChargeType = 2;
+        }
     }
     setUnitCosts(this->df, {uuID, eID}, {65, 0, 0, 40});
     setCombatStats(this->df, uuID, {{4, 10}}, {{1, 0}, {4, 0}, {3, 1}, {19, 0}});
@@ -2464,7 +2472,7 @@ void Civbuilder::createNewUnits() {
     setUnitCosts(this->df, {uuID, eID}, {0, 0, 0, 100});
     setCombatStats(this->df, uuID, {{4, 11}, {25, 0}, {20, 0}}, {{4, 0}, {3, 0}, {25, 0}, {19, 0}});
     setCombatStats(this->df, eID, {{4, 14}, {25, 0}, {20, 0}}, {{4, 0}, {3, 0}, {25, 0}, {19, 0}});
-    int warmonkID = uuID;
+    this->warriorMonkIDs = {uuID, eID};
     // Give it a 0 food cost so that it can be added with corvinian army
     for (Civ &civ : this->df->Civs) {
         civ.Units[uuID].Creatable.ResourceCosts[1].Type = 0;
@@ -6132,6 +6140,20 @@ void Civbuilder::reconfigureEffects() {
         }
     }
     this->df->Effects[853].EffectCommands.push_back(createEC(0, 1811, -1, 110, -0.9));
+
+    // Warrior Monks get what Warrior Priests get from monk techs and bonuses: HP, speed, armor and train time
+    for (Effect &effect : this->df->Effects) {
+        const vector<EffectCommand> commands = effect.EffectCommands;
+        for (EffectCommand command : commands) {
+            const bool isUnitChange = command.Type == 0 || command.Type == 4 || command.Type == 5;
+            if (isUnitChange && command.A == 1811 && (command.C == 0 || command.C == 5 || command.C == 8 || command.C == 101)) {
+                for (int unitID : this->warriorMonkIDs) {
+                    command.A = unitID;
+                    effect.EffectCommands.push_back(command);
+                }
+            }
+        }
+    }
 
     // Make trebuchet things affect all trebuchet units
     this->df->Effects[59].EffectCommands.clear();

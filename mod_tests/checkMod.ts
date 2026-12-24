@@ -6,7 +6,7 @@
 import { BUILDING_TYPE, Civ } from "./civ.ts";
 import type { Dump, Unit } from "./civ.ts";
 import { loadMod } from "./loadMod.ts";
-import type { Mod, ModCiv, TreeNode } from "./loadMod.ts";
+import type { CustomUnit, Mod, ModCiv, TreeNode } from "./loadMod.ts";
 
 export type Problem = { civ: string; check: "tree" | "button" | "graphic" | "value" | "custom unit"; text: string };
 
@@ -98,28 +98,61 @@ function checkValues(units: Unit[]): string[] {
 	});
 }
 
+/** Has to match calculateEliteStats in src/frontend/app/composables/useCustomUU.ts, which the editor shows */
+function eliteStats({ unitType = "infantry", health, attack, meleeArmor, pierceArmor, range }: CustomUnit) {
+	const [healthFactor, moreAttack, moreMelee, morePierce, moreRange] = {
+		infantry: [1.15, 2, 1, 0, 0],
+		cavalry: [1.2, 2, 1, 1, 0],
+		archer: [1.1, 1, 0, 1, 1],
+		siege: [1.25, 3, 0, 1, range > 0 ? 1 : 0],
+	}[unitType];
+	return {
+		health: Math.round(health * healthFactor),
+		attack: attack + moreAttack,
+		meleeArmor: meleeArmor + moreMelee,
+		pierceArmor: pierceArmor + morePierce,
+		range: range + moreRange,
+	};
+}
+
 /** The values that the player entered for a custom unique unit have to be in the dat */
-function checkCustomUnit({ customUnit, uniqueUnit }: ModCiv, dump: Dump, civID: number): string[] {
+function checkCustomUnit({ customUnit, uniqueUnit, eliteUnit }: ModCiv, dump: Dump, civID: number): string[] {
 	if (!customUnit) return [];
-	const unit = dump.civs[civID].units.find(({ id }) => id === uniqueUnit);
-	if (!unit) return [`${customUnit.name} is not in the dat`];
-	const cost = (id: number) => unit.costs.find(({ resource, paid }) => paid && resource === id)?.amount ?? 0;
-	const { food, wood, stone, gold } = customUnit.cost;
-	const values: [string, number, number][] = [
-		["HP", unit.hp, customUnit.health],
-		["attack", Math.max(unit.attacks[MELEE] ?? 0, unit.attacks[PIERCE] ?? 0), customUnit.attack],
-		["melee armor", unit.armors[MELEE], customUnit.meleeArmor],
-		["pierce armor", unit.armors[PIERCE], customUnit.pierceArmor],
-		["reload time", unit.reload, customUnit.attackSpeed],
-		["speed", unit.speed, customUnit.speed],
-		["range", unit.range, customUnit.range],
-		["food cost", cost(0), food],
-		["wood cost", cost(1), wood],
-		["stone cost", cost(2), stone],
-		["gold cost", cost(3), gold],
-		["train time", unit.locations[0]?.time, customUnit.trainTime],
-	];
-	return values.flatMap(([label, actual, wanted]) => (Math.abs(actual - wanted) < 0.001 ? [] : [`${customUnit.name}: ${label} is ${actual} instead of ${wanted}`]));
+	return [false, true].flatMap((isElite) => {
+		const wanted = isElite ? eliteStats(customUnit) : customUnit;
+		const name = isElite ? `Elite ${customUnit.name}` : customUnit.name;
+		const unit = dump.civs[civID].units.find(({ id }) => id === (isElite ? eliteUnit : uniqueUnit));
+		if (!unit) return [`${name} is not in the dat`];
+		const cost = (id: number) => unit.costs.find(({ resource, paid }) => paid && resource === id)?.amount ?? 0;
+		const { food, wood, stone, gold } = customUnit.cost;
+		const values: [string, number, number][] = [
+			["HP", unit.hp, wanted.health],
+			["melee armor", unit.armors[MELEE], wanted.meleeArmor],
+			["pierce armor", unit.armors[PIERCE], wanted.pierceArmor],
+			["reload time", unit.reload, customUnit.attackSpeed],
+			["speed", unit.speed, customUnit.speed],
+			["range", unit.range, wanted.range],
+			["minimum range", unit.minRange, customUnit.minRange ?? 0],
+			["line of sight", unit.lineOfSight, customUnit.lineOfSight ?? 5],
+			["food cost", cost(0), food],
+			["wood cost", cost(1), wood],
+			["stone cost", cost(2), stone],
+			["gold cost", cost(3), gold],
+			["train time", unit.locations[0]?.time, customUnit.trainTime],
+		];
+		const bonuses = new Map<string, number>();
+		for (const { class: armorClass, amount } of customUnit.attackBonuses ?? []) {
+			const key = String(armorClass);
+			bonuses.set(key, (bonuses.get(key) ?? 0) + (isElite ? Math.floor(amount * 1.5) : amount));
+		}
+		// Whether the attack is melee or pierce depends on the base unit, and a bonus can be on top of it
+		const attackWithout = (armorClass: string) => (unit.attacks[armorClass] ?? 0) - (bonuses.get(armorClass) ?? 0);
+		values.push(["attack", Math.max(attackWithout(MELEE), attackWithout(PIERCE)), wanted.attack]);
+		for (const [armorClass, amount] of bonuses) {
+			if (armorClass !== MELEE && armorClass !== PIERCE) values.push([`bonus against class ${armorClass}`, unit.attacks[armorClass] ?? 0, amount]);
+		}
+		return values.flatMap(([label, actual, value]) => (Math.abs(actual - value) < 0.001 ? [] : [`${name}: ${label} is ${actual} instead of ${value}`]));
+	});
 }
 
 export function checkMod({ civs, dump }: Mod): Problem[] {

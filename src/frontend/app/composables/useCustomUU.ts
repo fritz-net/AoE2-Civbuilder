@@ -145,7 +145,7 @@ const ARMOR_CLASS_NAMES: Record<number, string> = {
   // 18 Trees
   19: 'Unique Units', // except turtle shit
   20: 'Siege Weapons',
-  21: 'Buildings', // 'Standard Buildings',
+  21: 'Standard Buildings',
   22: 'Walls & Gates',
   23: 'Gunpowder Units',
   //24: 'Hunted Predator Animals',
@@ -257,6 +257,35 @@ const OLD_BASE_UNITS: Record<string, Record<number, number>> = {
   siege: { 1699: 827, 706: 1258 }
 };
 
+export const MAX_LINE_OF_SIGHT = 15;
+
+const FIELD_NAMES: Record<string, string> = {
+  baseUnit: 'Base unit ID',
+  health: 'Health',
+  attack: 'Attack',
+  meleeArmor: 'Melee armor',
+  pierceArmor: 'Pierce armor',
+  attackSpeed: 'Attack speed',
+  speed: 'Speed',
+  range: 'Range',
+  minRange: 'Minimum range',
+  lineOfSight: 'Line of sight',
+  trainTime: 'Train time',
+  food: 'Food cost',
+  wood: 'Wood cost',
+  stone: 'Stone cost',
+  gold: 'Gold cost'
+};
+
+/** Units don't attack what they can't see. Elite archers and siege units get +1 range. */
+export function getDefaultLineOfSight(range: number): number {
+  return Math.min(Math.max(5, range + 2), MAX_LINE_OF_SIGHT);
+}
+
+export function getTotalCost(cost: ResourceCost): number {
+  return Object.values(cost).reduce((total, amount) => total + Number(amount), 0); // Emptied inputs are ''
+}
+
 export function isCustomUnit(value: unknown): value is CustomUUData {
   return typeof value === 'object' && value !== null && (value as CustomUUData).type === 'custom';
 }
@@ -305,7 +334,7 @@ export function useCustomUU(initialMode: EditorMode = 'demo') {
       minRange: isRangedType ? 1 : 0, // Start with 1 min range for ranged units, 0 for melee
       cost: { ...defaults.cost },
       trainTime: defaults.trainTime,
-      lineOfSight: 5,
+      lineOfSight: getDefaultLineOfSight(defaults.range),
       heroMode: false,
       attackBonuses: bonuses
     };
@@ -314,8 +343,24 @@ export function useCustomUU(initialMode: EditorMode = 'demo') {
   const validateUnit = (unit: CustomUUData): ValidationError[] => {
     const errors: ValidationError[] = [];
 
+    // An emptied input is '' instead of a number. The DAT only has room for whole numbers in the second group.
+    const { attackSpeed, speed, minRange, health, attack, meleeArmor, pierceArmor, range, lineOfSight, trainTime, baseUnit: baseUnitID, cost } = unit;
+    const numbers: Record<string, unknown> = { attackSpeed, speed };
+    const wholeNumbers: Record<string, unknown> = { baseUnit: baseUnitID, health, attack, meleeArmor, pierceArmor, range, minRange, lineOfSight, trainTime, ...cost };
+    unit.attackBonuses.forEach((bonus, index) => { wholeNumbers[`attackBonus${index + 1}`] = bonus.amount; });
+    for (const [field, value] of Object.entries({ ...numbers, ...wholeNumbers })) {
+      const isWhole = field in wholeNumbers;
+      if (isWhole ? !Number.isInteger(value) : !Number.isFinite(value)) {
+        errors.push({
+          field,
+          message: `${FIELD_NAMES[field] ?? `Attack bonus ${field.slice('attackBonus'.length)}`} must be a ${isWhole ? 'whole ' : ''}number`,
+          severity: 'error'
+        });
+      }
+    }
+
     // Name validation
-    if (unit.name.length === 0 || unit.name.length > 30) {
+    if (unit.name.trim().length === 0 || unit.name.length > 30) {
       errors.push({
         field: 'name',
         message: 'Name must be 1-30 characters',
@@ -365,6 +410,30 @@ export function useCustomUU(initialMode: EditorMode = 'demo') {
         field: 'speed',
         message: 'Speed must be between 0.5 and 1.65',
         severity: 'error'
+      });
+    }
+
+    // Attack speed validation
+    if (unit.attackSpeed < 0.8 || unit.attackSpeed > 6) {
+      errors.push({
+        field: 'attackSpeed',
+        message: 'Attack speed must be between 0.8 and 6 seconds',
+        severity: 'error'
+      });
+    }
+
+    // Line of sight validation
+    if (unit.lineOfSight < 3 || unit.lineOfSight > MAX_LINE_OF_SIGHT) {
+      errors.push({
+        field: 'lineOfSight',
+        message: `Line of sight must be between 3 and ${MAX_LINE_OF_SIGHT}`,
+        severity: 'error'
+      });
+    } else if (unit.lineOfSight < unit.range) {
+      errors.push({
+        field: 'lineOfSight',
+        message: 'Line of sight is lower than the range, the unit only attacks what it sees',
+        severity: 'warning'
       });
     }
 
@@ -462,7 +531,15 @@ export function useCustomUU(initialMode: EditorMode = 'demo') {
     }
 
     // Cost validation
-    const totalCost = unit.cost.food + unit.cost.wood + unit.cost.stone + unit.cost.gold;
+    if (Object.values(unit.cost).some(amount => amount < 0)) {
+      errors.push({
+        field: 'cost',
+        message: 'Costs can\'t be negative',
+        severity: 'error'
+      });
+    }
+
+    const totalCost = getTotalCost(unit.cost);
     if (totalCost < 30) {
       errors.push({
         field: 'cost',
@@ -520,6 +597,13 @@ export function useCustomUU(initialMode: EditorMode = 'demo') {
       errors.push({
         field: 'attackBonuses',
         message: `Maximum ${maxBonuses} attack bonuses allowed for ${unit.unitType}`,
+        severity: 'error'
+      });
+    }
+    if (unit.attackBonuses.some(({ amount }) => amount < 1 || amount > 30)) {
+      errors.push({
+        field: 'attackBonuses',
+        message: 'Attack bonuses must be between 1 and 30',
         severity: 'error'
       });
     }

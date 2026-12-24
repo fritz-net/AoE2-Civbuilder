@@ -24,6 +24,10 @@ export type CustomUnit = {
 	attackSpeed: number;
 	speed: number;
 	range: number;
+	minRange?: number;
+	lineOfSight?: number;
+	unitType?: "infantry" | "cavalry" | "archer" | "siege";
+	attackBonuses?: { class: number; amount: number }[];
 	cost: { food: number; wood: number; stone: number; gold: number };
 	trainTime: number;
 };

@@ -47,6 +47,7 @@ class Civbuilder {
 
     int ahosiID = -1;
     int ehosiID = -1;
+    vector<int> warriorMonkIDs;
     int vilspear = -1;
     int vilpike = -1;
     int vilhalb = -1;

@@ -114,7 +114,7 @@ Custom unique units must belong to one of four primary categories. Each category
 | Movement Speed | 0.50 | 1.65 | Below 0.8 is slow, above 1.5 is very fast |
 | Range | 0 | 12 | 0 = melee, 1 = Kamayuk, 4-7 typical for archers |
 | Train Time | 6 | 90 | Under 10 is fast, over 30 is slow |
-| Line of Sight | 3 | 12 | Typical is 5-8 |
+| Line of Sight | 3 | 15 | Starts at range + 2, at least 5. Below the range there is a warning |
 
 ### Special Constraints
 

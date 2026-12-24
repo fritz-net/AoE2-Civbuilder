@@ -233,6 +233,28 @@ test.describe('Custom UU Editor - Civ Builder', () => {
     return presets.presets[0].bonuses[1];
   }
 
+  test('should not build a unit with an emptied field', async ({ page }) => {
+    await openEditor(page);
+    await page.getByTestId('type-button-infantry').click();
+    const status = page.locator('.validation-status');
+    for (const field of ['#attack-speed', '#speed', '#los', '#cost-wood']) {
+      const input = page.locator(field);
+      const value = await input.inputValue();
+      await input.fill('');
+      await expect(status).toHaveText('✗ Invalid');
+      await input.fill(value);
+      await expect(status).toHaveText('✓ Valid');
+    }
+  });
+
+  test('should let units see as far as they shoot', async ({ page }) => {
+    await openEditor(page);
+    await page.getByTestId('type-button-siege').click();
+    await page.locator('.base-unit-option', { hasText: 'Bombard Cannon' }).click();
+    await expect(page.locator('#range')).toHaveValue('12');
+    await expect(page.locator('#los')).toHaveValue('14');
+  });
+
   test('should send the unit with the selected base unit', async ({ page }) => {
     await openEditor(page);
     await page.getByTestId('type-button-cavalry').click();
