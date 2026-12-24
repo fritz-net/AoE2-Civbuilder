@@ -1,5 +1,5 @@
 # --- Stage 1: Build C++ binaries ---
-FROM node:24-trixie AS cpp-build
+FROM node:26-trixie AS cpp-build
 
 # Install build tools for C++ compilation
 RUN apt-get update && \
@@ -17,7 +17,7 @@ RUN dos2unix modding/scripts/build.sh && chmod +x modding/scripts/build.sh
 RUN cd ./modding/ && ./scripts/build.sh
 
 # --- Stage 2: Build Nuxt frontend, its packages are only needed here ---
-FROM node:24-trixie AS frontend-build
+FROM node:26-trixie AS frontend-build
 
 WORKDIR /app
 
@@ -28,7 +28,7 @@ COPY src/ src/
 RUN cd src/frontend && npm run generate
 
 # --- Stage 3: Final image with only what the server needs ---
-FROM node:24-trixie-slim
+FROM node:26-trixie-slim
 
 RUN apt-get update && \
     apt-get upgrade -y && \

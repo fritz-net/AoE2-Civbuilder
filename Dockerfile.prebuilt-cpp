@@ -1,6 +1,6 @@
 # Dockerfile.prebuilt-cpp
 # modding/create-data-mod must be built on the same Debian version, for libjsoncpp
-FROM node:24-trixie
+FROM node:26-trixie
 
 WORKDIR /app
 
