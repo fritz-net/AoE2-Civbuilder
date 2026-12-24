@@ -14,6 +14,7 @@ function createCivilizationsJson(data_json, civilizations_json) {
 	const datIds = loadDatIds(data_json);
 	const civilizations = loadVanillaCivilizations();
 	const civIDs = getModCivIDs();
+	const unitLines = new Map(civilizations.map((civilization) => [civilization.unique_unit_id, civilization.unique_unit_line]));
 
 	for (let i = 0; i < civ.techtree.length; i++) {
 		const civilization = civilizations[civIDs[i]];
@@ -31,6 +32,8 @@ function createCivilizationsJson(data_json, civilizations_json) {
 			civilization.unique_unit_id = uniqueUnit.base.id;
 			civilization.elite_unique_unit_id = uniqueUnit.elite.id;
 			civilization.unique_unit_upgrade_id = uniqueUnit.eliteTech;
+			// Units that are created for the mod have no line in the game, so the civ keeps its old one
+			civilization.unique_unit_line = unitLines.get(uniqueUnit.base.id) ?? civilization.unique_unit_line;
 			civilization.unique_unit_string_ids = [{ name, description: name + 21000 }];
 		}
 		if (castletech?.length) {

@@ -624,6 +624,18 @@ void ButtonLayout::apply() {
     this->df->Techs.push_back(tech);
 }
 
+void ButtonLayout::hideUnits(const set<int> &unitIDs) {
+    for (int id : unitIDs) {
+        if (this->units.count(id) || this->uniqueUnits.count(id)) {
+            continue;
+        }
+        // Every civ has its own copy of the unit, so the others can still train it
+        for (auto &location : this->df->Civs[this->civID].Units[id].Creatable.TrainLocations) {
+            location.LocationID = -1;
+        }
+    }
+}
+
 Json::Value ButtonLayout::toJson() const {
     const Civ &civ = this->df->Civs[this->civID];
     Json::Value result(Json::arrayValue);

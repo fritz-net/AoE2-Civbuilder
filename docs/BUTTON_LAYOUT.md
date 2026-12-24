@@ -29,6 +29,7 @@ All units of an upgrade line stay on one button, otherwise the unit is gone afte
 - Units belong to a civ in the dat, so they are changed there.
 - Techs are shared by all civs. They are moved for one civ with effect commands (type 8, attribute 5 for the button and 11 for the hotkey), the same way the game does it for the Mapuche.
 - The game's own "[FTT] Move ..." techs are disabled for created civs, because they would move units again.
+- The game shows the unique unit of the replaced civ as a dark button in the Castle, so it is taken out of the Castle for that civ.
 
 ## Choosing buttons
 

@@ -224,6 +224,46 @@ describe("Button layout", () => {
     expect(barracksUnit.train_locations[0].hotkey_id).toBeGreaterThan(16000);
   });
 
+  test("hides the unique unit of the replaced civ", () => {
+    // The civs replace Britons (Longbowman) and Franks (Throwing Axeman)
+    run([
+      {
+        tree: FULL_TREE,
+        uu: 8, // War Elephant
+        buttons: [{ building: CASTLE, unit: "unique", button: 4 }],
+      },
+      { tree: FULL_TREE, uu: 0 }, // Longbowman
+    ]);
+    const castleUnits = (civ) => {
+      const info = path.join(dir, "hidden.json");
+      execFileSync(extractDatInfo, [path.join(dir, "out.dat"), info, "", civ], {
+        stdio: "ignore",
+      });
+      return JSON.parse(fs.readFileSync(info, "utf8"))
+        .units.filter(({ train_locations = [] }) =>
+          train_locations.some(({ unit_id }) => unit_id === CASTLE),
+        )
+        .map(({ id }) => id);
+    };
+    const [LONGBOWMAN, ELITE_LONGBOWMAN] = [8, 530];
+    const [AXEMAN, ELITE_AXEMAN] = [281, 531];
+    const [WAR_ELEPHANT, ELITE_WAR_ELEPHANT] = [239, 558];
+
+    const britons = castleUnits(1);
+    expect(britons).toEqual(
+      expect.arrayContaining([WAR_ELEPHANT, ELITE_WAR_ELEPHANT]),
+    );
+    expect(britons).not.toContain(LONGBOWMAN);
+    expect(britons).not.toContain(ELITE_LONGBOWMAN);
+
+    const franks = castleUnits(2);
+    expect(franks).toEqual(
+      expect.arrayContaining([LONGBOWMAN, ELITE_LONGBOWMAN]),
+    );
+    expect(franks).not.toContain(AXEMAN);
+    expect(franks).not.toContain(ELITE_AXEMAN);
+  });
+
   test("only uses hotkeys whose key is certain", () => {
     const [civ] = layout({ tree: FULL_TREE });
     const moved = civ.flatMap((building) =>

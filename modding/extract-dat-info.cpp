@@ -61,8 +61,8 @@ map<int, string> loadStrings(const string& stringsPath) {
 
 int main(int argc, char **argv) {
   // Check arguments
-  if (argc < 3 || argc > 4) {
-    cerr << "Usage: " << argv[0] << " <input_dat_file> <output_json_file> [strings_json_file]" << endl;
+  if (argc < 3 || argc > 5) {
+    cerr << "Usage: " << argv[0] << " <input_dat_file> <output_json_file> [strings_json_file] [civ_id]" << endl;
     cerr << "Example: " << argv[0] << " ../public/vanillaFiles/empires2_x2_p1.dat output.json" << endl;
     cerr << "Example: " << argv[0] << " ../public/vanillaFiles/empires2_x2_p1.dat output.json ../public/aoe2techtree/data/locales/en/strings.json" << endl;
     return 1;
@@ -70,7 +70,7 @@ int main(int argc, char **argv) {
 
   // Load strings if provided
   map<int, string> strings;
-  if (argc == 4) {
+  if (argc >= 4 && string(argv[3]) != "") {
     strings = loadStrings(argv[3]);
   }
 
@@ -98,13 +98,14 @@ int main(int argc, char **argv) {
   root["metadata"]["compilation_date"] = __DATE__;
   root["metadata"]["has_display_names"] = !strings.empty();
 
-  // Extract units from Civ[0] (Gaia/template civ)
+  // Extract units from Civ[0] (Gaia/template civ) unless another one is given
   // This contains all available units in the game
-  if (df->Civs.size() > 0) {
+  const size_t civID = argc == 5 ? stoul(argv[4]) : 0;
+  if (df->Civs.size() > civID) {
     Value unitsArray(Json::arrayValue);
     
-    for (size_t i = 0; i < df->Civs[0].Units.size(); i++) {
-      Unit &unit = df->Civs[0].Units[i];
+    for (size_t i = 0; i < df->Civs[civID].Units.size(); i++) {
+      Unit &unit = df->Civs[civID].Units[i];
       
       // Skip invalid/placeholder units
       // Negative IDs indicate unused unit slots in the DAT file structure

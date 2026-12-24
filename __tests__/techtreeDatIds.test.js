@@ -105,6 +105,8 @@ describe('Techtree IDs from the dat', () => {
     const vanilla = JSON.parse(fs.readFileSync(path.join(projectRoot, 'public', 'vanillaFiles', 'civilizations.json'), 'utf8')).civilization_list;
     expect(civilizations.map((civ) => civ.internal_name)).toEqual(vanilla.map((civ) => civ.internal_name));
     expect(civilizations[1].unique_unit_id).toBe(ids[0].uniqueUnit.base.id);
+    // The Teutons slot has the Throwing Axeman of the Franks
+    expect(civilizations[4].unique_unit_line).toBe(vanilla[2].unique_unit_line);
     expect(civilizations[8]).toEqual(vanilla[8]);
   });
 });

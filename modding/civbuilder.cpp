@@ -1150,6 +1150,24 @@ void Civbuilder::restoreUniqueTechRequirements() {
 void Civbuilder::setupData() {
     this->restoreUniqueTechRequirements();
 
+    // Units that only one civ can upgrade. Not all of them are in uuTechIDs, for example the Centurion
+    for (const Tech &tech : this->df->Techs) {
+        if (tech.Civ <= 0 || tech.Civ >= (int)this->df->Civs.size() || tech.EffectID < 0) {
+            continue;
+        }
+        const vector<Unit> &units = this->df->Civs[tech.Civ].Units;
+        for (const EffectCommand &ec : this->df->Effects[tech.EffectID].EffectCommands) {
+            if (ec.Type != 3 || ec.A < 0 || ec.B < 0) {
+                continue;
+            }
+            const auto &locations = units[ec.A].Creatable.TrainLocations;
+            // Castle, Krepost and Donjon
+            if (any_of(locations.begin(), locations.end(), [](const auto &l) { return l.LocationID == 82 || l.LocationID == 1251 || l.LocationID == 1665; })) {
+                this->vanillaUniqueUnits[tech.Civ].insert({ec.A, ec.B});
+            }
+        }
+    }
+
     // Deactivate all civ bonuses tied to techs
     for (Tech &tech : this->df->Techs) {
         if (tech.Civ != -1 && !isChroniclesCiv(tech.Civ)) {
@@ -6463,6 +6481,7 @@ void Civbuilder::assignButtons() {
         ButtonLayout layout(this->df, this->hotkeys, getCivID(i), this->config["button_layout"][i], uniqueUnits, {UNIT_CONDOTTIERO_1, UNIT_GENITOUR},
                             this->numOriginalUnits, this->numOriginalTechs);
         layout.resolve();
+        layout.hideUnits(this->vanillaUniqueUnits[getCivID(i)]);
         this->buttonLayouts.append(layout.toJson());
     }
 }

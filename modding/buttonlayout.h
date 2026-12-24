@@ -84,6 +84,8 @@ class ButtonLayout {
     ButtonLayout(genie::DatFile *df, const GridHotkeys &hotkeys, int civID, const Json::Value &pins, std::set<int> uniqueUnits, std::vector<int> teamUnits,
                  int numOriginalUnits, int numOriginalTechs);
     void resolve();
+    // Takes units the civ can't train out of their buildings. The game shows the unique unit of the replaced civ in the Castle otherwise
+    void hideUnits(const std::set<int> &unitIDs);
     // The buttons of all buildings that train units, for the preview in the builder
     Json::Value toJson() const;
 };

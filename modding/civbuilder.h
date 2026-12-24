@@ -38,6 +38,8 @@ class Civbuilder {
    private:
     map<int, vector<int>> civBonuses;
     map<int, pair<int, int>> uuTechIDs;
+    // The unique units each civ has in the game
+    map<int, set<int>> vanillaUniqueUnits;
     map<int, int> castleUniqueTechIDs;
     map<int, int> impUniqueTechIDs;
     map<int, int> teamBonuses;
