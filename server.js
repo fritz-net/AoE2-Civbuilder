@@ -7,8 +7,6 @@ const parser = require("body-parser");
 const app = (module.exports = require("express")());
 const path = require("path");
 const icons = require("./process_mod/random/random_icon.js");
-const zip = require("express-easy-zip");
-const cookieParser = require("cookie-parser");
 const process = require("process");
 
 const makejson = require("./process_mod/random/random_json.js");
@@ -23,6 +21,8 @@ const { integrateNuxt } = require("./nuxt-integration.js");
 const { BONUS_INDEX } = require("./src/shared/bonusConstants.js");
 const { generateModFilename, generateModFilenameNoExt } = require("./process_mod/modFilename.js");
 const modFiles = require("./process_mod/modFiles.ts");
+const { ModQueue } = require("./process_mod/modQueue.js");
+const { isValidId, isValidPlayerNumber, normalizeFlagPalette, findCivsError, findDraftSettingsError } = require("./process_mod/requestValidation.js");
 
 console.log("Starting server...");
 
@@ -39,6 +39,9 @@ const port = 4000;
 const disableCustomUUBuild = process.env.DISABLE_CUSTOM_UU_BUILD === 'true';
 const disableCustomUUDraft = process.env.DISABLE_CUSTOM_UU_DRAFT === 'true';
 
+// Requests above the limit wait, and are rejected when too many are waiting. Finished drafts always wait.
+const modQueue = new ModQueue(Math.max(parseInt(process.env.MAX_PARALLEL_MODS, 10) || 2, 1), 20);
+
 console.log("running with hostname:", hostname);
 console.log("route subdir:", routeSubdir);
 console.log("temp directory:", tempdir);
@@ -50,6 +53,16 @@ if (!fs.existsSync(tempdir)) {
 
 	// Ensure drafts directory exists
 	fs.mkdirSync(`${tempdir}/drafts`, { recursive: true });
+}
+
+// Mounted volumes can belong to another user than the server runs as
+const modsDir = path.join(__dirname, "modding", "requested_mods");
+try {
+	fs.mkdirSync(modsDir, { recursive: true });
+	fs.accessSync(modsDir, fs.constants.W_OK);
+} catch (error) {
+	console.error(`Can't write to ${modsDir}, change its owner to the user of the server (uid ${process.getuid?.()}):`, error.message);
+	process.exit(1);
 }
 
 app.set("view engine", "pug");
@@ -156,9 +169,6 @@ if (routeSubdir !== "/") {
 	console.log(`[API] Routes and static files available at both ${routeSubdir} and / (for Vue UI)`);
 }
 
-app.use(zip());
-app.use(cookieParser());
-
 // Integrate Vue3/Nuxt4 frontend at /v2 routes
 integrateNuxt(app);
 
@@ -173,6 +183,11 @@ function retrieveCookies(header) {
 }
 
 const createDraft = (req, res, next) => {
+	const settingsError = findDraftSettingsError(req.body);
+	if (settingsError) {
+		return res.status(400).json({ error: settingsError });
+	}
+
 	let uniqueID = false;
 	let id;
 	while (uniqueID == false) {
@@ -310,6 +325,10 @@ const checkCookies = (req, res, next) => {
 };
 
 const authenticateDraft = (req, res, next) => {
+	if (!isValidId(req.params.id)) {
+		req.authenticated = 0;
+		return next();
+	}
 	if (req.authenticated == -1) {
 		return next();
 	}
@@ -321,7 +340,7 @@ const authenticateDraft = (req, res, next) => {
 };
 
 function getDraft(id) {
-	if (!fs.existsSync(`${tempdir}/drafts/${id}.json`)) {
+	if (!isValidId(id) || !fs.existsSync(`${tempdir}/drafts/${id}.json`)) {
 		return -1;
 	}
 	let data = fs.readFileSync(`${tempdir}/drafts/${id}.json`);
@@ -336,7 +355,7 @@ const setID = (req, res, next) => {
 
 //Check if there's room in the lobby for another player
 const checkSpace = (req, res, next) => {
-	if (req.authenticated == -1) {
+	if (req.authenticated != 1) {
 		return next();
 	}
 	if (!fs.existsSync(`${tempdir}/drafts/${req.body.draftID}.json`)) {
@@ -427,11 +446,50 @@ function reshuffleCards(draft) {
 // and is not safe for concurrent requests.
 
 // Makes errors of async middleware reach the express error handler instead of crashing the server
-const asyncStep = (step) => (req, res, next) => {
+const asyncStep = (step) => (req, res, next) =>
 	step(req, res, next).catch((error) => {
 		console.error(`[${req.body.seed}]: Mod creation failed:`, error);
 		next(error);
 	});
+
+/** Runs the steps one after another. Returns false if a step sent a response instead of calling next. */
+async function runSteps(steps, req, res) {
+	for (const step of steps) {
+		let continued = false;
+		let stepError;
+		await step(req, res, (error) => {
+			continued = true;
+			stepError = error;
+		});
+		if (stepError) throw stepError;
+		if (!continued) return false;
+	}
+	return true;
+}
+
+/** Creates the mod of a request when it is its turn, and removes the unfinished files if that fails */
+const createMod = (...steps) => async (req, res, next) => {
+	const seed = req.body.seed;
+	if (!isValidId(seed)) {
+		return res.status(400).json({ error: "Invalid seed" });
+	}
+	if (modQueue.isFull()) {
+		return res.status(503).set("Retry-After", "60").json({ error: "Too many mods are being created, try again later" });
+	}
+	try {
+		const created = await modQueue.run(seed, async () => {
+			let success = false;
+			try {
+				success = await runSteps(steps, req, res);
+			} finally {
+				if (!success) await modFiles.removeModFolder(seed);
+			}
+			return success;
+		});
+		if (created) next();
+	} catch (error) {
+		next(error);
+	}
 };
 
 const validateCustomUU = (req, res, next) => {
@@ -701,14 +759,16 @@ const writeIconsJson = asyncStep(async (req, res, next) => {
 		return res.status(400).json({ error: 'Invalid presets JSON or missing presets array' });
 	}
 	var civs = raw_presets["presets"];
+	const civsError = findCivsError(civs);
+	if (civsError) {
+		return res.status(400).json({ error: civsError });
+	}
 	//Create Civ Icons
 	var blankOthers = false;
 	for (var i = 0; i < civs.length; i++) {
 		var civName = nameArr[i];
 		// Ensure flag_palette exists with default values if missing
-		if (!civs[i]["flag_palette"] || !Array.isArray(civs[i]["flag_palette"]) || civs[i]["flag_palette"].length < 8) {
-			civs[i]["flag_palette"] = [3, 4, 5, 6, 7, 3, 3, 3]; // Default flag palette
-		}
+		civs[i]["flag_palette"] = normalizeFlagPalette(civs[i]["flag_palette"], true);
 		if (civs[i]["flag_palette"][0] == -1) {
 			//Secret password unlocked a vanilla flag
 			const ui = `./modding/requested_mods/${req.body.seed}/${req.body.seed}-ui/widgetui/textures`;
@@ -974,13 +1034,13 @@ router.get("/build", function (req, res) {
 	// res.sendFile(__dirname + "/public/html/donation.html");
 });
 
-router.post("/random", createModFolder, createCivIcons, copyCivIcons, generateJson, writeNames, copyNames, addVoiceFiles, writeUUIcons, writeDatFile, writeCivilizations, writeTechTree, writeAIFiles, zipModFolder, (req, res) => {
+router.post("/random", createMod(createModFolder, createCivIcons, copyCivIcons, generateJson, writeNames, copyNames, addVoiceFiles, writeUUIcons, writeDatFile, writeCivilizations, writeTechTree, writeAIFiles, zipModFolder), (req, res) => {
 	console.log(`[${req.body.seed}]: Completed generation!`);
 	const filename = req.modFilename || req.body.seed;
 	res.download(__dirname + "/modding/requested_mods/" + filename + ".zip");
 });
 
-router.post("/create", validateCustomUU, createModFolder, writeIconsJson, writeNames, copyNames, addVoiceFiles, writeUUIcons, writeDatFile, writeCivilizations, writeTechTree, writeAIFiles, zipModFolder, (req, res) => {
+router.post("/create", validateCustomUU, createMod(createModFolder, writeIconsJson, writeNames, copyNames, addVoiceFiles, writeUUIcons, writeDatFile, writeCivilizations, writeTechTree, writeAIFiles, zipModFolder), (req, res) => {
 	console.log(`[${req.body.seed}]: Completed generation!`);
 	const filename = req.modFilename || req.body.seed;
 	res.download(__dirname + "/modding/requested_mods/" + filename + ".zip");
@@ -1004,7 +1064,7 @@ router.get("/view", function (req, res) {
 });
 
 router.post("/view", (req, res) => {
-	res.sendFile(__dirname + "/public/html/view.html", req.body.civ);
+	res.sendFile(__dirname + "/public/html/view.html");
 });
 
 router.get("/edit", function (req, res) {
@@ -1012,7 +1072,7 @@ router.get("/edit", function (req, res) {
 });
 
 router.post("/edit", (req, res) => {
-	res.sendFile(__dirname + "/public/html/edit.html", req.body.civ);
+	res.sendFile(__dirname + "/public/html/edit.html");
 });
 
 router.get("/draft/host/:id", checkCookies, authenticateDraft, function (req, res) {
@@ -1080,7 +1140,10 @@ router.get("/api/draft/:id", checkCookies, authenticateDraft, function (req, res
 router.post("/download", (req, res) => {
 	// Try to load draft to get the stored filename
 	const draft = getDraft(req.body.draftID);
-	const filename = (draft && draft.modFilename) ? draft.modFilename : req.body.draftID;
+	if (draft === -1) {
+		return res.status(404).json({ error: "Draft does not exist" });
+	}
+	const filename = draft.modFilename ? draft.modFilename : req.body.draftID;
 	res.download(__dirname + "/modding/requested_mods/" + filename + ".zip");
 });
 
@@ -1239,6 +1302,7 @@ async function createDraftMod(draft) {
 	//Create Civ Icons
 	for (var i = 0; i < numPlayers; i++) {
 		var civName = nameArr[i];
+		draft["players"][i]["flag_palette"] = normalizeFlagPalette(draft["players"][i]["flag_palette"], false);
 		var seed = [[colours[draft["players"][i]["flag_palette"][0]], colours[draft["players"][i]["flag_palette"][1]], colours[draft["players"][i]["flag_palette"][2]], colours[draft["players"][i]["flag_palette"][3]], colours[draft["players"][i]["flag_palette"][4]]], draft["players"][i]["flag_palette"][5], draft["players"][i]["flag_palette"][6]];
 		var symbol = draft["players"][i]["flag_palette"][7] - 1;
 		if (civName == "berber" || civName == "inca") { // TODO why do we have this here? both branches have exactly the same code
@@ -1435,8 +1499,32 @@ async function createDraftMod(draft) {
 	return newFilename;
 }
 
+// Socket events with the player number as second argument
+const playerEvents = ["toggle ready", "update civ info", "update tree", "update tree progress", "submit custom uu", "update custom uu"];
+
+/** Checks the ids of all messages, and logs errors of the handlers instead of stopping the server */
+function checkedSocket(socket) {
+	return {
+		id: socket.id,
+		join: (room) => socket.join(room),
+		on: (event, handler) =>
+			socket.on(event, (roomID, ...args) => {
+				if (!isValidId(roomID) || (playerEvents.includes(event) && !isValidPlayerNumber(args[0]))) {
+					console.log(`Ignoring "${event}" with invalid room or player`);
+					return;
+				}
+				try {
+					handler(roomID, ...args);
+				} catch (error) {
+					console.error(`[${roomID}]: Error in "${event}":`, error);
+				}
+			}),
+	};
+}
+
 function draftIO(io) {
-	io.on("connection", function (socket) {
+	io.on("connection", function (rawSocket) {
+		const socket = checkedSocket(rawSocket);
 		socket.on("join room", (roomID) => {
 			socket.join(roomID);
 		});
@@ -1648,6 +1736,11 @@ function draftIO(io) {
 				return;
 			}
 			
+			// The mod is created once, after the last player has finished the tech tree
+			if (draft["gamestate"]["phase"] !== 3) {
+				return;
+			}
+
 			var numPlayers = draft["preset"]["slots"];
 
 			draft["players"][playerNumber]["tree"] = tree;
@@ -1665,7 +1758,13 @@ function draftIO(io) {
 				fs.writeFileSync(`${tempdir}/drafts/${draft["id"]}.json`, JSON.stringify(draft, null, 2));
 				io.in(roomID).emit("set gamestate", draft);
 
-				createDraftMod(draft)
+				modQueue
+					.run(draft["id"], () =>
+						createDraftMod(draft).catch(async (error) => {
+							await modFiles.removeModFolder(draft["id"]);
+							throw error;
+						})
+					)
 					.then((modFilename) => {
 						draft["modFilename"] = modFilename; // Store filename in draft for download
 						draft["gamestate"]["phase"] = 6;
@@ -1706,6 +1805,11 @@ function draftIO(io) {
 			if (!draft || draft === -1) {
 				console.log(`Draft not found: ${roomID}`);
 				io.to(socket.id).emit("draft not found", roomID);
+				return;
+			}
+
+			if (!Number.isInteger(pick)) {
+				console.log(`Invalid pick in draft ${roomID}`);
 				return;
 			}
 
@@ -1793,7 +1897,7 @@ function draftIO(io) {
 		// Timer control - pause (host only)
 		socket.on("pause timer", (roomID) => {
 			let draft = getDraft(roomID);
-			if (!draft || !draft["preset"]["timer_enabled"]) return;
+			if (draft === -1 || !draft["preset"]["timer_enabled"]) return;
 			
 			// Update timer before pausing to save current state
 			updateTimerRemaining(draft);
@@ -1806,7 +1910,7 @@ function draftIO(io) {
 		// Timer control - resume (host only)
 		socket.on("resume timer", (roomID) => {
 			let draft = getDraft(roomID);
-			if (!draft || !draft["preset"]["timer_enabled"]) return;
+			if (draft === -1 || !draft["preset"]["timer_enabled"]) return;
 			
 			draft["gamestate"]["timer_paused"] = false;
 			draft["gamestate"]["timer_last_update"] = Date.now();
@@ -1817,7 +1921,7 @@ function draftIO(io) {
 		// Get timer sync - lightweight update for timer only
 		socket.on("sync timer", (roomID) => {
 			let draft = getDraft(roomID);
-			if (!draft || !draft["preset"]["timer_enabled"]) return;
+			if (draft === -1 || !draft["preset"]["timer_enabled"]) return;
 			
 			updateTimerRemaining(draft);
 			
@@ -1869,7 +1973,7 @@ function draftIO(io) {
 		// Timer expired - make random selection
 		socket.on("timer expired", (roomID, client_turn) => {
 			let draft = getDraft(roomID);
-			if (!draft || !draft["preset"]["timer_enabled"]) return;
+			if (draft === -1 || !draft["preset"]["timer_enabled"]) return;
 			
 			// Only process if it's the correct turn (prevent duplicate processing)
 			if (client_turn !== draft["gamestate"]["turn"]) {
