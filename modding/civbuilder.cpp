@@ -6709,7 +6709,7 @@ void Civbuilder::assignUniqueUnits() {
         // If no custom UU, use regular UU from techtree
         if (!hasCustomUU) {
             int uniqueUnit = this->config["techtree"][i][0].asInt();
-            if (uniqueUnit > 0) {
+            if (uniqueUnit >= 0) {
                 // Make unique unit available
                 allocateTech(this->df, this->uuTechIDs[uniqueUnit].first, getCivID(i));
                 // Give them elite upgrade
