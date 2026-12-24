@@ -94,13 +94,19 @@ describe('Strings and requirements of the units and techs in the dat', () => {
       expect(seen.has(name)).toBe(false);
       seen.add(name);
       expect(strings.get(elite.language_dll_creation)).toBe(`Create ${name}`);
-      expect(strings.get(elite.language_dll_name + 21000)).toContain(`<b>${name}<b>`);
+      expect(strings.get(elite.language_dll_name + 21000)).toContain(`Create <b>${name}<b> (<cost>)`);
       expect(strings.get(upgrade.language_dll_name)).toBe(name);
       expect(strings.get(upgrade.language_dll_description)).toBe(`Upgrade to ${name}`);
-      expect(strings.get(upgrade.language_dll_name + 21000)).toContain(`<b>${name}<b>`);
+      expect(strings.get(upgrade.language_dll_name + 21000)).toContain(`Upgrade to <b>${name}<b> (<cost>)`);
       const base = units.get(uniqueUnit.base.id);
       expect(base.language_dll_creation).toBe(base.language_dll_name + 1000);
       expect(inGame(base.language_dll_name) && inGame(base.language_dll_creation)).toBe(true);
+      // Some base units keep the name that the game has for them
+      const baseName = strings.get(base.language_dll_name);
+      if (baseName) {
+        expect(strings.get(base.language_dll_creation)).toBe(`Create ${baseName}`);
+        expect(strings.get(base.language_dll_name + 21000)).toContain(`Create <b>${baseName}<b> (<cost>)`);
+      }
     });
     expect(seen.size).toBeGreaterThan(30);
   });
