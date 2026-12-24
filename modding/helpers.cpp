@@ -27,6 +27,15 @@ EffectCommand createEC(int type, int A, int B, int C, float D) {
     return effect_command;
 }
 
+void addMissingEC(vector<EffectCommand> &commands, const EffectCommand &command) {
+    for (const EffectCommand &ec : commands) {
+        if (ec.Type == command.Type && ec.A == command.A && ec.B == command.B && ec.C == command.C && ec.D == command.D) {
+            return;
+        }
+    }
+    commands.push_back(command);
+}
+
 // Helper function to safely extract integer from JSON value that could be array or scalar
 int getJsonInt(const Json::Value& value, int index) {
     // Handle negative index
@@ -140,8 +149,22 @@ void recalculateTechDiscounts(DatFile *df) {
             effect.EffectCommands.clear();
             for (int i = 0; i < df->Techs.size(); i++) {
                 if ((getResearchLocation(df->Techs[i]) == 562) || (getResearchLocation(df->Techs[i]) == 68) || (getResearchLocation(df->Techs[i]) == 584) ||
-                    (getResearchLocation(df->Techs[i]) == 84) || (i == 65)) {
+                    (getResearchLocation(df->Techs[i]) == 84) || (i == 65) || (i == 213) || (i == 249)) {
                     effect.EffectCommands.push_back(createEC(8, i, 13, -1, 0.66667));
+                }
+            }
+        } else if (effect.Name == "C-Bonus, Barracks + Range tech discount") {
+            effect.EffectCommands.clear();
+            for (int i = 0; i < df->Techs.size(); i++) {
+                if ((getResearchLocation(df->Techs[i]) == 12) || (getResearchLocation(df->Techs[i]) == 87)) {
+                    effect.EffectCommands.push_back(createEC(101, i, 0, 2, 0.5));
+                }
+            }
+        } else if (effect.Name == "C-Bonus, Barracks & Siege Workshop upgrades no gold") {
+            effect.EffectCommands.clear();
+            for (int i = 0; i < df->Techs.size(); i++) {
+                if ((getResearchLocation(df->Techs[i]) == 12) || (getResearchLocation(df->Techs[i]) == 49)) {
+                    effect.EffectCommands.push_back(createEC(101, i, 3, 2, 0.34));
                 }
             }
         } else if (effect.Name == "C-Bonus, Feudal cost -25%") {

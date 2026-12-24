@@ -150,7 +150,7 @@ void Civbuilder::initialize() {
     this->unitClasses["footArcher"] = {UNIT_ARCHER, UNIT_LONGBOWMAN, UNIT_CROSSBOWMAN, UNIT_CHU_KO_NU, UNIT_SLINGER, UNIT_ARBALESTER, UNIT_ELITE_LONGBOWMAN, UNIT_ELITE_CHU_KO_NU,
                                    UNIT_PLUMED_ARCHER, UNIT_ELITE_PLUMED_ARCHER, UNIT_GENOESE_CROSSBOWMAN, UNIT_ELITE_GENOESE_CROSSBOWMAN, UNIT_RATTAN_ARCHER, UNIT_ELITE_RATTAN_ARCHER, UNIT_COMPOSITE_BOWMAN, UNIT_ELITE_COMPOSITE_BOWMAN,
                                    UNIT_FIRE_ARCHER, UNIT_ELITE_FIRE_ARCHER, UNIT_BLACKWOOD_ARCHER, UNIT_ELITE_BLACKWOOD_ARCHER};
-    this->unitClasses["archerLine"] = {UNIT_ARCHER, UNIT_LONGBOWMAN, UNIT_ARBALESTER};
+    this->unitClasses["archerLine"] = {UNIT_ARCHER, UNIT_CROSSBOWMAN, UNIT_ARBALESTER};
     this->unitClasses["spear"] = {UNIT_SPEARMAN, UNIT_PIKEMAN, UNIT_HALBERDIER, UNIT_SPEARMAN_1, UNIT_PIKEMAN_1, UNIT_HALBERDIER_1};
     this->unitClasses["skirmisher"] = {UNIT_ELITE_SKIRMISHER, UNIT_SKIRMISHER, UNIT_IMPERIAL_SKIRMISHER, UNIT_GENIT, UNIT_GENITX, UNIT_GENITOUR, UNIT_ELITE_GENITOUR,
                                    UNIT_GUECHA_WARRIOR, UNIT_ELITE_GUECHA_WARRIOR};
@@ -2746,8 +2746,8 @@ void Civbuilder::createNewUnits() {
     attack0.Amount = 0;
     attack0.Class = 3;
     unit::AttackOrArmor attack1 = unit::AttackOrArmor();
-    attack0.Amount = 0;
-    attack0.Class = 11;
+    attack1.Amount = 0;
+    attack1.Class = 11;
     for (Civ &civ : this->df->Civs) {
         for (int i = 0; i < siegeTowers.size(); i++) {
             civ.Units[siegeTowers[i]].Type50.MaxRange = 8;
@@ -4317,8 +4317,14 @@ void Civbuilder::createCivBonuses() {
         TECH_C_BONUS_PLUS_40_PERCENT_CAV_BONUS_DAMAGE
     };
 
-    // Garrison fishing ships
+    // Garrison fishing ships: every civ can do this since DAT 8.9, so the bonus also gives more space
     this->civBonuses[CIV_BONUS_297_CAN_GARRISON_DOCKS_WITH_FISHING_SHIPS] = {TECH_C_BONUS_DOCKS_GARRISON};
+    e.EffectCommands.clear();
+    for (int dock : docks) {
+        e.EffectCommands.push_back(createEC(4, dock, -1, 2, 10));
+    }
+    e.EffectCommands.push_back(createEC(4, UNIT_HARBOR, -1, 2, 10));
+    this->createCivBonus(CIV_BONUS_297_CAN_GARRISON_DOCKS_WITH_FISHING_SHIPS, e, "C-Bonus, Docks +10 garrison space");
 
     // Thirisadai
     this->civBonuses[CIV_BONUS_298_CAN_TRAIN_THIRISADAI_IN_DOCKS] = {TECH_THIRISADAI_MAKE_AVAIL};
@@ -4345,14 +4351,7 @@ void Civbuilder::createCivBonuses() {
     };
 
     // Galleys and Dromons armor
-    e.EffectCommands.clear();
-    e.EffectCommands.push_back(createEC(4, 21, -1, 8, amountTypetoD(1, 3)));
-    e.EffectCommands.push_back(createEC(4, 21, -1, 8, amountTypetoD(1, 4)));
-    e.EffectCommands.push_back(createEC(4, 442, -1, 8, amountTypetoD(2, 3)));
-    e.EffectCommands.push_back(createEC(4, 442, -1, 8, amountTypetoD(2, 4)));
-    e.EffectCommands.push_back(createEC(4, 1795, -1, 8, amountTypetoD(2, 3)));
-    e.EffectCommands.push_back(createEC(4, 1795, -1, 8, amountTypetoD(2, 4)));
-    this->createCivBonus(CIV_BONUS_302_NAVY_ARMOR, e, "C-Bonus, Navy armor");
+    this->civBonuses[CIV_BONUS_302_NAVY_ARMOR] = {TECH_C_BONUS_NAVY_ARMOR};
 
     // Battle Elephants +1/+1P armor
     this->civBonuses[CIV_BONUS_303_ELEPHANT_UNITS_1_1P_ARMOR] = {TECH_C_BONUS_BATTLE_ELEPHANT_ARMOR};
@@ -4550,7 +4549,7 @@ void Civbuilder::createCivBonuses() {
     t.Civ = 99;
     t.EffectID = meleeAttack1;
     this->df->Techs.push_back(t);
-    techIDs.push_back((int)(this->df->Techs.size() - 1));
+    this->doubledMeleeBonusDamage.push_back((int)(this->df->Techs.size() - 1));
 
     t = Tech();
     t.Name = "Double iron casting gives bonus damage";
@@ -4559,7 +4558,7 @@ void Civbuilder::createCivBonuses() {
     t.Civ = 99;
     t.EffectID = meleeAttack1;
     this->df->Techs.push_back(t);
-    techIDs.push_back((int)(this->df->Techs.size() - 1));
+    this->doubledMeleeBonusDamage.push_back((int)(this->df->Techs.size() - 1));
 
     t = Tech();
     t.Name = "Double blast furnace gives bonus damage";
@@ -4568,7 +4567,7 @@ void Civbuilder::createCivBonuses() {
     t.Civ = 99;
     t.EffectID = meleeAttack2;
     this->df->Techs.push_back(t);
-    techIDs.push_back((int)(this->df->Techs.size() - 1));
+    this->doubledMeleeBonusDamage.push_back((int)(this->df->Techs.size() - 1));
 
     // Ranged attack
     e.EffectCommands.clear();
@@ -5537,6 +5536,7 @@ void Civbuilder::createTeamBonuses() {
     for (int i = 0; i < docks.size(); i++) {
         e.EffectCommands.push_back(createEC(5, docks[i], -1, 13, 1.2));
     }
+    e.EffectCommands.push_back(createEC(5, UNIT_HARBOR, -1, 13, 1.2));
     this->createTeamBonus(57, e, "Docks +20% work rate");
 
     // Monasteries 3x HP
@@ -5735,6 +5735,8 @@ void Civbuilder::reconfigureEffects() {
     giveUnitsNewBonus(this->df, this->unitClasses["lightCav"], 22);
     giveUnitsNewBonus(this->df, this->unitClasses["lightCav"], 26);
     giveUnitsNewBonus(this->df, {82, 1251}, 11);
+    giveUnitsNewBonus(this->df, {82, 1251}, 1);
+    giveUnitsNewBonus(this->df, this->unitClasses["gunpowder"], 11);
     giveUnitsNewBonus(this->df, {236}, 17);
     giveClassNewBonus(this->df, 52, 8);
     giveUnitsNewBonus(this->df, this->unitClasses["lightCav"], 23);
@@ -6083,10 +6085,17 @@ void Civbuilder::reconfigureEffects() {
     this->df->Effects[647].EffectCommands.push_back(createEC(4, UNIT_IMP_SCORPION, -1, 23, 1));
     this->df->Effects[663].EffectCommands.push_back(createEC(4, UNIT_IMP_SCORPION, -1, 102, 1));
     this->df->Effects[663].EffectCommands.push_back(createEC(4, UNIT_IMP_SCORPION, -1, 107, 1));
-    this->df->Effects[900].EffectCommands.push_back(createEC(5, UNIT_IMP_SCORPION, -1, 105, 0.4));
+    this->df->Effects[900].EffectCommands.clear();
+    for (int scorpion : {UNIT_SCORPION, UNIT_HEAVY_SCORPION, UNIT_IMP_SCORPION}) {
+        this->df->Effects[900].EffectCommands.push_back(createEC(5, scorpion, -1, 105, 0.4));
+    }
     this->df->Effects[93].EffectCommands.push_back(createEC(0, UNIT_IMP_SCORPION_PROJECTILE, -1, 19, 1));
     this->df->Effects[93].EffectCommands.push_back(createEC(0, UNIT_IMP_SCORPION_PROJECTILE_FIRE, -1, 19, 1));
-    this->df->Effects[483].EffectCommands.clear();
+    // Rocketry: flat attack for scorpions, the game's own effect for Rocket Carts and Lou Chuans
+    vector<EffectCommand> &rocketry = this->df->Effects[483].EffectCommands;
+    rocketry.erase(remove_if(rocketry.begin(), rocketry.end(), [](const EffectCommand &ec) {
+        return ec.A == 279 || ec.A == 542 || ec.A == 1120 || ec.A == 1122;
+    }), rocketry.end());
     this->df->Effects[483].EffectCommands.push_back(createEC(4, 279, -1, 9, amountTypetoD(4, 3)));
     this->df->Effects[483].EffectCommands.push_back(createEC(4, 542, -1, 9, amountTypetoD(4, 3)));
     this->df->Effects[483].EffectCommands.push_back(createEC(4, UNIT_IMP_SCORPION, -1, 9, amountTypetoD(4, 3)));
@@ -6368,6 +6377,38 @@ void Civbuilder::reconfigureEffects() {
     this->df->Effects[481].EffectCommands.push_back(createEC(4, 1251, -1, 106, -140));
     this->df->Effects[481].EffectCommands.push_back(createEC(4, 1665, -1, 104, 70));
     this->df->Effects[481].EffectCommands.push_back(createEC(4, 1665, -1, 106, -70));
+
+    // Fortified Bastions affects Kreposts
+    this->df->Effects[this->df->Techs[TECH_FORTIFIED_BASTIONS].EffectID].EffectCommands.push_back(createEC(4, UNIT_KREPOST, -1, 109, 500));
+
+    // The -20% gold for all units leaves out Conquistadors and Arambai
+    this->df->Effects[this->df->Techs[TECH_C_BONUS_ALL_UNITS_20_PERCENT_GOLD].EffectID].EffectCommands.push_back(createEC(5, -1, 23, 105, 0.8));
+
+    // Parts of bonuses that later versions of the game removed
+    vector<EffectCommand> &hunting = this->df->Effects[this->df->Techs[TECH_C_BONUS_HUNTING_BONUSES].EffectID].EffectCommands;
+    addMissingEC(hunting, createEC(4, 122, -1, 9, amountTypetoD(5, 24)));
+    addMissingEC(hunting, createEC(4, 216, -1, 9, amountTypetoD(5, 24)));
+    addMissingEC(this->df->Effects[this->df->Techs[TECH_C_BONUS_BETTER_FISHING_SHIPS].EffectID].EffectCommands, createEC(4, -1, 21, 8, amountTypetoD(2, 3)));
+    vector<EffectCommand> &chieftains = this->df->Effects[this->df->Techs[TECH_CHIEFTAINS].EffectID].EffectCommands;
+    addMissingEC(chieftains, createEC(1, 274, 1, -1, 1));
+    addMissingEC(chieftains, createEC(1, 33, 0, -1, 5));
+    // The game only gives gold for Villagers and Monks after that. Resource 274 is 0 without Chieftains.
+    for (Civ &civ : this->df->Civs) {
+        if (civ.Units.size() <= UNIT_VARANGIAN_GUARD) continue; // Older DATs
+        Task goldForTradeCarts;
+        for (Task &task : civ.Units[UNIT_VARANGIAN_GUARD].Bird.TaskList) {
+            if (task.ActionType == 154 && task.ClassID == 18) goldForTradeCarts = task;
+        }
+        if (goldForTradeCarts.ActionType != 154) continue;
+        goldForTradeCarts.ClassID = 19;
+        goldForTradeCarts.ResourceMultiplier = 274;
+        goldForTradeCarts.WorkValue1 = 20;
+        for (Unit &unit : civ.Units) {
+            if (unit.Class != 6 || unit.Type != 70) continue;
+            goldForTradeCarts.ID = unit.Bird.TaskList.size();
+            unit.Bird.TaskList.push_back(goldForTradeCarts);
+        }
+    }
 
     // Fortifications built faster affects Kreposts
     this->df->Effects[795].EffectCommands.push_back(createEC(5, 1251, -1, 101, 0.66666667));
@@ -6984,6 +7025,8 @@ void Civbuilder::disableTechs(int civIndex, const vector<int> &techs) {
 
 void Civbuilder::assignCivBonuses() {
     for (int i = 0; i < this->config["civ_bonus"].size(); i++) {
+        int bonusDamageCopies = 0;
+        bool hasDoubledMelee = false;
         bool hasSettlements = false;
         bool hasPastures = false;
         bool hasEarlyEcoTechs = false;
@@ -7000,6 +7043,11 @@ void Civbuilder::assignCivBonuses() {
                 civBonusCopies = this->config["civ_bonus"][i][j][1].asInt();
             }
             ai["civs"][i]["bn"].append(civBonusIndex);
+            if (civBonusIndex == CIV_BONUS_327_BLACKSMITH_UPGRADES_AFFECT_BONUS_DAMAGE) {
+                bonusDamageCopies = civBonusCopies;
+            } else if (civBonusIndex == CIV_BONUS_358_MELEE_ATTACK_UPGRADE_EFFECTS_ARE_DOUBLED) {
+                hasDoubledMelee = true;
+            }
 
             // Actually give the techs associated with that bonus
             for (int k = 0; k < this->civBonuses[civBonusIndex].size(); k++) {
@@ -7191,6 +7239,12 @@ void Civbuilder::assignCivBonuses() {
                     }
                     break;
                 }
+            }
+        }
+        // These techs require the ones of bonus 358, and allocating them would hand those out too
+        if (bonusDamageCopies > 0 && hasDoubledMelee) {
+            for (int techID : this->doubledMeleeBonusDamage) {
+                this->multipliedEffects.push_back({allocateTech(this->df, techID, getCivID(i)), bonusDamageCopies});
             }
         }
 

@@ -33,7 +33,11 @@ All units of an upgrade line stay on one button, otherwise the unit is gone afte
 
 ## Choosing buttons
 
-The Buttons step of the builder saves the choices as `button_layout` in the civ's JSON file. It asks `POST /button-layout` for the preview, which runs the same code as the mod. Drafts have no such step and use the automatic layout. `/create` refuses a civ with two entries for one button.
+The Buttons step of the builder saves the choices as `button_layout` in the civ's JSON file. It asks `POST /button-layout` once for the content of the buildings, which runs the same code as the mod and takes seconds. After that `src/shared/buttonPlacement.js` places the items in the browser, so that a change shows right away. It has the same rules as `ButtonLayout::place`, so change both together. `__tests__/buttonLayout.test.js` compares them.
+
+A unit shows the later units of its line as small pictures, because they stay on its button. Techs that upgrade a unit are marked as upgrades.
+
+Drafts have no such step and use the automatic layout. `/create` refuses a civ with two entries for one button.
 
 In the fifth column buttons can't be chosen.
 

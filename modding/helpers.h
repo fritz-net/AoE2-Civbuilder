@@ -101,6 +101,7 @@ extern vector<int> uniqueUnits;
 float amountTypetoD(int32_t value, int32_t type);
 int vectorSum(vector<int> v);
 EffectCommand createEC(int type, int A, int B, int C, float D);
+void addMissingEC(vector<EffectCommand> &commands, const EffectCommand &command);
 int getJsonInt(const Json::Value& value, int index = 0);
 int16_t getResearchLocation(const Tech &tech);
 void addRequiredTech(Tech &tech, int requiredTechID);

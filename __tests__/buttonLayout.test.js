@@ -6,6 +6,8 @@ const {
   numBasicTechs,
   indexDictionary,
 } = require("../process_mod/constants.js");
+const { CHOOSABLE_BUTTONS } = require("../src/shared/buttonLayout.js");
+const { placeButtons } = require("../src/shared/buttonPlacement.js");
 
 const root = path.join(__dirname, "..");
 const build = path.join(root, "modding", "build");
@@ -202,6 +204,96 @@ describe("Button layout", () => {
 
     expect(unit(twice, BARRACKS, EAGLE).button).toBe(6);
     expect(unit(twice, BARRACKS, FIRE_LANCER).button).toBe(4);
+  });
+
+  test("places everything the same way in the builder as in the mod", () => {
+    let seed = 7;
+    const random = (max) => {
+      seed = (seed * 16807) % 2147483647;
+      return seed % max;
+    };
+    const pick = (list) => list[random(list.length)];
+    const civs = Array.from({ length: 40 }, (_, i) => ({
+      tree: i % 4 === 0 ? FULL_TREE : FULL_TREE.map(() => (random(4) ? 1 : 0)),
+      bonuses: Array.from({ length: i % 8 }, () => random(380)),
+      uu: random(80),
+    }));
+    const automatic = layout(...civs);
+    automatic.forEach((civ) =>
+      civ.forEach((building) =>
+        expect(placeButtons(building, []).items).toEqual(building.items),
+      ),
+    );
+
+    const choices = automatic.map((civ) =>
+      civ.flatMap((building) =>
+        Array.from({ length: random(5) }, () => {
+          const { type, key } = pick(building.items);
+          return {
+            building: building.id,
+            [type]: key,
+            button: pick(CHOOSABLE_BUTTONS),
+          };
+        }).filter((entry) => (entry.unit ?? entry.tech) !== undefined),
+      ),
+    );
+    const chosen = layout(
+      ...civs.map((civ, i) => ({ ...civ, buttons: choices[i] })),
+    );
+    // The hotkeys are set by the mod only
+    const placed = ({ items }) =>
+      items.map(({ button, pinned }) => ({ button, pinned }));
+    let moved = 0;
+    chosen.forEach((civ, i) =>
+      civ.forEach((building, j) => {
+        expect(placed(placeButtons(automatic[i][j], choices[i]))).toEqual(
+          placed(building),
+        );
+        moved += building.items.filter(
+          ({ button }, k) => button !== automatic[i][j].items[k].button,
+        ).length;
+      }),
+    );
+    expect(moved).toBeGreaterThan(500);
+  });
+
+  test("lists the units that replace a unit on its button", () => {
+    const [civ, withoutElite] = layout(
+      { tree: FULL_TREE },
+      { tree: treeWith(KNIGHT, FIRE_LANCER) },
+    );
+    const upgrades = (item) => item.upgrades.map(({ id }) => id);
+    const research = (building, line) =>
+      items(civ, building).filter(
+        (item) => item.type === "tech" && item.line === line,
+      );
+    const MILITIA_LINE = [75, 77, 473, 567];
+    expect(upgrades(unit(civ, BARRACKS, 74))).toEqual(MILITIA_LINE);
+    const militia = items(civ, BARRACKS).findIndex(({ id }) => id === 74);
+    expect(research(BARRACKS, militia).map(upgrades)).toEqual([MILITIA_LINE]);
+
+    // Moved together with its upgrade
+    expect(upgrades(unit(civ, BARRACKS, FIRE_LANCER))).toEqual([1903]);
+    expect(unit(withoutElite, STABLE, KNIGHT).upgrades).toEqual([]);
+  });
+
+  test("moves upgraded units along with the first unit of the line", () => {
+    const ELITE_FIRE_LANCER = 1903;
+    run([{ tree: FULL_TREE, buttons: [{ building: BARRACKS, unit: FIRE_LANCER, button: 22 }] }]);
+    const info = path.join(dir, "line.json");
+    execFileSync(extractDatInfo, [path.join(dir, "out.dat"), info, "", 1], {
+      stdio: "ignore",
+    });
+    const { units } = JSON.parse(fs.readFileSync(info, "utf8"));
+    const location = (unitID) =>
+      units
+        .find(({ id }) => id === unitID)
+        .train_locations.find(({ unit_id }) => unit_id === BARRACKS);
+    expect(location(FIRE_LANCER)).toMatchObject({ button_id: 22 });
+    expect(location(ELITE_FIRE_LANCER)).toMatchObject({
+      button_id: 22,
+      hotkey_id: location(FIRE_LANCER).hotkey_id,
+    });
   });
 
   test("ignores broken entries", () => {

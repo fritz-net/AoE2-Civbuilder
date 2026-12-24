@@ -8,10 +8,15 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { runDataModTool } from "./modFiles.ts";
 
-interface Item {
+interface Named {
+	id: number;
 	name: number;
 	internal_name: string;
+}
+
+interface Item extends Named {
 	key?: number | "unique";
+	upgrades: Named[];
 }
 
 interface Building {
@@ -25,6 +30,11 @@ const TIMEOUT_MS = 30000;
 
 // Unique units in the Barracks, Stable, Krepost and Donjon are copies with these names
 const UNIQUE_UNIT_COPY = /^(BARRACKSUU|STABLEUU|KREPOSTUNIT|DONJONUNIT)\d+$/;
+
+function nameOf({ name, internal_name }: Named, strings: Record<string, string>): string {
+	// Some names in the dat start with the tech's ID
+	return strings[name] || internal_name.replace(/^\d+ /, "");
+}
 
 /** Returns the buildings of the first civ in the config of create-data-mod. The id is the name of a temporary folder. */
 export async function previewButtonLayout(id: string, modData: object): Promise<object[]> {
@@ -48,8 +58,8 @@ export async function previewButtonLayout(id: string, modData: object): Promise<
 					name: strings[building.name],
 					items: building.items.map(({ internal_name, ...item }) => ({
 						...item,
-						// Some names in the dat start with the tech's ID
-						name: strings[item.name] || internal_name.replace(/^\d+ /, ""),
+						name: nameOf({ ...item, internal_name }, strings),
+						upgrades: item.upgrades.map((upgrade) => ({ id: upgrade.id, name: nameOf(upgrade, strings) })),
 						unique: item.key === "unique" || UNIQUE_UNIT_COPY.test(internal_name),
 					})),
 				}))
