@@ -1,10 +1,11 @@
 /**
  * /create with a custom unique unit and a chosen castle, through the real server and C++ builder.
  */
-const { spawn, execFileSync } = require('child_process');
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { startServer, createMod } = require('./helpers/server.js');
 
 const projectRoot = path.join(__dirname, '..');
 const loadCiv = (name) =>
@@ -26,33 +27,14 @@ describe('/create with a custom unique unit', () => {
 
   beforeAll(async () => {
     testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'civbuilder-custom-unit-'));
-    // The port is fixed in server.js, so load it with a different one
-    const script = `const http = require('http'); const listen = http.Server.prototype.listen;
-      http.Server.prototype.listen = function (port, ...args) { return listen.call(this, 0, ...args).on('listening', () => console.log('PORT=' + this.address().port)); };
-      require('./server.js');`;
-    server = spawn('node', ['-e', script], { cwd: projectRoot });
-    const port = await new Promise((resolve, reject) => {
-      let output = '';
-      server.stdout.on('data', (data) => {
-        output += data;
-        const match = output.match(/PORT=(\d+)/);
-        if (match) resolve(match[1]);
-      });
-      server.on('exit', () => reject(new Error(`Server exited: ${output}`)));
-    });
+    let port;
+    ({ server, port } = await startServer());
 
     const mongols = { ...loadCiv('Mongols'), castle: 5 };
     // The civ with the custom unit is last: writing the icons used to never finish then
     const franks = { ...loadCiv('Franks'), castle: 14 };
     franks.bonuses[1] = [customUnit];
-    response = await fetch(`http://localhost:${port}/create`, {
-      method: 'POST',
-      body: new URLSearchParams({
-        seed,
-        presets: JSON.stringify({ presets: [mongols, franks] }),
-        modifiers: JSON.stringify({ randomCosts: false, hp: 1, speed: 1, blind: false, infinity: false, building: 1 }),
-      }),
-    });
+    response = await createMod(port, seed, [mongols, franks]);
     zipName = response.headers.get('content-disposition')?.match(/filename="([^"]+)"/)?.[1];
     const zip = path.join(testDir, 'mod.zip');
     fs.writeFileSync(zip, Buffer.from(await response.arrayBuffer()));

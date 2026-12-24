@@ -61,6 +61,7 @@ The project has two parallel frontends:
   - `datFileCreation.test.js` - Tests DAT file creation with different versions
   - `serverStartup.test.js` - Tests server initialization
   - `thumbnailInZip.test.js` - Tests mod ZIP file generation
+  - `modTests.test.js` - Checks units, techs and buttons of finished mods, see `mod_tests/README.md` (also for tests in the game)
 - Test fixtures: `__tests__/fixtures/`
 - Test helpers: `__tests__/helpers/`
 
