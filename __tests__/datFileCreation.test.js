@@ -85,6 +85,10 @@ describe('Dat File Creation', () => {
       // Check that output files have content
       const datStats = fs.statSync(outputDatPath);
       expect(datStats.size).toBeGreaterThan(0);
+
+      // The dat has to be readable again, a wrong unit count only shows up here
+      const extractDatInfo = path.join(projectRoot, 'modding', 'build', 'extract-dat-info');
+      execFileSync(extractDatInfo, [outputDatPath, path.join(testDir, 'info.json')], { stdio: 'ignore' });
     } else {
       // This dat file is expected to crash (for now)
       expect(exitCode).toBe(139);

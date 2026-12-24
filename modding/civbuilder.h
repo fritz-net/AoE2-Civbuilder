@@ -39,6 +39,7 @@ class Civbuilder {
     int vilspear = -1;
     int vilpike = -1;
     int vilhalb = -1;
+    int imperialPaladinID = -1;
 
     int numPlayerCivs;
 

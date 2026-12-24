@@ -92,6 +92,7 @@ import {
   PALADIN,
   WINGED_HUSSAR,
   SAVAR,
+  IMPERIAL_PALADIN,
   LEGIONARY,
   // Can-build bonus buildings/units
   FEITORIA,
@@ -244,6 +245,7 @@ import {
   BONUS_ID_WINGED_HUSSAR,
   BONUS_ID_LEGIONARY,
   BONUS_ID_SAVAR,
+  BONUS_ID_IMPERIAL_PALADIN,
   BONUS_ID_FEITORIA,
   BONUS_ID_CARAVEL,
   BONUS_ID_KREPOST,
@@ -335,6 +337,7 @@ function createLane(): Lane {
       castle_2: [],
       imperial_1: [],
       imperial_2: [],
+      imperial_3: [],
     },
     x: 0,
     y: 0,
@@ -473,6 +476,7 @@ export function getConnections(selectedBonuses: number[] = []): [string, string]
     [u(KNIGHT), u(CAVALIER)],
     [u(CAVALIER), u(PALADIN)],
     [u(CAVALIER), u(SAVAR)], // Replacement: Savar replaces Paladin
+    [u(PALADIN), u(IMPERIAL_PALADIN)], // Bonus: Can upgrade Paladins to Imperial Paladins
     [b(DOCK), u(FISHING_SHIP)],
     [b(DOCK), u(TRANSPORT_SHIP)],
     [b(DOCK), u(DROMON)],
@@ -740,6 +744,11 @@ export function getDefaultTree(windowHeight: number = 600, options: TreeOptions 
   // Helper to check if a bonus is selected
   const isBonusSelected = (bonusId: number) => selectedBonuses.includes(bonusId)
   
+  // The Imperial Paladin needs a third Imperial Age row. Civs with the Savar have no Paladin to upgrade
+  const hasImperialPaladin = isBonusSelected(BONUS_ID_IMPERIAL_PALADIN) && !isBonusSelected(BONUS_ID_SAVAR)
+  const ageRows = [2, 2, 2, hasImperialPaladin ? 3 : 2]
+  const rowHeight = Math.max(windowHeight - 80, 100) / 8
+
   const tree: Tree = {
     offsets: {
       dark_1: 0,
@@ -750,17 +759,19 @@ export function getDefaultTree(windowHeight: number = 600, options: TreeOptions 
       castle_2: 0,
       imperial_1: 0,
       imperial_2: 0,
+      imperial_3: 0,
     },
-    height: Math.max(windowHeight - 80, 100),
+    height: rowHeight * ageRows.reduce((sum, rows) => sum + rows, 0),
     width: 0,
     padding: 20,
     element_height: 0,
+    age_rows: ageRows,
     lanes: [],
     offset_x: 150,
   }
 
   // Update offsets
-  tree.element_height = tree.height / 4 / 3
+  tree.element_height = rowHeight / 1.5
   const element_offset = tree.element_height / 2
 
   tree.offsets.dark_1 = tree.padding
@@ -771,6 +782,7 @@ export function getDefaultTree(windowHeight: number = 600, options: TreeOptions 
   tree.offsets.castle_2 = tree.offsets.castle_1 + tree.element_height + element_offset
   tree.offsets.imperial_1 = tree.offsets.castle_2 + tree.element_height + element_offset
   tree.offsets.imperial_2 = tree.offsets.imperial_1 + tree.element_height + element_offset
+  tree.offsets.imperial_3 = tree.offsets.imperial_2 + tree.element_height + element_offset
 
   // Create lanes
   const archerylane = createLane()
@@ -850,6 +862,7 @@ export function getDefaultTree(windowHeight: number = 600, options: TreeOptions 
     stablelane.rows.imperial_2.push(unit(PALADIN))
   }
   if (isBonusSelected(BONUS_ID_IMPERIAL_CAMEL)) stablelane.rows.imperial_2.push(unit(IMPERIAL_CAMEL_RIDER)) // Bonus unit: Can upgrade to Imperial Camel Rider (after Heavy Camel)
+  if (hasImperialPaladin) stablelane.rows.imperial_3.push(unit(IMPERIAL_PALADIN)) // Bonus unit: Can upgrade Paladins to Imperial Paladins
   tree.lanes.push(stablelane)
 
   const siegeworkshoplane = createLane()

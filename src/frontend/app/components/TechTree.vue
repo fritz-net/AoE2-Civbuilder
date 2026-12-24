@@ -58,16 +58,11 @@
         >
           <!-- Age Row Highlighters -->
           <rect
+            v-for="band in [ageBands[0], ageBands[2]]"
+            :key="`age_band_${band.y}`"
             :width="tree.width"
-            :height="tree.height / 4"
-            fill="#4d3617"
-            fill-opacity="0.3"
-            @mouseover="hideHelp"
-          />
-          <rect
-            :width="tree.width"
-            :height="tree.height / 4"
-            :y="tree.height / 4 * 2"
+            :height="band.height"
+            :y="band.y"
             fill="#4d3617"
             fill-opacity="0.3"
             @mouseover="hideHelp"
@@ -78,13 +73,13 @@
           <image
             :href="getAgePath(age.image)"
             :x="20"
-            :y="tree.height / 4 * index + (tree.height / 4 - iconHeight) / 2 - 10"
+            :y="ageBands[index].y + (ageBands[index].height - iconHeight) / 2 - 10"
             :width="112"
             :height="iconHeight"
           />
           <text
             :x="76"
-            :y="tree.height / 4 * index + (tree.height / 4 - iconHeight) / 2 + iconHeight + 5"
+            :y="ageBands[index].y + (ageBands[index].height - iconHeight) / 2 + iconHeight + 5"
             font-size="16"
             font-weight="bold"
             fill="#000000"
@@ -518,7 +513,19 @@ const effectiveUnclickableCarets = computed(() => {
   return unclickable
 })
 
-const iconHeight = computed(() => Math.min(tree.value.height / 4 / 2, 112))
+// Vertical area of each age, an age can have more rows than the others
+const ageBands = computed(() => {
+  const rows = tree.value.age_rows
+  const rowHeight = tree.value.height / rows.reduce((sum, count) => sum + count, 0)
+  let y = 0
+  return rows.map((count) => {
+    const band = { y, height: count * rowHeight }
+    y += band.height
+    return band
+  })
+})
+
+const iconHeight = computed(() => Math.min(ageBands.value[0].height / 2, 112))
 
 const ageIcons = computed(() => {
   const getAgeName = (key: string, fallback: string): string => {

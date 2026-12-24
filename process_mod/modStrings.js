@@ -460,6 +460,7 @@ const civBonusStrings = [
 	"Heavy Cavalry Archer upgrade available in Castle Age and costs -50%",
 	"Can train Mounted Trebuchets",
 	"Dragon Ships replace Fast Fire Ships",
+	"Can upgrade Paladins to Imperial Paladins",
 ];
 
 var uniqueCastleStrings = [
@@ -896,6 +897,15 @@ function interperateLanguage(json_path, txt_path) {
 	stringStream.write('7602 "Royal Lancer"\n');
 	stringStream.write('8602 "Upgrade to Royal Lancer"\n');
 	stringStream.write('28602 "Upgrade to <b>Royal Lancer<b> (<cost>) \\nUpgrades your Elite Steppe Lancers and lets you create Royal Lancers, which are stronger."\n');
+	// These IDs exist in the game, but no unit, tech or techtree node there uses them
+	stringStream.write('5069 "Imperial Paladin"\n');
+	stringStream.write('6069 "Create Imperial Paladin"\n');
+	stringStream.write('14115 "Imperial\\nPaladin"\n');
+	stringStream.write('26115 "Create <b>Imperial Paladin<b> (<cost>) \\nPowerful all-purpose heavy cavalry. Strong vs. infantry and archers. Weak vs. Pikemen, Camel Riders, and Monks.<i> Upgrades: attack, armor (Blacksmith); speed, hit points (Stable); creation speed (Castle); more resistant to Monks (Monastery).<i> \\n<hp> <attack> <armor> <piercearmor> <range>"\n');
+	stringStream.write('7021 "Imperial Paladin"\n');
+	stringStream.write('8021 "Upgrade to Imperial Paladin"\n');
+	stringStream.write('17021 "Imperial\\nPaladin"\n');
+	stringStream.write('28021 "Upgrade to <b>Imperial Paladin<b> (<cost>) \\nUpgrades your Paladins and lets you create Imperial Paladins, which are stronger."\n');
 	stringStream.write('6201 "Build City Wall"\n');
 	stringStream.write('26201 "Build <b>City Wall<b> (<cost>) \\nStone wall that is difficult to breach without siege weapons. Slows down your enemies and warns you of their approach. Cannot be converted by enemy Monks.<i> Upgrades: line of sight (Town Center); hit points, armor (University).<i> \\n<hp> <attack> <armor> <piercearmor> <range>"\n');
 	stringStream.write('6044 "Build City Gate"\n');
