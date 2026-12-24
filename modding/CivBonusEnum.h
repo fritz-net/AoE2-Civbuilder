@@ -57,7 +57,7 @@ enum CivBonusIndex {
     CIV_BONUS_48_RANGED_SOLDIERS_AND_INFANTRY_COST_50_WOOD = 48, // Ranged Soldiers and Infantry cost -50% wood
     CIV_BONUS_49_ARCHER_ARMOR_UPGRADES_FREE = 49, // Archer armor upgrades free
     CIV_BONUS_50_CAN_TRAIN_TURTLE_SHIPS_IN_DOCKS = 50, // Can train Turtle Ships in docks
-    CIV_BONUS_51_CAN_RECRUIT_LONGBOATS_FROM_DOCKS = 51, // Can recruit Longboats from docks
+    CIV_BONUS_51_CAN_RECRUIT_LONGBOATS_FROM_DOCKS = 51, // Can recruit Longships from docks
     CIV_BONUS_52_GUNPOWDER_UNITS_COST_20 = 52, // Gunpowder units cost -20%
     CIV_BONUS_53_CAN_UPGRADE_HEAVY_CAMEL_RIDERS_TO_IMPERIAL = 53, // Can upgrade Heavy Camel Riders to Imperial Camel Riders
     CIV_BONUS_54_FISHERMEN_WORK_10_FASTER = 54, // Fishermen work 10% faster

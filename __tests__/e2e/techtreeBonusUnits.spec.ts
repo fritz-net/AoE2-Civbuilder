@@ -48,8 +48,8 @@ test.describe('TechTree Bonus-Granted Units', () => {
     const initialText = await page.getByText(/Techs Enabled: \d+/i).textContent();
     const initialCount = parseInt(initialText?.match(/\d+/)?.[0] || '0');
     
-    // Select "Can recruit Longboats" bonus
-    const longboatCheckbox = page.getByRole('checkbox', { name: /Can recruit Longboats/i });
+    // Select "Can recruit Longships" bonus
+    const longboatCheckbox = page.getByRole('checkbox', { name: /Can recruit Longships/i });
     await longboatCheckbox.check();
     await page.waitForTimeout(500); // Allow tree to rebuild
     
@@ -72,8 +72,8 @@ test.describe('TechTree Bonus-Granted Units', () => {
     await slingerCheckbox.check();
     await page.waitForTimeout(300);
     
-    // Select "Can recruit Longboats" bonus
-    const longboatCheckbox = page.getByRole('checkbox', { name: /Can recruit Longboats/i });
+    // Select "Can recruit Longships" bonus
+    const longboatCheckbox = page.getByRole('checkbox', { name: /Can recruit Longships/i });
     await longboatCheckbox.check();
     await page.waitForTimeout(500);
     
@@ -192,7 +192,7 @@ test.describe('TechTree Bonus-Granted Units', () => {
     await expect(page.getByText(/Selected Bonuses: 1/i)).toBeVisible();
     
     // Select another bonus
-    const longboatCheckbox = page.getByRole('checkbox', { name: /Can recruit Longboats/i });
+    const longboatCheckbox = page.getByRole('checkbox', { name: /Can recruit Longships/i });
     await longboatCheckbox.check();
     await page.waitForTimeout(300);
     
