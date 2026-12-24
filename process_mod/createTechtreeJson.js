@@ -44,6 +44,7 @@ const PASTURE_TECH_NODES = ["Tech:1014", "Tech:1013", "Tech:1012"];
 
 const BONUS_SAVAR = 314;
 const BONUS_PASTURES = 356;
+const BONUS_EARLY_ECO_TECHS = 105;
 const BONUS_DRAGON_SHIP = 362;
 const BONUS_IMPERIAL_PALADIN = 363;
 const BONUS_SETTLEMENT_UNITS = 371;
@@ -436,7 +437,12 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 		case BONUS_PASTURES:
 			// Same as the Khitans: the Mill stays and gets the pasture techs, Farms are greyed out
 			tree.add("Building:1889");
-			PASTURE_TECH_NODES.forEach((key) => tree.add(key));
+			PASTURE_TECH_NODES.forEach((key) => {
+				const node = tree.add(key);
+				if (civBonusIds.includes(BONUS_EARLY_ECO_TECHS)) {
+					node["Age ID"]--;
+				}
+			});
 			// The Folwark or Settlement has them if it replaces the Mill, whichever bonus comes first
 			moveFieldTechs(tree, tree.find(FARM_TECH_NODES[0])["Building ID"]);
 			[FARM_NODE, ...FARM_TECH_NODES].forEach((key) => tree.setAvailable(tree.find(key), false));

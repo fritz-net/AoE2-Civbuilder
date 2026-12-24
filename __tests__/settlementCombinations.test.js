@@ -3,7 +3,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { checkMod } = require('../mod_tests/checkMod.ts');
-const { Civ } = require('../mod_tests/civ.ts');
+const { AGES, Civ } = require('../mod_tests/civ.ts');
 const { loadMod } = require('../mod_tests/loadMod.ts');
 const { startServer, createMod } = require('./helpers/server.js');
 
@@ -13,13 +13,15 @@ const BRITONS = path.join(projectRoot, 'public', 'vanillaFiles', 'vanillaCivs', 
 const [MILL, MINING_CAMP, LUMBER_CAMP, SETTLEMENT, FARM, PASTURE, MILL_COW] = [68, 584, 562, 2556, 50, 1889, 646];
 const FARM_TECHS = { 14: 'Horse collar', 13: 'Heavy plow', 12: 'Crop rotation' };
 const PASTURE_TECHS = { 1014: 'Livestock Husbandry', 1013: 'Enclosures', 1012: 'Grazing Grasslands' };
-const [FOLWARK, COWS, PASTURES] = [280, 222, 356];
+const [FOLWARK, COWS, PASTURES, EARLY_ECO_TECHS] = [280, 222, 356, 105];
 const SETTLEMENT_BONUSES = [367, 371, 374, 379];
 
 const CIVS = [
   ...SETTLEMENT_BONUSES.flatMap((bonus) => [[bonus], [bonus, FOLWARK], [PASTURES, bonus], [FOLWARK, PASTURES, bonus]]),
   [FOLWARK, ...SETTLEMENT_BONUSES, PASTURES, COWS],
   [FOLWARK, PASTURES],
+  [EARLY_ECO_TECHS, PASTURES, FOLWARK],
+  [PASTURES, FOLWARK, EARLY_ECO_TECHS],
 ];
 
 describe('Settlements, Folwark and Pastures', () => {
@@ -81,6 +83,18 @@ describe('Settlements, Folwark and Pastures', () => {
     const fieldTechs = tree.filter((node) => (hasPastures ? /^(Domestication|Pastoralism|Transhumance)$/ : /^(Horse Collar|Heavy Plow|Crop Rotation)$/).test(node.Name));
     expect(fieldTechs.map((node) => node['Building ID'])).toEqual(new Array(3).fill(hasFolwark ? 1734 : SETTLEMENT));
     expect(problems.filter((problem) => problem.civ.startsWith(`${bonuses.join(' ')} (`) && problem.check !== 'graphic')).toEqual([]);
+  });
+
+  test.each(CIVS.map((bonuses, index) => [bonuses, index]).filter(([bonuses]) => bonuses.includes(PASTURES)))('Pasture techs come in the age of the farm techs with %j', (bonuses, index) => {
+    const { id, tree } = mod.civs[index];
+    const count = Object.values(AGES).map((age) => {
+      const civ = new Civ(mod.dump, id).play(age);
+      return [...civ.researched].filter((tech) => Object.values(PASTURE_TECHS).some((name) => mod.dump.techs[tech].name.endsWith(name))).length;
+    });
+    const early = bonuses.includes(EARLY_ECO_TECHS);
+    expect(count).toEqual(early ? [1, 2, 3, 3] : [0, 1, 2, 3]);
+    const ages = ['Domestication', 'Pastoralism', 'Transhumance'].map((name) => tree.find((node) => node.Name === name)['Age ID']);
+    expect(ages).toEqual(early ? [1, 2, 3] : [2, 3, 4]);
   });
 
   test('the Folwark has its own button next to the Settlement', () => {
