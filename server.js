@@ -630,7 +630,7 @@ const writeTechTree = (req, res, next) => {
 	}
 
 	console.log(`[${req.body.seed}]: Writing tech tree...`);
-	createTechtreeJson.createTechtreeJson(`./modding/requested_mods/${req.body.seed}/data.json`, `./modding/requested_mods/${req.body.seed}/${req.body.seed}-data/resources/_common/dat/civTechTrees.json`);
+	createTechtreeJson.createTechtreeJson(`./modding/requested_mods/${req.body.seed}/data.json`, `./modding/requested_mods/${req.body.seed}/${req.body.seed}-data/resources/_common/dat/CivTechTrees`);
 	next();
 };
 
@@ -1041,13 +1041,13 @@ router.get("/build", function (req, res) {
 	// res.sendFile(__dirname + "/public/html/donation.html");
 });
 
-router.post("/random", createModFolder, createCivIcons, copyCivIcons, generateJson, writeNames, copyNames, addVoiceFiles, writeUUIcons, writeCivilizations, writeTechTree, writeDatFile, writeAIFiles, zipModFolder, (req, res) => {
+router.post("/random", createModFolder, createCivIcons, copyCivIcons, generateJson, writeNames, copyNames, addVoiceFiles, writeUUIcons, writeDatFile, writeCivilizations, writeTechTree, writeAIFiles, zipModFolder, (req, res) => {
 	console.log(`[${req.body.seed}]: Completed generation!`);
 	const filename = req.modFilename || req.body.seed;
 	res.download(__dirname + "/modding/requested_mods/" + filename + ".zip");
 });
 
-router.post("/create", validateCustomUU, createModFolder, writeIconsJson, writeNames, copyNames, addVoiceFiles, writeUUIcons, writeCivilizations, writeTechTree, writeDatFile, writeAIFiles, zipModFolder, (req, res) => {
+router.post("/create", validateCustomUU, createModFolder, writeIconsJson, writeNames, copyNames, addVoiceFiles, writeUUIcons, writeDatFile, writeCivilizations, writeTechTree, writeAIFiles, zipModFolder, (req, res) => {
 	console.log(`[${req.body.seed}]: Completed generation!`);
 	const filename = req.modFilename || req.body.seed;
 	res.download(__dirname + "/modding/requested_mods/" + filename + ".zip");
@@ -1699,10 +1699,7 @@ function draftIO(io) {
 							}
 							
 							// Function to continue after icon copying (or immediately if no icons needed)
-							var continueToTechTree = function() {
-								//Write Tech Tree
-								createTechtreeJson.createTechtreeJson(`./modding/requested_mods/${draft["id"]}/data.json`, `./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/dat/civTechTrees.json`);
-								createCivilizationsJson(`./modding/requested_mods/${draft["id"]}/data.json`, `./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/dat/civilizations.json`);
+							var continueAfterIcons = function() {
 								//Add voices
 								let command = `sh ./process_mod/copyVoices.sh ./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/resources/_common/drs/sounds ./public/vanillaFiles/voiceFiles`;
 								let uniqueLanguages = [];
@@ -1715,6 +1712,14 @@ function draftIO(io) {
 								osUtil.execCommand(command, function () {
 											//Write Dat File
 											osUtil.execCommand(`./modding/build/create-data-mod ./modding/requested_mods/${draft["id"]}/data.json ./public/vanillaFiles/empires2_x2_p1.dat ./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/dat/empires2_x2_p1.dat ./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/resources/_common/ai/aiconfig.json`, function () {
+												//Write Tech Tree (after the dat file, it refers to the IDs in there)
+												try {
+													createTechtreeJson.createTechtreeJson(`./modding/requested_mods/${draft["id"]}/data.json`, `./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/dat/CivTechTrees`);
+													createCivilizationsJson(`./modding/requested_mods/${draft["id"]}/data.json`, `./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/dat/civilizations.json`);
+												} catch (error) {
+													// Reached without the IDs if create-data-mod failed, don't take the server down with it
+													console.error(`[${draft["id"]}]: Error writing tech tree:`, error.message);
+												}
 												// Copy JSON files to mod folder for user reference
 												try {
 													const sourcePath = path.join(tempdir, 'drafts', `${draft["id"]}.json`);
@@ -1771,7 +1776,7 @@ function draftIO(io) {
 							// If no icons need to be copied, proceed directly
 							if (!iconCopyNeeded) {
 								console.log(`[${draft["id"]}]: No unique unit icons to copy (all players have custom UUs or no UUs)`);
-								continueToTechTree();
+								continueAfterIcons();
 							} else {
 								// Copy icons for players with regular (non-custom) unique units
 								for (var i = 0; i < mod_data.techtree.length; i++) {
@@ -1797,10 +1802,10 @@ function draftIO(io) {
 										continue;
 									}
 									
-									// Copy the icon, and if this is the last one, continue to tech tree
+									// Copy the icon, and if this is the last one, continue
 									if (i == lastIconIndex) {
 										osUtil.execCommand(`cp ./public/img/uniticons/${iconsrc}_50730.png ./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/resources/_common/wpfg/resources/uniticons/${iconsrc}_50730.png`, function () {
-											continueToTechTree();
+											continueAfterIcons();
 										});
 									} else {
 										osUtil.execCommand(`cp ./public/img/uniticons/${iconsrc}_50730.png ./modding/requested_mods/${draft["id"]}/${draft["id"]}-ui/resources/_common/wpfg/resources/uniticons/${iconsrc}_50730.png`, function () {});

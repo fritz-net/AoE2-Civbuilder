@@ -39,3 +39,4 @@ test-results/
 playwright-report/
 *.o
 server.log
+__tests__/fixtures/techtree-ids.json
