@@ -265,7 +265,6 @@
       :show="showPlayerModal"
       :player="selectedPlayer"
       :player-index="selectedPlayerIndex"
-      :techtree-points="draft?.preset?.points || 0"
       @close="closePlayerModal"
     />
   </div>

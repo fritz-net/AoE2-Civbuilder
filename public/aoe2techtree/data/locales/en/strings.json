@@ -1018,5 +1018,11 @@
 	"507024": "Cranequins",
 	"528024": "Research <b>Cranequins</b> (‹cost›)<br>\nMounted Crossbowmen +1 range; +2 attack vs. Infantry.",
 	"5509": "Settlement",
-	"26509": "Build <b>Settlement</b> (‹cost›)<br>\nUsed to deposit all resources and research economic technologies. Provides 5 population. Build near resources to gather faster.<b><i> Required for Farm, Market.</b></i> <br>\n<i>Upgrades: line of sight (Town Center); HP, armor (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range› <garrison>"
+	"26509": "Build <b>Settlement</b> (‹cost›)<br>\nUsed to deposit all resources and research economic technologies. Provides 5 population. Build near resources to gather faster.<b><i> Required for Farm, Market.</b></i> <br>\n<i>Upgrades: line of sight (Town Center); HP, armor (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range› <garrison>",
+	"207601": "Imperial Scorpion",
+	"228601": "Build <b>Imperial Scorpion</b> (‹cost›)<br>\nSiege Weapon with ranged pass through attack, but cannot attack at close range. Strong vs. large groups of units. Weak vs. Siege Weapons and units at close range.<br>\n<i>Upgrades: range, attack, accuracy (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+	"207602": "Royal Battle Elephant",
+	"228602": "Create <b>Royal Battle Elephant</b> (‹cost›)<br>\nSlow but durable Cavalry. Strong vs. units at close range. Weak vs. Monks and Spearman-line.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, HP (Stable); creation speed (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+	"207603": "Royal Lancer",
+	"228603": "Create <b>Royal Lancer</b> (‹cost›)<br>\nLight Horseman with increased attack range. Strong in groups. Weak vs. Cavalry, Camel Riders and Archery Units.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, HP (Stable); creation speed (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
 }

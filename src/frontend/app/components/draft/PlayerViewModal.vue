@@ -10,13 +10,11 @@
         <!-- Tech tree with native sidebar showing bonuses -->
         <TechTree
           v-if="player && showTechTree"
-          :civ="playerCivData"
+          :initial-tree="player.tree"
+          :selected-bonuses="selectedBonuses"
           :editable="false"
-          :techtree-points="techtreePoints"
-          :points-label="'Tech Tree Points Used'"
           :sidebar-content="sidebarContent"
           :sidebar-title="sidebarTitle"
-          done-button-text="Close"
           @done="closeModal"
         />
       </div>
@@ -34,7 +32,6 @@ const props = defineProps<{
   show: boolean
   player: DraftPlayer | null
   playerIndex: number
-  techtreePoints?: number
 }>()
 
 const emit = defineEmits<{
@@ -53,25 +50,10 @@ const sidebarTitle = computed(() => {
   return props.player.alias || props.player.name || `Player ${props.playerIndex + 1}`
 })
 
-const techtreePoints = computed(() => {
-  return props.techtreePoints || 0
-})
-
-// Convert player data to civ format for TechTree component
-const playerCivData = computed(() => {
-  if (!props.player) return null
-  
-  return {
-    name: props.player.alias || props.player.name || `Player ${props.playerIndex + 1}`,
-    description: props.player.description || '',
-    wonder: props.player.wonder || 0,
-    castle: props.player.castle || 0,
-    flag_palette: props.player.flag_palette || [3, 4, 5, 6, 7, 3, 3, 3],
-    tree: props.player.tree || [[], [], []],
-    architecture: props.player.architecture || 1,
-    language: props.player.language || 0,
-    bonuses: props.player.bonuses || [[], [], [], [], []],
-  }
+// Bonuses that give units or techs show them in the tech tree
+const selectedBonuses = computed(() => {
+  const [civ = [], uu = [], castle = [], imp = [], team = []] = props.player?.bonuses ?? []
+  return { civ, uu, castle, imp, team }
 })
 
 // Generate sidebar content with bonuses for TechTree's native sidebar

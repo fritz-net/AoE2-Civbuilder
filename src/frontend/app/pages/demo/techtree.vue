@@ -161,6 +161,7 @@ const testBonusesGrouped = [
     bonuses: [
       { id: 53, name: 'Can upgrade to Imperial Camel Riders' },
       { id: 286, name: 'Can upgrade to Houfnice' },
+      { id: 308, name: 'Can upgrade to Imperial Scorpions' },
       { id: 309, name: 'Can upgrade to Royal Battle Elephants' },
       { id: 310, name: 'Can upgrade to Royal Lancers' },
       { id: 363, name: 'Can upgrade to Imperial Paladins' },
@@ -172,6 +173,7 @@ const testBonusesGrouped = [
       { id: 282, name: 'Winged Hussar replaces Hussar' },
       { id: 307, name: 'Legionary replaces Two-Handed Swordsman' },
       { id: 314, name: 'Savar replaces Paladin' },
+      { id: 362, name: 'Dragon Ship replaces Fast Fire Ship' },
     ]
   },
   {
@@ -179,6 +181,7 @@ const testBonusesGrouped = [
     bonuses: [
       { id: 280, name: 'Folwark replaces Mill' },
       { id: 316, name: 'Fortified Church replaces Monastery' },
+      { id: 317, name: 'Mule Cart replaces Lumber Camp and Mining Camp' },
     ]
   },
   {
@@ -189,6 +192,8 @@ const testBonusesGrouped = [
       { id: 69, name: 'Can build Caravels' },
       { id: 93, name: 'Can build Krepost' },
       { id: 109, name: 'Can build Donjon' },
+      { id: 287, name: 'Can build Caravanserai' },
+      { id: 322, name: 'Flaming Camels' },
     ]
   },
 ]

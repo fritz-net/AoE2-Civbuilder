@@ -397,6 +397,37 @@ test.describe('TechTree Bonus-Granted Units', () => {
     await expect(page.getByText('Points Spent: 0')).toBeVisible()
   });
 
+  test('should keep the units a bonus needs on and free in drafts', async ({ page }) => {
+    await page.getByRole('radio', { name: /Draft Mode/i }).check();
+    await page.getByRole('checkbox', { name: /Savar/i }).check();
+    const node = (id: string) => page.locator('g.node', { has: page.locator(`[data-caret-id="${id}"]`) });
+
+    for (const id of ['unit_38', 'unit_283', 'unit_1813']) {
+      await expect(node(id).locator('.cross')).toHaveCount(0);
+      await page.locator(`[data-caret-id="${id}"]`).click({ force: true });
+      await expect(node(id).locator('.cross')).toHaveCount(0);
+    }
+    await expect(page.locator('.points')).toContainText('250');
+
+    // Everything can still be reset and filled around them
+    await page.locator('.techtree-container').getByRole('button', { name: 'Reset', exact: true }).first().click();
+    await expect(node('unit_283').locator('.cross')).toHaveCount(0);
+  });
+
+  test('should let players pick the Pasture techs for points', async ({ page }) => {
+    await page.getByRole('radio', { name: /Draft Mode/i }).check();
+    await page.getByRole('checkbox', { name: /Pastures/i }).check();
+    await expect(page.locator('[data-caret-id="tech_14"]')).toHaveCount(0);
+    await expect(page.locator('.points')).toContainText('250');
+
+    await page.locator('[data-caret-id="tech_1014"]').click({ force: true });
+    await expect(page.locator('.points')).toContainText('246');
+    await page.locator('[data-caret-id="tech_1012"]').click({ force: true });
+    await expect(page.locator('.points')).toContainText('239');
+    await page.locator('[data-caret-id="tech_1014"]').click({ force: true });
+    await expect(page.locator('.points')).toContainText('250');
+  });
+
   test('should preserve scroll position when selecting bonuses', async ({ page }) => {
     // Wait for the tech tree container to be ready (use first() to avoid strict mode violation)
     const techtreeContainer = page.locator('.techtree-container').first()
