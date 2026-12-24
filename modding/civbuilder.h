@@ -54,6 +54,7 @@ class Civbuilder {
 
     int numPlayerCivs;
 
+    vector<int> doubledMeleeBonusDamage;
     vector<vector<int>> duplicationUnits;
     vector<vector<int>> multipliedEffects;
 

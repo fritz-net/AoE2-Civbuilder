@@ -26,6 +26,8 @@ const civ = {
 
 test.describe('Buttons step', () => {
   test.skip(!process.env.CI, 'Needs the C++ backend');
+  // Every change loads the preview again
+  test.describe.configure({ timeout: 120000 });
 
   test('should show units that share a button and let one keep it', async ({ page }) => {
     const buildPage = new BuildPage(page);

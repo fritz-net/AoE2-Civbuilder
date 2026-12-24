@@ -115,7 +115,7 @@ const civBonusStrings = [
 	"Shepherds work 25% faster",
 	"Castles cost -15% in Castle, -25% in Imperial Age",
 	"Mounted units +20% hit points starting in Feudal Age",
-	"Foragers work 10% faster",
+	"Foragers work 15% faster",
 	"Loom can be researched instantly",
 	"Villagers +5 attack vs. wild boar; hunters carry +15 meat; hunt contains +20% meat",
 	"+10 population in Imperial Age",
@@ -124,7 +124,7 @@ const civBonusStrings = [
 	"Monks double healing range",
 	"Towers garrison 2x units; Town Centers garrison +10",
 	"Farms cost -40%",
-	"Barracks and Stable units +1 armor in Castle and Imperial Age (+2 total)",
+	"Barracks and Stable units +1 melee armor in Castle and Imperial Age (+2 total)",
 	"Economic drop-off buildings cost -50%",
 	"Fishing Ships 2x hit points; +2P armor; work rate +5% Dark, +10% Feudal, +15% Castle, +20% Imperial Age",
 	"Infantry attack 33% faster starting in Feudal Age",
@@ -132,8 +132,8 @@ const civBonusStrings = [
 	"Demolition ships +50% hit points",
 	"Technologies cost -5% Feudal, -10% Castle, -15% Imperial Age",
 	"Buildings +10% HP Dark, +20% Feudal, +30% Castle, +40% Imperial Age",
-	"Fire ships attack 25% faster",
-	"Camel Riders, Skirmishers, Pikemen, Halberdiers cost -25%",
+	"Fire Ships, Dromons and Dragon Ships attack 25% faster",
+	"Camel Riders, Skirmishers, Spearman-line cost -25%",
 	"Start with +50 wood, food",
 	"Town Center, Dock 2x hit points",
 	"Town Center, Dock work rate +5% Dark, +10% Feudal, +15% Castle, +20% Imperial Age",
@@ -144,9 +144,9 @@ const civBonusStrings = [
 	"Gunpowder units +25% hit points",
 	"Gold miners work 20% faster",
 	"Scout Cavalry, Light Cavalry, Hussar +1 pierce armor",
-	"Warships cost -15% Feudal Age, -15% Castle Age, -20% Imperial Age",
+	"Warships cost -10% Feudal Age, -15% Castle Age, -20% Imperial Age",
 	"Infantry +20% hit points starting in Feudal Age",
-	"Cavalry archers fire 25% faster",
+	"Mounted Archers fire 25% faster",
 	"Hunters work 40% faster",
 	"Light Cavalry, Hussars, Steppe Lancers +20/30% hit points in Castle/Imperial Age",
 	"Infantry moves +5/10/15/20% faster in Dark/Feudal/Castle/Imperial Age",
@@ -157,7 +157,7 @@ const civBonusStrings = [
 	"Start with +50 gold",
 	"+5 Monk hit points for each Monastery technology",
 	"Start with +1 villager, but -50 food",
-	"Cavalry Archers cost -10% Castle, -20% Imperial Age",
+	"Mounted Archers cost -10% Castle, -20% Imperial Age",
 	"Ranged Soldiers and Infantry cost -50% wood, Warships cost -20% wood",
 	"Archer armor upgrades free",
 	"Can train Turtle Ships in docks",
@@ -168,7 +168,7 @@ const civBonusStrings = [
 	"Stable units +1P armor in Castle and Imperial Age (+2 total)",
 	"Villagers cost -8% Dark, -13% Feudal, -18% Castle, -23% Imperial Age",
 	"Military units cost -10, 15, 20, 25% food in Dark, Feudal, Castle, Imperial",
-	"Buildings cost -15% stone",
+	"Buildings cost -15% stone (except Town Centers)",
 	"Houses support 10 population",
 	"Villagers affected by Blacksmith upgrades starting in the Castle Age",
 	"Can recruit slingers from Archery Ranges",
@@ -177,13 +177,13 @@ const civBonusStrings = [
 	"Siege Workshop units 15% cheaper",
 	"All units cost -20% gold",
 	"Foragers generate a trickle of wood (33%)",
-	"Ships +10% HP",
+	"Ships +10% HP starting in Feudal Age",
 	"Can build Feitoria in Imperial Age",
 	"Can build Caravels in docks",
 	"Foot archers fire 18% faster",
 	"Receive +100 gold, +100 food when advancing to the next age",
 	"Pikeman upgrade free",
-	"Buildings cost -15% wood",
+	"Buildings cost -15% wood (except Town Centers)",
 	"Barracks units +1 pierce armor per age (starting from Feudal Age)",
 	"Villagers drop off 10% more gold",
 	"Villagers move 5% faster in Dark Age, 10% faster in Feudal Age",
@@ -195,14 +195,14 @@ const civBonusStrings = [
 	"Advance to the next age 66% faster",
 	"Elephant units cost -25% Castle, -35% in Imperial Age",
 	"Fish Traps cost -33% and provide +200% food",
-	"Foot Archers and Condottieri +1 melee/+1 pierce armor",
+	"Archer-line, Condottieri and Unique Units +1 melee/+1 pierce armor",
 	"Lumber Camp upgrades free",
 	"Infantry +1 attack per age (starting in the Feudal Age)",
 	"Monastery technologies cost -50%",
 	"Enemy positions are revealed at the start of the game",
-	"Archery Range units and Fire Lancers +20% HP",
+	"Archery Range units +20% HP",
 	"Militia-line upgrades free",
-	"Town Centers cost -50% stone starting in the Castle Age",
+	"Town Centers cost -50% stone",
 	"Can build Krepost",
 	"Livestock animals last +50% longer",
 	"Units deal +25% damage when fighting from higher elevation",
@@ -217,7 +217,7 @@ const civBonusStrings = [
 	"Gunpowder units +25% attack",
 	"Economic upgrades cost -33% food and available one age earlier",
 	"Fortifications built 50%, Town Centers built 100% faster",
-	"Soldiers receive 33% less bonus damage",
+	"Soldiers receive 40% less bonus damage",
 	"Farm upgrades provide +125% additional food",
 	"Can build Donjon",
 	"Farm upgrades free (require Mill)",
@@ -238,12 +238,12 @@ const civBonusStrings = [
 	"Blacksmith upgrades don't cost gold",
 	"Gunpowder units fire 18% faster",
 	"Builders work 30% faster",
-	"Military units train +15% faster",
+	"Military units train +11% faster",
 	"Villagers carry +3",
 	"Trebuchet units fire more accurately at units and small targets",
 	"Do not need houses, -100 wood",
 	"Resources last 15% longer",
-	"Foot archers and skirmishers cost -10% Feudal, -20% Castle, -30% Imperial Age",
+	"Foot archers (except skirmishers) cost -10% Feudal, -20% Castle, -30% Imperial Age",
 	"Lumberjacks generate food in addition to wood",
 	"Stone miners work 20% faster",
 	"Economic upgrades cost no wood and research +100% faster",
@@ -253,7 +253,7 @@ const civBonusStrings = [
 	"Wonders don't cost wood and provide +50 to population limit (max 1)",
 	"Villagers +3 HP per economic tech researched",
 	"Villagers regenerate 10 HP/min in Feudal, 15 in Castle, 20 in Imperial Age",
-	"Military buildings built 100% faster",
+	"Military buildings (except Castles) built 100% faster",
 	"Resource drop-off buildings provide +5 population space",
 	"Ballistics researched instantly and costs no wood",
 	"Archer-line upgrades free",
@@ -290,7 +290,7 @@ const civBonusStrings = [
 	"Start with +70 food, +30 gold",
 	"Monk units train 66% faster",
 	"Trebuchet units train 50% faster",
-	"Cavalry Archers train 33% faster",
+	"Mounted Archers train 25% faster",
 	"Land explosive units train 200% faster",
 	"Land explosive units +8 pierce armor",
 	"Bloodlines free in Castle Age",
@@ -311,7 +311,7 @@ const civBonusStrings = [
 	"Archery Ranges cost -75 wood",
 	"Monasteries cost -100 wood",
 	"Siege Workshops cost -100 wood",
-	"Military Buildings cost -50 wood",
+	"Military Buildings (except Castles) cost -50 wood",
 	"Blacksmiths and Universities cost -100 wood",
 	"Infantry +1 attack vs. villagers per age (starting in Dark Age)",
 	"Fishermen and Fishing Ships carry +15",
@@ -336,7 +336,7 @@ const civBonusStrings = [
 	"Start with an extra horse",
 	"Siege Towers 2x HP",
 	"Siege Towers train 100% faster",
-	"Siege units cost -33% wood",
+	"Siege units (except elephants, War Chariots and Mounted Trebuchets) cost -33% wood",
 	"Cannon Galleons benefit from Ballistics (fire faster, more accurately)",
 	"Warships +10 attack vs. villagers",
 	"Rams generate stone by ramming",
@@ -356,12 +356,12 @@ const civBonusStrings = [
 	"Skirmishers +1 attack vs. infantry",
 	"Archery Range units +1 attack",
 	"Archery range units +1 melee armor per age (starting in Feudal)",
-	"Siege units +1 pierce armor in Castle and Imperial (+2 total)",
+	"Siege units (except elephants, War Chariots and Mounted Trebuchets) +1 pierce armor in Castle and Imperial (+2 total)",
 	"Parthian Tactics available in Castle Age",
 	"Castle Age costs -25%",
 	"Cavalry +1 attack",
-	"Forging, Iron Casting, Blast Furnace add +1 damage vs. buildings",
-	"All buildings +3 pierce armor",
+	"Infantry and cavalry +1/+1/+2 attack vs. buildings in Feudal/Castle/Imperial Age (+4 total)",
+	"All buildings (except walls and gates) +3 pierce armor",
 	"Foot archers +5% speed per age (starting in Feudal)",
 	"Foot archers and skirmishers +1 attack vs. villagers",
 	"Gunpowder +10 attack vs. camels",
@@ -370,21 +370,21 @@ const civBonusStrings = [
 	"All villagers work 5% faster",
 	"Villagers +1 carry capacity per Town Center technology researched",
 	"Farms 10x HP",
-	"Militia-line +2 attack vs. cavalry",
+	"Militia-line +2 attack vs. cavalry, +1 vs. camels",
 	"Steppe Lancer upgrades free",
 	"Steppe Lancers +2 pierce armor",
-	"Castles and Kreposts deal large damage against buildings",
+	"Castles +100 and Kreposts +50 attack vs. buildings",
 	"All villagers work 10% faster in Imperial Age",
 	"Outposts +5 garrison capacity",
 	"Villagers +10 pierce armor while building or repairing",
 	"Castles and Kreposts support 50 population",
-	"Bombard towers deal extra damage to rams",
-	"Towers deal extra damage to cavalry",
+	"Bombard Towers +30 attack vs. rams",
+	"Towers +6 attack vs. cavalry",
 	"Can build Monastery in Feudal Age; Monks recruited in Feudal Age have longer conversions and cannot pickup relics",
 	"Scorpions, Ballista Elephants, and War Wagons train 50% faster",
 	"Town Centers fire 25% faster",
 	"Trebuchet units cost -50% gold",
-	"All explosive units 2x blast radius",
+	"All explosive units (including Demolition Ships and Grenadiers) 2x blast radius",
 	"Gunpowder units +8 attack vs. buildings",
 	"Shock Infantry +1 pierce armor",
 	"Gunpowder units +1 attack per university technology researched (cumulative)",
@@ -407,7 +407,7 @@ const civBonusStrings = [
 	"Start with 2 Forage Bushes",
 	"Can garrison Mills with livestock to produce food",
 	"Mounted units deal +20% bonus damage Feudal, +30% Castle, +40% Imperial Age",
-	"Can garrison Docks with Fishing Ships",
+	"Docks +10 garrison space",
 	"Can train Thirisadai in docks",
 	"Can recruit Shrivamsha Riders",
 	"Can recruit Camel Scouts in Feudal Age",
@@ -416,12 +416,12 @@ const civBonusStrings = [
 	"Battle elephants +1/+1P armor",
 	"Monk units +3/+3P armor",
 	"Infantry receives double effect from Blacksmith armor upgrades",
-	"Scorpions cost -60% gold and benefit from Ballistics research",
+	"Scorpions cost -60% gold",
 	"Legionary replaces Two-Handed Swordsman / Champion",
 	"Can upgrade Heavy Scorpions to Imperial Scorpions",
 	"Can upgrade Elite Battle Elephants to Royal Battle Elephants",
 	"Can upgrade Elite Steppe Lancers to Royal Lancers",
-	"Cavalry Archers +2 attack vs. Ranged Soldiers (except skirmishers)",
+	"Mounted Archers +2 attack vs. Ranged Soldiers (except skirmishers)",
 	"Wood and mining upgrades are 40% more effective, economic drop-off buildings cost -25%",
 	"First religious building receives a free relic",
 	"Savar replaces Paladin",
@@ -429,7 +429,7 @@ const civBonusStrings = [
 	"Fortified church replaces monastery",
 	"Mule Carts replace Lumber Camps and Mining Camps",
 	"Start with a Mule Cart",
-	"Religious buildings provide Villagers in an 8 tile radius with +10% work rate",
+	"Religious buildings provide Villagers in a 9 tile radius with +10% work rate",
 	"Units and buildings receive -15% damage when fighting from higher elevation",
 	"Mounted units regenerate 2/8/14 HP per minute, in the Feudal, Castle, Imperial Age",
 	"Flaming Camels available in Siege Workshops in Imperial Age",
@@ -438,30 +438,30 @@ const civBonusStrings = [
 	"Husbandry affects attack speed",
 	"Trade yields 10% stone in addition to gold",
 	"Blacksmith upgrades affect bonus damage",
-	"Cavalry archers can dodge one projectile",
+	"Mounted Archers can dodge one projectile every 20 seconds",
 	"Farmers don't require Mills/Town Centers to drop off food",
 	"Farms are smaller",
 	"Archery range techs cost -50%",
 	"Knights available in Feudal Age with 30HP",
 	"Siege Towers can fire arrows",
 	"Fire Lancers and Fire Ships move +5/10% faster in Castle/Imperial Age",
-	"Archery Unit technologies at the Archery Range and Blacksmith cost -25%",
-	"Siege Weapons and Siege Warships move +10/15% faster in Castle/Imperial Age",
+	"Archer-line and Heavy Cavalry Archer upgrades, Thumb Ring, Parthian Tactics and archer upgrades at the Blacksmith cost -25%",
+	"Siege Weapons, Petards, Flaming Camels, Lou Chuans and Turtle Ships move +10/15% faster in Castle/Imperial Age",
 	"Can recruit War Chariots",
 	"Gain access to Liu Bei",
-	"Military production buildings and Docks provide +65 food",
-	"Infantry regenerates 10/20/30 HP per minute in Feudal/Castle/Imperial Age",
+	"Military production buildings and Docks provide +55 food",
+	"Infantry regenerates 10/15/30 HP per minute in Feudal/Castle/Imperial Age",
 	"Shock Infantry and Hei Guang Cavalry +2 attack in Imperial Age",
-	"Careening, Dry Dock available one age earlier, cost and research time -75%",
+	"Dry Dock available one age earlier; Careening and Dry Dock cost and research time -75%",
 	"Can recruit Jian Swordsmen",
 	"Gain access to Sun Jian",
 	"Receive one free Villager for each Mill, Lumber- and Mining Camp technology researched",
-	"Hei Guang Cavalry and Xianbei Raider +15/30% HP in Castle/Imperial Age",
+	"Hei Guang Cavalry and Xianbei Raider +20/30% HP in Castle/Imperial Age",
 	"Trebuchet units cost -25%",
 	"Can recruit Xianbei Raiders",
 	"Gain access to Cao Cao",
 	"Meat of hunted and livestock animals doesn't decay",
-	"Mounted units and Fire Lancers attack +20% faster starting in Feudal Age",
+	"Mounted units and Fire Lancers attack +25% faster starting in Feudal Age",
 	"Siege Engineers available in Castle Age",
 	"Siege and Fortification upgrades cost -75% wood and research +100% faster",
 	"Units receive -50% friendly fire damage",
@@ -474,7 +474,7 @@ const civBonusStrings = [
 	"Can train Mounted Trebuchets",
 	"Dragon Ships replace Fast Fire Ships",
 	"Can upgrade Paladins to Imperial Paladins",
-	"Archery Range units and Champi Warriors +1/2/3 melee armor in Feudal/Castle/Imperial Age",
+	"Foot Archers, Skirmishers, Mounted Archers, Hand Cannoneers, Janissaries, Grenadiers and Champi Warriors +1/2/3 melee armor in Feudal/Castle/Imperial Age",
 	"Caravan and Guilds free",
 	"Monks regain faith +50% faster",
 	"Settlements replace Mills, Lumber and Mining Camps; cost -33% and heal nearby units",
@@ -485,7 +485,7 @@ const civBonusStrings = [
 	"Start with +25 of each resource",
 	"Archery Range and Barracks upgrades cost -50% food",
 	"Settlements replace Mills, Lumber and Mining Camps; Villagers can garrison inside",
-	"Fallen units return 15% of their cost",
+	"Fallen units return 15% of their cost (except siege weapons and ships)",
 	"Towers and Castles provide +10 population space",
 	"Mounted units generate +3 gold when defeating military units",
 	"Advancing to the next Age costs -50% gold",
@@ -516,7 +516,7 @@ var uniqueCastleStrings = [
 	"Manipur Cavalry (Cavalry +4 attack vs. Ranged Soldiers)",
 	"Greek Fire (Fire ships +1 range, Bombard Towers and Dromons increased blast radius)",
 	"Stronghold (Castles, Kreposts and Towers fire 33% faster, Castles and Kreposts heal allied infantry in a 7 tile radius)",
-	"Great Wall (Walls and towers +30% HP) [400W 200S]",
+	"Great Wall (Walls and towers +30% HP)",
 	"Steppe Husbandry (Light Cavalry, Steppe Lancers and Cavalry Archers trained 100% faster)",
 	"Royal Heirs (Unique Unit and Camels receive -3 damage from Mounted Units)",
 	"Bearded Axe (Unique Unit +1 range)",
@@ -525,9 +525,9 @@ var uniqueCastleStrings = [
 	"Andean Sling (Skirmishers and Slingers no minimum range, Slingers +1 attack)",
 	"Grand Trunk Road (All gold income 10% faster, Market trading fee reduced to 10%)",
 	"Pavise (Archer-line, Condottiero, and Unique Unit +1/+1 armor)",
-	"Yasama (Towers shoot extra arrows)",
+	"Yasama (Watch Tower-line shoots +2 arrows)",
 	"Tusk Swords (Melee elephant units +3 attack)",
-	"Eupseong (Watch Towers, Guard Towers, and Keeps +2 range)",
+	"Eupseong (Watch Tower-line and Donjons +2 range)",
 	"Hill Forts (Town Centers +3 range)",
 	"Corvinian Army (Unique Unit gold cost converted to additional food/wood cost)",
 	"Thalassocracy (upgrades Docks to Harbors, which fire arrows)",
@@ -536,18 +536,18 @@ var uniqueCastleStrings = [
 	"Nomads (lost houses do not decrease population headroom)",
 	"Kamandaran (Archer-line gold cost is replaced by additional wood cost)",
 	"Carrack (Ships +1/+1 armor)",
-	"Madrasah (Monks return 33 gold when killed)",
-	"First Crusade (Each Town Center (maxiumum 5) spawns a one-time batch of 5 of your Unique Unit; units are more resistant to conversion)",
+	"Madrasah (Monks return 50 gold when killed)",
+	"First Crusade (Each Town Center (maximum 5) spawns a one-time batch of 5 of your Unique Unit; units are more resistant to conversion)",
 	"Orthodoxy (Monk units +3/+3P armor)",
 	"Inquisition (Monks and Missionaries convert faster; Missionaries +1 range)",
-	"Silk Armor (Light Cavalry, Steppe Lancers and Cavalry Archers receive +1/+1P armor)",
-	"Ironclad (Siege units extra melee armor)",
-	"Sipahi (Cavalry Archers +20 HP)",
+	"Silk Armor (Light Cavalry, Steppe Lancers and Mounted Archers receive +1/+1P armor)",
+	"Ironclad (Siege units +4 melee armor)",
+	"Sipahi (Mounted Archers +20 HP)",
 	"Chatras (Elephant units +100 HP)",
-	"Chieftains (Infantry deal bonus damage to cavalry, generate gold when killing villagers, trade units, and monks)",
+	"Chieftains (Infantry +5 attack vs. cavalry, +4 vs. camels, generate gold when killing villagers, trade units, and monks)",
 	"Szlachta Privileges (Knight-line costs -60% gold)",
-	"Wagenburg Tactics (Gunpowder units move 15% faster)",
-	"Deconstruction (Siege units fire 33% faster)",
+	"Wagenburg Tactics (Gunpowder units and Fire Lancers move 10% faster)",
+	"Deconstruction (Siege units, except elephants, War Chariots and Mounted Trebuchets, fire 33% faster)",
 	"Obsidian Arrows (Archer-line +6 attack vs. buildings)",
 	"Tortoise Engineers (Rams train 100% faster)",
 	"Panoply (Infantry +1/+1P armor, +1 attack)",
@@ -561,16 +561,16 @@ var uniqueCastleStrings = [
 	"Bimaristan (Monk units automatically heal multiple nearby units)",
 	"Cilician Fleet (Demolition Ships +20% blast radius; Galley-line and Dromons +1 range)",
 	"Svan Towers (Defensive buildings +2 attack; towers fire arrows that pierce multiple units)",
-	"Replaceable Parts (Siege units +1/+1P armor, repairing siege is free)",
+	"Replaceable Parts (Siege units, except elephants, War Chariots and Mounted Trebuchets, +1/+1P armor, repairing siege is free)",
 	"Silk Road (Trade units cost -50%)",
 	"Coiled Serpent Array (Spearman-line and Unique Unit gain additional HP when near each other)",
 	"Red Cliff Tactics (Demolition Ships and Fire Archers deal fire damage to ships and buildings)",
 	"Tuntian (Soldiers passively produce food)",
-	"Fortified Bastions (Fortifications regenerate 500 HP per minute)",
+	"Fortified Bastions (Castles, Kreposts, Town Centers, towers, walls and gates regenerate 500 HP per minute)",
 	"Lamellar Armor (Infantry and Skirmishers reflect 25% melee damage back to the attacker)",
 	"Malon (Bolas Riders, Slingers and Skirmishers deal pass through damage)",
 	"Caciques (Champi Warriors and Slingers attack +25% faster)",
-	"Herbalism (Archer-line and Champi Warriors move +15% faster)",
+	"Herbalism (Militia, Champi Warriors and foot archers, except skirmishers and Slingers, move +15% faster)",
 	"Circumnavigation (Reveals the map; Ships train 33% faster)",
 	"Ordonnance Companies (Mounted Crossbowmen cost -40% gold)",
 	"Clerical Recruitment (Monks +1 conversion range; train +33% faster)",
@@ -580,45 +580,45 @@ var uniqueCastleStrings = [
 
 var uniqueImpStrings = [
 	"Garland Wars (Infantry +4 attack)",
-	"Maghrebi Camels (Camel units regenerate)",
-	"Warwolf (Trebuchet units do blast damage)",
-	"Bagains (Militia-line gains +5 armor)",
+	"Maghrebi Camels (Camel units regenerate 15 HP per minute)",
+	"Warwolf (Trebuchet units do blast damage and have 100% accuracy)",
+	"Bagains (Militia-line gains +5 melee armor)",
 	"Flemish Revolution (Upgrades all existing Villagers to Flemish Militia; create Flemish Militia at Town Centers)",
 	"Howdah (Elephant units +1/+1P armor)",
-	"Logistica (Unique Unit causes trample damage)",
+	"Logistica (Unique Unit causes trample damage and gains +6 attack vs. infantry)",
 	"Furor Celtica (Siege Workshop units +40% HP)",
-	"Rocketry (Scorpions, Rocket Carts and Lou Chuans +25% attack; Lou Chuans fire rockets)",
+	"Rocketry (Scorpions +4 attack, Unique Unit +2 attack, Rocket Carts and Lou Chuans +25% attack; Lou Chuans fire rockets)",
 	"Elite Mercenaries (team members can train 5 free elite versions of your Unique Unit per castle)",
 	"Torsion Engines (increases blast radius of Siege Workshop units)",
 	"Chivalry (Stables work 40% faster)",
 	"Perfusion (Barracks work 100% faster)",
 	"Atheism (+100 years for Relic, Wonder victories; enemy relics generate -50% resources)",
 	"Fabric Shields (Shock Infantry, Slingers, Unique Unit +1/+2 armor)",
-	"Shatagni (Hand Cannoneers +2 range)",
+	"Shatagni (Hand Cannoneers, Janissaries and Grenadiers +2 range)",
 	"Pirotechnia (Hand cannoneers deal +15% pass through damage and are more accurate)",
 	"Kataparuto (Trebuchet units fire, pack faster)",
 	"Double Crossbow (Scorpion and Ballista units fire two projectiles)",
 	"Shinkichon (Rocket Carts and Turtle Ships +1 range, fire additional rockets)",
 	"Tower Shields (Spearmen and Skirmishers +2P armor)",
-	"Recurve Bow (Cavalry archers +1 range, +1 attack)",
+	"Recurve Bow (Mounted Archers +1 range, +1 attack)",
 	"Forced Levy (Militia-line gold cost is replaced by additional food cost)",
 	"Farimba (Cavalry +5 attack)",
-	"El Dorado (Shock Infantry have +40 hit points)",
+	"El Dorado (Eagle Warriors and Xolotl Warriors have +40 hit points)",
 	"Drill (Siege workshop units move 50% faster)",
 	"Citadels (Castles and Kreposts fire Bullets [+4 attack, +3 vs Rams, +3 vs Infantry], receive -25% bonus damage)",
 	"Arquebus (gunpowder units more accurate)",
 	"Counterweights (Trebuchet units and Mangonel-line +15% attack)",
 	"Hauberk (Knights +1/+2P armor)",
-	"Druzhina (Infantry damage adjacent units)",
-	"Supremacy (Villagers stronger in combat)",
-	"Timurid Siegecraft (Trebuchet units +2 range, enables Flaming Camels)",
+	"Druzhina (Infantry, except ranged infantry and Kamayuks, damage adjacent units)",
+	"Supremacy (Villagers +40 HP, +6 attack, +2/+2P armor)",
+	"Timurid Siegecraft (Trebuchet units +2 range)",
 	"Crenellations (+3 range Castles garrisoned infantry fire arrows)",
 	"Artillery (+2 range Bombard Towers, Bombard Cannons, Cannon Galleons)",
 	"Paper Money (Lumberjacks slowly generate gold in addition to wood)",
 	"Bogsveigar (Foot Archers and Unique ships +1 attack)",
 	"Lechitic Legacy (Light Cavalry deals trample damage)",
 	"Hussite Reforms (Monks and Monastery upgrades have their gold cost replaced by food)",
-	"Brigandine Armor (Camels and Cavalry Archers +2/+1P armor)",
+	"Brigandine Armor (Camels and Mounted Archers +2/+1P armor)",
 	"Field Repairmen (Rams regain HP)",
 	"Golden Age (All buildings work 10% faster)",
 	"Villager's Revenge (Dead villagers become Halberdiers)",
@@ -628,12 +628,12 @@ var uniqueImpStrings = [
 	"Frontier Guards (Camel units and Elephant Archers +4 melee armor)",
 	"Comitatenses (Militia-line, Knight-line, and Unique Unit train 50% faster and receive a 5 damage charge attack)",
 	"Fereters (Infantry except Spearmen +30 HP, Warrior Priests +100% heal speed)",
-	"Aznauri Cavalry (Cavalry units take 15% less population space)",
+	"Aznauri Cavalry (Mounted units take 20% less population space)",
 	"Pila (Skirmisher attacks strip armour)",
 	"Enlistment (Infantry take 15% less population space)",
 	"Marshalled Hunters (Foot archers and skirmishers take 15% less population space)",
-	"Shigetō Yumi (Unique Unit, Mounted Archers, and Towers attack 15% faster and deal +2 anti-unique unit damage)",
-	"Bolt Magazine (Archer-line, Lou Chans, and War Chariots fire additional projectiles)",
+	"Shigetō Yumi (Unique Unit, Mounted Archers, and Towers attack 15% faster and deal +2 anti-unique unit damage, Unique Unit +6)",
+	"Bolt Magazine (Archer-line, Lou Chuans, and War Chariots fire additional projectiles)",
 	"Sitting Tiger (Trebuchet units fire additional projectiles)",
 	"Ming Guang Armor (Mounted units +4 melee armor)",
 	"Thunderclap Bombs (Rocket Carts, Grenadiers, and Lou Chuans detonate when defeated; projectiles produce additional explosions)",
@@ -668,20 +668,20 @@ const teamBonusStrings = [
 	"Scorpions +1 range",
 	"Villagers +3 LOS",
 	"Monasteries work 20% faster",
-	"Cavalry Archers trained 25% faster",
+	"Mounted Archers trained 25% faster",
 	"Docks +6 LOS",
 	"Universities work 80% faster",
 	"Walls cost -50%",
 	"Scout Cavalry, Light Cavalry, Hussar +2 LOS",
-	"Knights +2 attack vs. Archers",
+	"Knights +2 attack vs. Ranged Soldiers",
 	"Technologies research 25% faster (excluding Age Up)",
-	"Foot archers and skirmisher-line +2 attack vs. buildings",
+	"Foot archers and skirmisher-line +3 attack vs. buildings",
 	"Transport Ships +5 LOS and cost -50%",
-	"Military buildings provide +5 population room",
+	"Military buildings (except Castles) provide +5 population room",
 	"Trade units generate +25% gold",
-	"Cavalry Archers +2 LOS",
+	"Mounted Archers +2 LOS",
 	"Units resist conversion",
-	"Gunpowder units created 25% faster",
+	"Gunpowder units and Fire Lancers created 25% faster",
 	"Imperial Skirmisher upgrade available in the Imperial Age",
 	"Docks cost -15%",
 	"Scout Cavalry, Light Cavalry, Hussar +1 attack vs. Ranged Soldiers",
@@ -695,8 +695,8 @@ const teamBonusStrings = [
 	"Skirmishers, Spearmen, and Scout-lines train 20% faster",
 	"Fishing ships +2 LOS",
 	"Scout-line +2 attack vs. gunpowder units",
-	"Infantry +5 attack vs. Elephant units",
-	"Explosive units +20% speed",
+	"Infantry +10 attack vs. Elephant units",
+	"Explosive units (including Demolition Ships and Grenadiers) +20% speed",
 	"All resources last 5% longer",
 	"Castles, Kreposts, Donjons work 10% faster",
 	"Markets work 80% faster",
@@ -707,13 +707,13 @@ const teamBonusStrings = [
 	"Docks work 20% faster",
 	"Monasteries 3x HP",
 	"Markets 3x HP",
-	"Explosive units +6 LOS",
-	"Outposts and towers constructed faster",
+	"Explosive units (including Demolition Ships and Grenadiers) +6 LOS",
+	"Outposts constructed 10x as fast, towers 50% faster",
 	"Siege towers +50% garrison capacity",
 	"Docks built 100% faster",
 	"Infantry +2 LOS",
 	"Trade carts 20% faster when empty",
-	"All explosive units +40% HP",
+	"All explosive units (including Demolition Ships and Grenadiers) +40% HP",
 	"Town Centers +4 LOS",
 	"Upgrading Unique Units to Elite costs -20%",
 	"Docks provide +5 population room",
@@ -728,7 +728,7 @@ const teamBonusStrings = [
 	"Gunpowder units +2 LOS",
 	"Infantry +2 attack vs. Ranged Soldiers",
 	"Natural gold sources last +15% longer",
-	"Spearman-line and Skirmishers +2 line of sight",
+	"Spearman-line, Skirmishers and Slingers +2 line of sight",
 	"Towers and Castles provide +10 population space",
 	"Repairers work +25% faster",
 	"Knight-line +1 attack vs. Infantry",
@@ -868,10 +868,12 @@ function interperateLanguage(json_path, txt_path) {
 	});
 	//	stringStream.write("8296 \"Research Manipur Cavalry (Cavalry and " + uniqueNames[civs.techtree[getIndexOf(civs.imptech, 5)][0]] + " +6 attack vs buildings)\"\n")
 	//	stringStream.write("28296 \"Research <b>Manipur Cavalry<b> (<cost>) \\nCavalry and " + uniqueNames[civs.techtree[getIndexOf(civs.imptech, 5)][0]] + " +6 bonus attack vs buildings.\"\n")
-	stringStream.write('8318 "Research Logistica (' + getUniqueName(6, "imptech") + ' cause trample damage)"\n');
-	stringStream.write('28318 "Research <b>Logistica<b> (<cost>) \\n ' + getUniqueName(6, "imptech") + ' cause trample damage."\n');
-	stringStream.write('8432 "Research Rocketry (+2 ' + getUniqueName(8, "imptech") + ' attack, +4P scorpion attack)"\n');
-	stringStream.write('28432 "Research <b>Rocketry<b> (<cost>) \\n ' + getUniqueName(8, "imptech") + ' have +2 attack; scorpion units have +4 piercing attack."\n');
+	stringStream.write('8318 "Research Logistica (' + getUniqueName(6, "imptech") + ' cause trample damage, +6 attack vs. infantry)"\n');
+	stringStream.write('28318 "Research <b>Logistica<b> (<cost>) \\n ' + getUniqueName(6, "imptech") + ' cause trample damage and have +6 attack vs. infantry."\n');
+	stringStream.write('8432 "Research Rocketry (+2 ' + getUniqueName(8, "imptech") + ' attack, +4P scorpion attack, Rocket Carts and Lou Chuans +25% attack)"\n');
+	stringStream.write('28432 "Research <b>Rocketry<b> (<cost>) \\n ' + getUniqueName(8, "imptech") + ' have +2 attack; scorpion units have +4 piercing attack; Rocket Carts and Lou Chuans have +25% attack; Lou Chuans fire rockets."\n');
+	stringStream.write('8312 "Research Chieftains (Infantry +5 attack vs. cavalry, +4 vs. camels, generate gold when killing villagers, trade units, and monks)"\n');
+	stringStream.write('28312 "Research <b>Chieftains<b> (<cost>)\\nInfantry +5 attack vs. cavalry, +4 vs. camels, generate gold when killing villagers, trade units, and monks."\n');
 	stringStream.write('7398 "Elite Mercenaries"\n');
 	stringStream.write('3132 "%s has offered the services of elite mercenaries to their allies!"\n');
 	stringStream.write('8398 "Research Elite Mercenaries (Team receives 5 free Elite ' + getUniqueName(9, "imptech") + ' per Castle)"\n');
@@ -892,8 +894,8 @@ function interperateLanguage(json_path, txt_path) {
 	stringStream.write('28272 "Research <b>Pavise<b> (<cost>) \\nArcher-line, Condottiero, and ' + getUniqueName(16, "castletech") + ' have +1 armor/+1 pierce armor."\n');
 	stringStream.write('8275 "Research Corvinian Army (' + getUniqueName(21, "castletech") + ' gold cost converted to additional food/wood cost)"\n');
 	stringStream.write('28275 "Research <b>Corvinian Army<b> (<cost>) \\n' + getUniqueName(21, "castletech") + ' gold cost converted to additional food/wood cost."\n');
-	stringStream.write('8344 "Research First Crusade (Each Town Center (maximum 5) spawns a one-time batch of 7 ' + getUniqueName(29, "castletech") + '; units more resistant to conversion)"\n');
-	stringStream.write('28344 "Research <b>First Crusade<b> (<cost>) \\nEach Town Center (maximum 5) spawns a one-time batch of 7 ' + getUniqueName(29, "castletech") + '; units more resistant to conversion."\n');
+	stringStream.write('8344 "Research First Crusade (Each Town Center (maximum 5) spawns a one-time batch of 5 ' + getUniqueName(29, "castletech") + '; units more resistant to conversion)"\n');
+	stringStream.write('28344 "Research <b>First Crusade<b> (<cost>) \\nEach Town Center (maximum 5) spawns a one-time batch of 5 ' + getUniqueName(29, "castletech") + '; units more resistant to conversion."\n');
 	stringStream.write('8359 "Research Paiks (' + getUniqueName(45, "castletech") + ' and elephant units attack 20% faster)"\n');
 	stringStream.write('28359 "Research <b>Paiks<b> (<cost>) \\n' + getUniqueName(45, "castletech") + ' and elephant units attack 20% faster."\n');
 	stringStream.write('8423 "Research Citadels (Castles and Kreposts fire bullets [+4 attack, +3 vs Rams, +3 vs Infantry], receive -25% bonus damage)"\n');
@@ -906,16 +908,16 @@ function interperateLanguage(json_path, txt_path) {
 	uniqueCastleStrings[13] = "Marauders (create " + getUniqueName(13, "castletech") + " at Stables)";
 	uniqueCastleStrings[16] = "Pavise (Archer-line, Condottieri, and " + getUniqueName(16, "castletech") + " +1 armor/+1 pierce armor)";
 	uniqueCastleStrings[21] = "Corvinian Army (" + getUniqueName(21, "castletech") + " gold cost converted to additional food/wood cost)";
-	uniqueCastleStrings[29] = "First Crusade (Each Town Center (maximum 5) spawns a one-time batch of 7 " + getUniqueName(29, "castletech") + "; units more resistant to conversion)";
+	uniqueCastleStrings[29] = "First Crusade (Each Town Center (maximum 5) spawns a one-time batch of 5 " + getUniqueName(29, "castletech") + "; units more resistant to conversion)";
 	uniqueCastleStrings[45] = "Paiks (" + getUniqueName(45, "castletech") + " and elephant units attack 20% faster)";
 	uniqueCastleStrings[55] = "Coiled Serpent Array (Spearman-line and " + getUniqueName(55, "castletech") + " gain additional HP when near each other)";
 	//	uniqueImpStrings[5] = "Manipur Cavalry (Cavalry and " + uniqueNames[civs.techtree[getIndexOf(civs.imptech, 5)][0]] + " +6 attack vs. buildings)"
-	uniqueImpStrings[6] = "Logistica (" + getUniqueName(6, "imptech") + " cause trample damage)";
-	uniqueImpStrings[8] = "Rocketry (" + getUniqueName(8, "imptech") + " +2, scorpion units +4 attack)";
+	uniqueImpStrings[6] = "Logistica (" + getUniqueName(6, "imptech") + " cause trample damage and gain +6 attack vs. infantry)";
+	uniqueImpStrings[8] = "Rocketry (" + getUniqueName(8, "imptech") + " +2, scorpion units +4 attack; Rocket Carts and Lou Chuans +25% attack; Lou Chuans fire rockets)";
 	uniqueImpStrings[9] = "Elite Mercenaries (team members can create 5 free Elite " + getUniqueName(9, "imptech") + " per Castle)";
 	uniqueImpStrings[14] = "Fabric Shields (" + getUniqueName(14, "imptech") + ", Slingers, Shock Infantry +1/+2P armor)";
 	// uniqueImpStrings[36] = "Berserkergang (" + getUniqueName(36, "imptech") + " can regenerate)";
-	uniqueImpStrings[53] = "Shigeto Yumi (" + getUniqueName(53, "imptech") + ", Mounted Archers, and Towers attack 15% faster and deal +2 anti-unique unit damage)";
+	uniqueImpStrings[53] = "Shigeto Yumi (" + getUniqueName(53, "imptech") + ", Mounted Archers, and Towers attack 15% faster and deal +2 anti-unique unit damage, " + getUniqueName(53, "imptech") + " +6)";
 
 	for (var i = 0; i < civs.name.length; i++) {
 		if (civs.description[i] != "") {
@@ -924,6 +926,10 @@ function interperateLanguage(json_path, txt_path) {
 			stringStream.write(civIDs[i] + 120149 + ' "' + getCivType(civs.techtree[i]) + " civilization \\n\\n");
 		}
 
+		// In the civ picker of the game, civs with nothing between the first line and "Unique Unit:" had no text at all
+		if (civs.civ_bonus[i].length === 0) {
+			stringStream.write("• No civilization bonuses \\n");
+		}
 		for (var j = 0; j < civs.civ_bonus[i].length; j++) {
 			if (!Array.isArray(civs.civ_bonus[i][j])) {
 				stringStream.write("• " + civBonusStrings[civs.civ_bonus[i][j]] + " \\n");
@@ -961,17 +967,12 @@ function interperateLanguage(json_path, txt_path) {
 		}
 		stringStream.write("\\n");
 		stringStream.write("<b>Team Bonus:<b> \\n");
-		for (var j = 0; j < civs.team_bonus[i].length; j++) {
-			if (!Array.isArray(civs.team_bonus[i][j])) {
-				stringStream.write("• " + teamBonusStrings[civs.team_bonus[i][j]] + "\\n");
-			} else {
-				if (civs.team_bonus[i][j][1] > 1) {
-					stringStream.write("• " + teamBonusStrings[civs.team_bonus[i][j][0]] + " [x" + civs.team_bonus[i][j][1] + "]\\n");
-				} else {
-					stringStream.write("• " + teamBonusStrings[civs.team_bonus[i][j][0]] + "\\n");
-				}
-			}
-		}
+		// All on one line, because the civ picker of the game only shows the first line after "Team Bonus:"
+		const teamBonuses = civs.team_bonus[i].map((bonus) => {
+			const [id, copies] = Array.isArray(bonus) ? bonus : [bonus, 1];
+			return "• " + teamBonusStrings[id] + (copies > 1 ? " [x" + copies + "]" : "");
+		});
+		stringStream.write(teamBonuses.join(" "));
 		stringStream.write('"\n');
 	}
 	stringStream.write('209201 "Cow"\n');

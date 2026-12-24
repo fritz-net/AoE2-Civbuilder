@@ -14,27 +14,14 @@ Notes on moving the main DAT from VER 8.8 (December 2025) to VER 8.9 (Steam buil
 - Careening and Dry Dock one age earlier: 8.9 removed the requirement techs, so the mod creates its own.
 - Extra gold from stone, food from wood and wood from berries are now a share of the gathered amount. The techs that raised them for faster workers are gone, because they would count the speed twice.
 
-## Open: card text and game disagree
+## Restored: parts that the DAT no longer has
 
-Either side could be right, so these are unchanged.
+These are in the card texts, so `reconfigureEffects()` adds them again:
 
-| Bonus | Card | In the mod |
-|---|---|---|
-| 5 | foragers 10% faster | 15% |
-| 7 | villagers +5 attack vs. boar | missing in the 8.9 tech |
-| 16 | fishing ships +2 pierce armor | missing in the 8.9 tech |
-| 34 | warships -15/-15/-20% | -10/-15/-20% |
-| 180 | cavalry archers train 33% faster | 25% |
-| 250 | Forging, Iron Casting, Blast Furnace +1 vs. buildings | +1/+1/+2, given on reaching each age |
-| 297 | docks can garrison fishing ships | no effect, all docks can do this in 8.9 |
-| 306 | scorpions -60% gold, benefit from Ballistics | -50% (Imperial Scorpion -60%), and Ballistics covers scorpions for every civ in 8.9 |
-| 339 | military buildings +65 food | +55 |
-| 340 | infantry regenerates 10/20/30 HP | 10/15/30 |
-| 342 | Careening one age earlier | only Dry Dock, because both moved to the University, which needs the Castle Age |
-| 346 | Hei Guang and Xianbei +15/30% HP | +20/30% |
-| 351 | attack 20% faster | 25% |
-| Team 28 | foot archers +2 vs. buildings | +3 |
-| Team 48 | infantry +5 vs. elephants | +10 |
+- Villagers +5 attack vs. boar (bonus 7, last in the 3K DAT), Fishing Ships +2 pierce armor (bonus 16, last in the December 2025 DAT).
+- Gold from kills for Chieftains (last in the December 2025 DAT). It sets resources 274 and 33. In the game that gave 5 gold for a Villager and 20 for a Monk, but nothing for a Trade Cart, so all infantry also gets a task for Trade Carts. With that task, the game gives 20 for a Trade Cart as well.
+- Docks can garrison Fishing Ships for every civ, so bonus 297 gives +10 garrison space.
+- Scorpions cost -50% gold in 8.9, bonus 306 keeps -60%.
 
 ## Open: copied techs lose effect commands
 
