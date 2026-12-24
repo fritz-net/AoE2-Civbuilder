@@ -35,7 +35,7 @@ test.describe('Architecture and Wonder Selection Modals', () => {
     
     // Check that multiple architecture options are visible (at least 6 to verify grid)
     const architectureOptions = page.locator('.grid-item');
-    await expect(architectureOptions).toHaveCount(11); // There are 11 architectures
+    await expect(architectureOptions).toHaveCount(13); // There are 13 architectures
     
     // Verify some specific architectures are visible in the modal
     await expect(page.locator('.grid-item').filter({ hasText: /^Central European$/ })).toBeVisible();
