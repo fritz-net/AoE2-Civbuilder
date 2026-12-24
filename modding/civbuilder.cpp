@@ -25,7 +25,7 @@ void Civbuilder::ensureTrainLocation(unit::Creatable& creatable) {
 
 void Civbuilder::setTrainLocationID(unit::Creatable& creatable, int16_t unitID) {
     ensureTrainLocation(creatable);
-    creatable.TrainLocations[0].UnitID = unitID;
+    creatable.TrainLocations[0].LocationID = unitID;
 }
 
 void Civbuilder::setTrainButtonID(unit::Creatable& creatable, uint8_t buttonID) {
@@ -35,14 +35,14 @@ void Civbuilder::setTrainButtonID(unit::Creatable& creatable, uint8_t buttonID) 
 
 void Civbuilder::setTrainLocation(unit::Creatable& creatable, int16_t unitID, uint8_t buttonID, int32_t HotKeyID) {
     ensureTrainLocation(creatable);
-    creatable.TrainLocations[0].UnitID = unitID;
+    creatable.TrainLocations[0].LocationID = unitID;
     creatable.TrainLocations[0].ButtonID = buttonID;
     creatable.TrainLocations[0].HotKeyID = HotKeyID;
 }
 
 void Civbuilder::setTrainTime(unit::Creatable& creatable, int16_t trainTime) {
     ensureTrainLocation(creatable);
-    creatable.TrainLocations[0].TrainTime = trainTime;
+    creatable.TrainLocations[0].QueueTime = trainTime;
 }
 
 // Helper methods for ResearchLocation manipulation
@@ -55,23 +55,9 @@ void Civbuilder::ensureResearchLocation(Tech& tech) {
 void Civbuilder::setResearchLocation(Tech& tech, int16_t locationID, int16_t researchTime, uint8_t buttonID) {
     ensureResearchLocation(tech);
     tech.ResearchLocations[0].LocationID = locationID;
-    tech.ResearchLocations[0].ResearchTime = researchTime;
+    tech.ResearchLocations[0].QueueTime = researchTime;
     tech.ResearchLocations[0].ButtonID = buttonID;
-    // Also set the old fields for backwards compatibility
-    tech.ResearchLocation = locationID;
-    tech.ResearchTime = researchTime;
-    tech.ButtonID = buttonID;
 }
-
-int16_t Civbuilder::getResearchLocation(const Tech& tech) {
-    // Prefer reading from the vector if available
-    if (!tech.ResearchLocations.empty()) {
-        return tech.ResearchLocations[0].LocationID;
-    }
-    // Fall back to the old field
-    return tech.ResearchLocation;
-}
-
 
 void Civbuilder::initialize() {
     // Log loaded dat file information
@@ -110,7 +96,7 @@ void Civbuilder::initialize() {
     this->unitClasses["camel"] = {UNIT_CAMEL_RIDER, UNIT_HEAVY_CAMEL_RIDER, UNIT_IMPERIAL_CAMEL_RIDER, UNIT_CAMEL_ARCHER, UNIT_ELITE_CAMEL_ARCHER, UNIT_FLAMING_CAMEL, UNIT_MAMELUKE, UNIT_ELITE_MAMELUKE,
                                    UNIT_CAMEL_SCOUT, UNIT_MOUNTED_TREBUCHET};
     this->unitClasses["explosive"] = {UNIT_DEMOLITION_SHIP, UNIT_HEAVY_DEMOLITION_SHIP, UNIT_DEMOLITION_RAFT, UNIT_PETARD, UNIT_FLAMING_CAMEL, UNIT_HDSQD, UNIT_GRENADIER};
-    this->unitClasses["scorpion"] = {UNIT_SCORPION, UNIT_PROJECTILE_SGY_FIRE};
+    this->unitClasses["scorpion"] = {UNIT_SCORPION, UNIT_HEAVY_SCORPION};
     this->unitClasses["unique"] = {UNIT_LONGBOWMAN, UNIT_ELITE_LONGBOWMAN, UNIT_THROWING_AXEMAN, UNIT_ELITE_THROWING_AXEMAN, UNIT_HUSKARL, UNIT_ELITE_HUSKARL, UNIT_TEUTONIC_KNIGHT, UNIT_ELITE_TEUTONIC_KNIGHT,
                                    UNIT_SAMURAI, UNIT_ELITE_SAMURAI, UNIT_CHU_KO_NU, UNIT_ELITE_CHU_KO_NU, UNIT_CATAPHRACT, UNIT_ELITE_CATAPHRACT, UNIT_MAMELUKE, UNIT_ELITE_MAMELUKE,
                                    UNIT_WAR_ELEPHANT, UNIT_ELITE_WAR_ELEPHANT, UNIT_JANISSARY, UNIT_ELITE_JANISSARY, UNIT_BERSERK, UNIT_ELITE_BERSERK, UNIT_MANGUDAI, UNIT_ELITE_MANGUDAI,
@@ -165,7 +151,7 @@ void Civbuilder::initialize() {
     this->civBonuses[CIV_BONUS_23_CAMEL_RIDERS_SKIRMISHERS_PIKEMEN_HALBERDIERS_COST_25] = {284};
     this->civBonuses[CIV_BONUS_24_START_WITH_50_WOOD_FOOD] = {223};
     this->civBonuses[CIV_BONUS_25_TOWN_CENTER_DOCK_2X_HIT_POINTS] = {342};
-    this->civBonuses[CIV_BONUS_26_TOWN_CENTER_DOCK_WORK_RATE_5_DARK] = {409, 412};
+    this->civBonuses[CIV_BONUS_26_TOWN_CENTER_DOCK_WORK_RATE_5_DARK] = {409};
     this->civBonuses[CIV_BONUS_27_MARKET_COSTS_100_WOOD_MARKET_TRADE_COST_ONLY_5] = {355};
     this->civBonuses[CIV_BONUS_28_TRANSPORT_SHIPS_2X_HIT_POINTS_20_CARRY_CAPACITY] = {337};
     this->civBonuses[CIV_BONUS_29_GALLEYS_ATTACK_25_FASTER] = {404};
@@ -174,7 +160,7 @@ void Civbuilder::initialize() {
     this->civBonuses[CIV_BONUS_32_GOLD_MINERS_WORK_20_FASTER] = {300};
     this->civBonuses[CIV_BONUS_33_SCOUT_CAVALRY_LIGHT_CAVALRY_HUSSAR_1_PIERCE_ARMOR] = {452};
     this->civBonuses[CIV_BONUS_34_WARSHIPS_COST_15_FEUDAL_AGE_15_CASTLE] = {395, 501, 502};
-    this->civBonuses[CIV_BONUS_35_INFANTRY_20_HIT_POINTS_STARTING_IN_FEUDAL_AGE] = {416, 415, 391};
+    this->civBonuses[CIV_BONUS_35_INFANTRY_20_HIT_POINTS_STARTING_IN_FEUDAL_AGE] = {416};
     this->civBonuses[CIV_BONUS_36_CAVALRY_ARCHERS_FIRE_25_FASTER] = {394};
     this->civBonuses[CIV_BONUS_37_HUNTERS_WORK_40_FASTER] = {389};
     this->civBonuses[CIV_BONUS_38_LIGHT_CAVALRY_HUSSARS_STEPPE_LANCERS_20_30] = {286, 287, 288, 388};
@@ -215,7 +201,7 @@ void Civbuilder::initialize() {
     this->civBonuses[CIV_BONUS_73_BUILDINGS_COST_15_WOOD] = {595};
     this->civBonuses[CIV_BONUS_74_BARRACKS_UNITS_1_PIERCE_ARMOR_PER_AGE] = {591, 592, 593};
     this->civBonuses[CIV_BONUS_75_VILLAGERS_DROP_OFF_10_MORE_GOLD] = {594};
-    this->civBonuses[CIV_BONUS_76_VILLAGERS_MOVE_5_FASTER_IN_DARK_AGE] = {584};
+    this->civBonuses[CIV_BONUS_76_VILLAGERS_MOVE_5_FASTER_IN_DARK_AGE] = {584, TECH_C_BONUS_VILLAGERS_10_PERCENT_FASTER};
     this->civBonuses[CIV_BONUS_77_SHIPS_MOVE_10_FASTER] = {585};
     this->civBonuses[CIV_BONUS_78_STABLE_UNITS_COST_15_IN_CASTLE_20_IN_IMPERIAL_AGE] = {586, 613};
     this->civBonuses[CIV_BONUS_79_MELEE_ELEPHANT_UNITS_MOVE_10_FASTER] = {672};
@@ -247,7 +233,7 @@ void Civbuilder::initialize() {
     this->civBonuses[CIV_BONUS_105_ECONOMIC_UPGRADES_COST_33_FOOD_AND_AVAILABLE] = {758, 759, 760, 761, 762, 763, 764, 765, 766, 767};
     this->civBonuses[CIV_BONUS_106_FORTIFICATIONS_BUILT_50_TOWN_CENTERS_BUILT_100] = {770};
     this->civBonuses[CIV_BONUS_107_SOLDIERS_RECEIVE_33_LESS_BONUS_DAMAGE] = {771};
-    this->civBonuses[CIV_BONUS_108_FARM_UPGRADES_PROVIDE_125_ADDITIONAL_FOOD] = {772, 773, 774, 815, 816, 817};
+    this->civBonuses[CIV_BONUS_108_FARM_UPGRADES_PROVIDE_125_ADDITIONAL_FOOD] = {TECH_C_BONUS_FARMS_EXTRA_FOOD};
     this->civBonuses[CIV_BONUS_109_CAN_BUILD_DONJON] = {775};
 
     this->teamBonuses[0] = TECH_KAMANDARAN;
@@ -1122,7 +1108,8 @@ void Civbuilder::setupData() {
         setTrainButtonID(civ.Units[1751].Creatable, 10);
         setTrainButtonID(civ.Units[1753].Creatable, 10);
     }
-    this->df->Techs[843].ButtonID = 15;
+    ensureResearchLocation(this->df->Techs[843]);
+    this->df->Techs[843].ResearchLocations[0].ButtonID = 15;
     this->df->Techs[865].EffectID = -1;
     this->df->Techs[866].EffectID = -1;
     // Move missionary train location
@@ -1292,9 +1279,14 @@ void Civbuilder::setupData() {
     }
 
     // Genericize unique units outside of castle
-    df->Effects[714].EffectCommands.pop_back();
+    // Newer dat files no longer have a second command in the "make avail" effects,
+    // popping the only one would leave the Konnik and Serjeant unavailable
+    for (int effectID : {714, 788}) {
+        if (df->Effects[effectID].EffectCommands.size() > 1) {
+            df->Effects[effectID].EffectCommands.pop_back();
+        }
+    }
     df->Effects[715].EffectCommands.pop_back();
-    df->Effects[788].EffectCommands.pop_back();
     df->Effects[789].EffectCommands.pop_back();
     df->Effects[363].EffectCommands.pop_back();
     df->Effects[454].EffectCommands.pop_back();
@@ -1752,6 +1744,9 @@ void Civbuilder::createNewUnits() {
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     this->unitClasses["footArcher"].push_back(uuID);
     this->unitClasses["footArcher"].push_back(eID);
+    unit::AttackOrArmor animal_bonus = unit::AttackOrArmor();
+    animal_bonus.Class = 14;
+    animal_bonus.Amount = 5;
     for (Civ &civ : this->df->Civs) {
         civ.Units[eID].Name = "Elite Amazon Archer";
         civ.Units[eID].LanguageDLLName = 5807;
@@ -1762,14 +1757,12 @@ void Civbuilder::createNewUnits() {
         civ.Units[uuID].Creatable.DisplayedPierceArmour = 0;
         civ.Units[uuID].Type50.Attacks[2].Class = 10;
         civ.Units[uuID].Type50.Attacks[2].Amount = 5;
-        civ.Units[uuID].Type50.Attacks[5].Class = 14;
-        civ.Units[uuID].Type50.Attacks[5].Amount = 5;
+        civ.Units[uuID].Type50.Attacks.push_back(animal_bonus);
         civ.Units[uuID].Type50.Attacks[3].Amount = 4;
         civ.Units[uuID].Type50.DisplayedAttack = 4;
         civ.Units[eID].Type50.Attacks[2].Class = 10;
         civ.Units[eID].Type50.Attacks[2].Amount = 10;
-        civ.Units[eID].Type50.Attacks[5].Class = 14;
-        civ.Units[eID].Type50.Attacks[5].Amount = 5;
+        civ.Units[eID].Type50.Attacks.push_back(animal_bonus);
         civ.Units[eID].Type50.Attacks[3].Amount = 5;
         civ.Units[eID].Type50.DisplayedAttack = 5;
         civ.Units[uuID].HitPoints = 35;
@@ -3241,7 +3234,7 @@ void Civbuilder::createCivBonuses() {
     // Dragon Ships
     e.EffectCommands.clear();
     e.Name = "Disable Fast Fire";
-    e.EffectCommands.push_back(createEC(102, -1, -1, -1, 256));
+    e.EffectCommands.push_back(createEC(102, -1, -1, -1, TECH_FAST_FIRE_SHIP));
     this->df->Effects.push_back(e);
 
     t = Tech();
@@ -3501,6 +3494,7 @@ void Civbuilder::createCivBonuses() {
     this->createCivBonus(CIV_BONUS_198_ARRG_75_WOOD, e, "C-Bonus, Arrg -75 wood");
 
     // Monastery -100 wood
+    e.EffectCommands.clear();
     for (int i = 0; i < monasteries.size(); i++) {
         e.EffectCommands.push_back(createEC(4, monasteries[i], -1, 104, -100));
     }
@@ -4243,17 +4237,11 @@ void Civbuilder::createCivBonuses() {
     // Folwark replaces Mill
     // Note: Sicilian farm bonus doesn't compound with Folwark
     this->civBonuses[CIV_BONUS_280_FOLWARK_REPLACES_MILL] = {
-        TECH_FOLWARK, TECH_FOLWARK_AGE2_UPGRADE, TECH_FOLWARK_AGE3_UPGRADE, TECH_FOLWARK_AGE4_UPGRADE, 
-        TECH_FLEMISH_MILITIA_AGE4, TECH_NEW_RESEARCH_63, TECH_NEW_RESEARCH_64, 
-        TECH_NEW_RESEARCH_71, TECH_NEW_RESEARCH_72, TECH_NEW_RESEARCH_73, TECH_NEW_RESEARCH_74
+        TECH_FOLWARK, TECH_FOLWARK_AGE2_UPGRADE, TECH_FOLWARK_AGE3_UPGRADE, TECH_FOLWARK_AGE4_UPGRADE
     };
 
     // Stone miners generate gold
-    this->civBonuses[CIV_BONUS_281_STONE_MINERS_GENERATE_GOLD_IN_ADDITION_TO_STONE] = {
-        TECH_C_BONUS_STONE_MINERS_GENERATE_GOLD, 
-        TECH_STONE_MINING_GOLD_GENERATION_INCREASE, 
-        TECH_STONE_SHAFT_MINING_GOLD_GENERATION_INCREASE
-    };
+    this->civBonuses[CIV_BONUS_281_STONE_MINERS_GENERATE_GOLD_IN_ADDITION_TO_STONE] = {TECH_C_BONUS_STONE_MINERS_GENERATE_GOLD};
 
     // Winged Hussar replaces Hussar
     this->civBonuses[CIV_BONUS_282_WINGED_HUSSAR_REPLACES_HUSSAR] = {
@@ -4377,10 +4365,7 @@ void Civbuilder::createCivBonuses() {
     };
 
     // Scorpions cheap and ballistics
-    this->civBonuses[CIV_BONUS_306_SCORPIONS_COST_60_GOLD_AND_BENEFIT_FROM] = {
-        TECH_C_BONUS_CHEAPER_SCORPIONS, 
-        TECH_RESERVED_2
-    };
+    this->civBonuses[CIV_BONUS_306_SCORPIONS_COST_60_GOLD_AND_BENEFIT_FROM] = {TECH_C_BONUS_CHEAPER_SCORPIONS};
 
     // Legionary
     this->civBonuses[CIV_BONUS_307_LEGIONARY_REPLACES_TWO_HANDED_SWORDSMAN_CHAMPION] = {
@@ -4782,6 +4767,14 @@ void Civbuilder::createCivBonuses() {
     e.EffectCommands.push_back(createEC(3, 1195, UNIT_SMALL_RICE_FARM_DROP, -1, 0));
     this->createCivBonus(CIV_BONUS_330_2X2_FARMS, e, "C-Bonus, 2x2 farms");
 
+    // Town Center, Dock 2x hit points: the game's tech only covers Town Centers
+    e.EffectCommands.clear();
+    for (int i = 0; i < docks.size(); i++) {
+        e.EffectCommands.push_back(createEC(5, docks[i], -1, 0, 2));
+    }
+    e.EffectCommands.push_back(createEC(5, UNIT_HARBOR, -1, 0, 2));
+    this->createCivBonus(CIV_BONUS_25_TOWN_CENTER_DOCK_2X_HIT_POINTS, e, "C-Bonus, Docks 2x HP");
+
     // Archery range techs cost -50%
     e.EffectCommands.clear();
     e.Name = "C-Bonus, Archery techs cost -50%";
@@ -4792,7 +4785,7 @@ void Civbuilder::createCivBonuses() {
     t.EffectID = (this->df->Effects.size() - 1);
     t.Civ = 99;
     this->df->Techs.push_back(t);
-    this->civBonuses[CIV_BONUS_290_BARRACKS_TECHNOLOGIES_COST_50] = {(int)(this->df->Techs.size() - 1)};
+    this->civBonuses[CIV_BONUS_331_ARCHERY_RANGE_TECHNOLOGIES_COST_50] = {(int)(this->df->Techs.size() - 1)};
 
     // Feudal Knights
     techIDs.clear();
@@ -4871,11 +4864,13 @@ void Civbuilder::createCivBonuses() {
     this->civBonuses[CIV_BONUS_341_JIAN_SWORDSMEN_AND_HEI_GUANG_CAVALRY_2] = {TECH_C_BONUS_JIAN_HEI_KUANG_ATTACK};
 
     // Careening, Dry Dock available one age earlier, cost and research time -75%
-    this->civBonuses[CIV_BONUS_342_CAREENING_DRY_DOCK_AVAILABLE_ONE_AGE_EARLIER] = {
-        TECH_CAREENING_REQUIREMENT, 
-        TECH_DRY_DOCK_REQUIREMENT, 
-        TECH_C_BONUS_EARLY_CAREENING_DRY_DOCK
-    };
+    // The game no longer has requirement techs for this, so create our own
+    this->civBonuses[CIV_BONUS_342_CAREENING_DRY_DOCK_AVAILABLE_ONE_AGE_EARLIER] = {TECH_C_BONUS_EARLY_CAREENING_DRY_DOCK};
+    e.EffectCommands.clear();
+    this->createCivBonus(CIV_BONUS_342_CAREENING_DRY_DOCK_AVAILABLE_ONE_AGE_EARLIER, e, "C-Bonus, Careening requirement", {101});
+    this->df->Techs[TECH_CAREENING].RequiredTechs[1] = (int)(this->df->Techs.size() - 1);
+    this->createCivBonus(CIV_BONUS_342_CAREENING_DRY_DOCK_AVAILABLE_ONE_AGE_EARLIER, e, "C-Bonus, Dry Dock requirement", {102, TECH_CAREENING});
+    this->df->Techs[TECH_DRY_DOCK].RequiredTechs[2] = (int)(this->df->Techs.size() - 1);
 
     // Jian Swordsmen
     this->civBonuses[CIV_BONUS_343_CAN_RECRUIT_JIAN_SWORDSMEN] = {TECH_JIAN_SWORDSMAN_MAKE_AVAIL};
@@ -4952,7 +4947,9 @@ void Civbuilder::createCivBonuses() {
     // Pastures don't need mill as requirement - kithans can do it without mill too
 
     // Shepherds and Herders generate +10% additional food
-    this->civBonuses[CIV_BONUS_357_SHEPHERDS_AND_HERDERS_GENERATE_10_ADDITIONAL_FOOD] = {TECH_RESERVED_20};
+    e.EffectCommands.clear();
+    e.EffectCommands.push_back(createEC(6, 216, -1, -1, 1.1));
+    this->createCivBonus(CIV_BONUS_357_SHEPHERDS_AND_HERDERS_GENERATE_10_ADDITIONAL_FOOD, e, "C-Bonus, Livestock +10% food");
 
     // Melee attack upgrade effects are doubled
     this->civBonuses[CIV_BONUS_358_MELEE_ATTACK_UPGRADE_EFFECTS_ARE_DOUBLED] = {
@@ -4970,91 +4967,8 @@ void Civbuilder::createCivBonuses() {
     // Mounted Trebuchets
     this->civBonuses[CIV_BONUS_361_CAN_TRAIN_MOUNTED_TREBUCHETS] = {TECH_MOUNTED_TREBUCHET_MAKE_AVAIL};
 
-    // Make all the trickle bonuses work with each other
-    // Stone to gold + roman villagers
-    e.EffectCommands.clear();
-    e.Name = "Roman workers stone to gold trickle";
-    e.EffectCommands.push_back(createEC(6, 241, -1, -1, 1.05));
-    this->df->Effects.push_back(e);
-
-    t = Tech();
-    t.Name = "Roman workers stone to gold trickle";
-    t.RequiredTechs.push_back(887);
-    t.RequiredTechs.push_back(805);
-    t.RequiredTechCount = 2;
-    t.EffectID = (this->df->Effects.size() - 1);
-    t.Civ = -1;
-    this->df->Techs.push_back(t);
-
-    // Lumberjack food + roman villagers
-    e.EffectCommands.clear();
-    e.Name = "Roman workers food to wood trickle";
-    e.EffectCommands.push_back(createEC(6, 502, -1, -1, 1.05));
-    this->df->Effects.push_back(e);
-
-    t = Tech();
-    t.Name = "Roman workers food to wood trickle";
-    t.RequiredTechs.push_back(887);
-    t.RequiredTechs.push_back(1071);
-    t.RequiredTechCount = 2;
-    t.EffectID = (this->df->Effects.size() - 1);
-    t.Civ = -1;
-    this->df->Techs.push_back(t);
-
-    // Lumberjack food + celt lumberjacks
-    e.EffectCommands.clear();
-    e.Name = "Celt workers food to wood trickle";
-    e.EffectCommands.push_back(createEC(6, 502, -1, -1, 1.15));
-    this->df->Effects.push_back(e);
-
-    t = Tech();
-    t.Name = "Celt workers food to wood trickle";
-    t.RequiredTechs.push_back(385);
-    t.RequiredTechs.push_back(1071);
-    t.RequiredTechCount = 2;
-    t.EffectID = (this->df->Effects.size() - 1);
-    t.Civ = -1;
-    this->df->Techs.push_back(t);
-
-    // Stone to gold + stone mining bonus
-    e.EffectCommands.clear();
-    e.Name = "Stone mining C-Bonus gold generation increase";
-    e.EffectCommands.push_back(createEC(6, 241, -1, -1, 1.2));
-    this->df->Effects.push_back(e);
-
-    t = Tech();
-    t.Name = "Stone mining C-Bonus gold generation increase";
-    t.RequiredTechs.push_back(805);
-    t.RequiredTechs.push_back(this->civBonuses[CIV_BONUS_135_STONE_MINERS_WORK_20_FASTER][0]);
-    t.RequiredTechCount = 2;
-    t.EffectID = (this->df->Effects.size() - 1);
-    t.Civ = -1;
-    this->df->Techs.push_back(t);
-
-    // Stone to gold + mule cart effectiveness
-    e.EffectCommands.clear();
-    e.Name = "Mule cart effectiveness gold generation increase (stone to gold)";
-    e.EffectCommands.push_back(createEC(6, 241, -1, -1, 1.05217));
-    this->df->Effects.push_back(e);
-
-    t = Tech();
-    t.Name = "Mule cart effectiveness gold generation increase (stone mining)";
-    t.RequiredTechs.push_back(805);
-    t.RequiredTechs.push_back(965);
-    t.RequiredTechCount = 2;
-    t.EffectID = (this->df->Effects.size() - 1);
-    t.Civ = -1;
-    this->df->Techs.push_back(t);
-
-    t = Tech();
-    t.Name = "Mule cart effectiveness gold generation increase (stone shaft mining)";
-    t.RequiredTechs.push_back(805);
-    t.RequiredTechs.push_back(966);
-    t.RequiredTechCount = 2;
-    t.EffectID = (this->df->Effects.size() - 1);
-    t.Civ = -1;
-    this->df->Techs.push_back(t);
-
+    // Make the trickle bonuses that are a fixed rate work with each other
+    // (stone to gold, wood to food and berries to wood are a share of what is gathered, so faster workers are already included)
     // Wood to gold + Roman workers
     e.EffectCommands.clear();
     e.Name = "Roman workers wood to gold trickle";
@@ -5118,36 +5032,6 @@ void Civbuilder::createCivBonuses() {
     t.Name = "Wood chopping bonus gold generation increase";
     t.RequiredTechs.push_back(629);
     t.RequiredTechs.push_back(385);
-    t.RequiredTechCount = 2;
-    t.EffectID = (this->df->Effects.size() - 1);
-    t.Civ = -1;
-    this->df->Techs.push_back(t);
-
-    // Berries to wood + Roman workers
-    e.EffectCommands.clear();
-    e.Name = "Roman workers berries to wood trickle";
-    e.EffectCommands.push_back(createEC(6, 267, -1, -1, 1.05));
-    this->df->Effects.push_back(e);
-
-    t = Tech();
-    t.Name = "Roman workers berries to wood trickle";
-    t.RequiredTechs.push_back(887);
-    t.RequiredTechs.push_back(453);
-    t.RequiredTechCount = 2;
-    t.EffectID = (this->df->Effects.size() - 1);
-    t.Civ = -1;
-    this->df->Techs.push_back(t);
-
-    // Berries to gold + foraging bonus
-    e.EffectCommands.clear();
-    e.Name = "Foraging bonus wood generation increase";
-    e.EffectCommands.push_back(createEC(6, 267, -1, -1, 1.1));
-    this->df->Effects.push_back(e);
-
-    t = Tech();
-    t.Name = "Foraging bonus wood generation increase";
-    t.RequiredTechs.push_back(453);
-    t.RequiredTechs.push_back(524);
     t.RequiredTechCount = 2;
     t.EffectID = (this->df->Effects.size() - 1);
     t.Civ = -1;
@@ -5424,103 +5308,22 @@ void Civbuilder::createCivBonuses() {
     t.RequiredTechs.push_back(15);
     t.EffectID = (int)(this->df->Effects.size() - 1);
     this->df->Techs.push_back(t);
-
-    // Folwark + sicilian farm + horse collar
-    e.EffectCommands.clear();
-    e.Name = "Folwark + sicilian farm bonus + horse collar";
-    e.EffectCommands.push_back(createEC(1, 237, 1, -1, 7.5));
-    this->df->Effects.push_back(e);
-
-    t = Tech();
-    t.Name = "Folwark + sicilian farm bonus + horse collar";
-    t.Civ = -1;
-    t.RequiredTechCount = 2;
-    t.RequiredTechs.push_back(793);
-    t.RequiredTechs.push_back(772);
-    t.EffectID = (int)(this->df->Effects.size() - 1);
-    this->df->Techs.push_back(t);
-
-    // Folwark + sicilian farm + heavy plow
-    e.EffectCommands.clear();
-    e.Name = "Folwark + sicilian farm bonus + heavy plow";
-    e.EffectCommands.push_back(createEC(1, 237, 1, -1, 12.5));
-    this->df->Effects.push_back(e);
-
-    t = Tech();
-    t.Name = "Folwark + sicilian farm bonus + heavy plow";
-    t.Civ = -1;
-    t.RequiredTechCount = 2;
-    t.RequiredTechs.push_back(793);
-    t.RequiredTechs.push_back(773);
-    t.EffectID = (int)(this->df->Effects.size() - 1);
-    this->df->Techs.push_back(t);
-
-    // Folwark + sicilian farm + crop rotation
-    e.EffectCommands.clear();
-    e.Name = "Folwark + sicilian farm bonus + crop rotation";
-    e.EffectCommands.push_back(createEC(1, 237, 1, -1, 17.5));
-    this->df->Effects.push_back(e);
-
-    t = Tech();
-    t.Name = "Folwark + sicilian farm bonus + crop rotation";
-    t.Civ = -1;
-    t.RequiredTechCount = 2;
-    t.RequiredTechs.push_back(793);
-    t.RequiredTechs.push_back(774);
-    t.EffectID = (int)(this->df->Effects.size() - 1);
-    this->df->Techs.push_back(t);
-
-    // Folwark + sicilian farm + horse collar + chinese TB
-    e.EffectCommands.clear();
-    e.Name = "Folwark + sicilian farm bonus + horse collar + chinese TB";
-    e.EffectCommands.push_back(createEC(1, 237, 1, -1, 0.75));
-    this->df->Effects.push_back(e);
-
-    t = Tech();
-    t.Name = "Folwark + sicilian farm bonus + horse collar + chinese TB";
-    t.Civ = -1;
-    t.RequiredTechCount = 3;
-    t.RequiredTechs.push_back(793);
-    t.RequiredTechs.push_back(232);
-    t.RequiredTechs.push_back(772);
-    t.EffectID = (int)(this->df->Effects.size() - 1);
-    this->df->Techs.push_back(t);
-
-    // Folwark + sicilian farm + heavy plow + chinese TB
-    e.EffectCommands.clear();
-    e.Name = "Folwark + sicilian farm bonus + heavy plow + chinese TB";
-    e.EffectCommands.push_back(createEC(1, 237, 1, -1, 1.25));
-    this->df->Effects.push_back(e);
-
-    t = Tech();
-    t.Name = "Folwark + sicilian farm bonus + heavy plow + chinese TB";
-    t.Civ = -1;
-    t.RequiredTechCount = 3;
-    t.RequiredTechs.push_back(793);
-    t.RequiredTechs.push_back(232);
-    t.RequiredTechs.push_back(773);
-    t.EffectID = (int)(this->df->Effects.size() - 1);
-    this->df->Techs.push_back(t);
-
-    // Folwark + sicilian farm + crop rotation + chinese TB
-    e.EffectCommands.clear();
-    e.Name = "Folwark + sicilian farm bonus + crop rotation + chinese TB";
-    e.EffectCommands.push_back(createEC(1, 237, 1, -1, 1.75));
-    this->df->Effects.push_back(e);
-
-    t = Tech();
-    t.Name = "Folwark + sicilian farm bonus + crop rotation + chinese TB";
-    t.Civ = -1;
-    t.RequiredTechCount = 3;
-    t.RequiredTechs.push_back(793);
-    t.RequiredTechs.push_back(232);
-    t.RequiredTechs.push_back(774);
-    t.EffectID = (int)(this->df->Effects.size() - 1);
-    this->df->Techs.push_back(t);
 }
 
 void Civbuilder::createTeamBonuses() {
     Effect e = Effect();
+
+    // Genitour, Llama, Condottiero: tech 79 disables these for everyone, so the team bonus has to enable them
+    const map<int, vector<int>> regionalTeamTechs = {
+        {1, {TECH_GENITOUR_MAKE_AVAIL_2, TECH_ELITE_GENITOUR_1}},
+        {14, {TECH_T_BONUS_START_W_AND_LLAMA}},
+        {16, {TECH_CONDOTTIERO_MAKE_AVAIL}}
+    };
+    for (const auto &[teamBonus, techs] : regionalTeamTechs) {
+        for (int tech : techs) {
+            this->df->Effects[this->teamBonuses[teamBonus]].EffectCommands.push_back(createEC(8, tech, 12, -1, 1));
+        }
+    }
 
     // Scorpions minimum range reduced
     this->teamBonuses[38] = 891;
@@ -5725,6 +5528,7 @@ void Civbuilder::createTeamBonuses() {
     this->createTeamBonus(68, e, "Elite costs -20%");
 
     // TC spearmen
+    // The make avail tech costs 1 food, which nobody can pay, until the team bonus makes it free
     e.EffectCommands.clear();
     e.Name = "TC Spearman (make available)";
     e.EffectCommands.push_back(createEC(2, UNIT_TC_SPEARMAN, 1, -1, 0));
@@ -5734,7 +5538,7 @@ void Civbuilder::createTeamBonuses() {
     t.RequiredTechs[0] = 101;
     this->df->Techs.push_back(t);
 
-    t = this->df->Techs[522];
+    t = this->df->Techs[TECH_CHINESE_TEAM_BONUS];
     t.Name = "TC Spearman (make available)";
     t.RequiredTechs[0] = (int)(df->Techs.size() - 1);
     t.RequiredTechs[1] = 87;
@@ -5764,9 +5568,10 @@ void Civbuilder::createTeamBonuses() {
     t.RequiredTechs[0] = 101;
     this->df->Techs.push_back(t);
 
-    t = this->df->Techs[522];
+    t = this->df->Techs[TECH_CHINESE_TEAM_BONUS];
     t.Name = "Canoe (make available)";
     t.RequiredTechs[0] = (int)(this->df->Techs.size() - 1);
+    t.RequiredTechCount = 1;
     t.EffectID = (this->df->Effects.size() - 1);
     this->df->Techs.push_back(t);
 
@@ -5848,7 +5653,7 @@ void Civbuilder::reconfigureEffects() {
     vector<int> barracksUnits = {};
     for (int i = 0; i < this->df->Civs[0].Units.size(); i++) {
         if (this->df->Civs[0].Units[i].Creatable.TrainLocations.size() > 0 
-            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].UnitID == 12) {
+            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].LocationID == 12) {
             barracksUnits.push_back(i);
         }
     }
@@ -5856,7 +5661,7 @@ void Civbuilder::reconfigureEffects() {
     vector<int> stableUnits = {};
     for (int i = 0; i < this->df->Civs[0].Units.size(); i++) {
         if (this->df->Civs[0].Units[i].Creatable.TrainLocations.size() > 0 
-            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].UnitID == 101) {
+            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].LocationID == 101) {
             stableUnits.push_back(i);
         }
     }
@@ -5864,7 +5669,7 @@ void Civbuilder::reconfigureEffects() {
     vector<int> rangeUnits = {};
     for (int i = 0; i < this->df->Civs[0].Units.size(); i++) {
         if (this->df->Civs[0].Units[i].Creatable.TrainLocations.size() > 0 
-            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].UnitID == 87) {
+            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].LocationID == 87) {
             rangeUnits.push_back(i);
         }
     }
@@ -5872,7 +5677,7 @@ void Civbuilder::reconfigureEffects() {
     vector<int> workshopUnits = {};
     for (int i = 0; i < this->df->Civs[0].Units.size(); i++) {
         if (this->df->Civs[0].Units[i].Creatable.TrainLocations.size() > 0 
-            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].UnitID == 49) {
+            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].LocationID == 49) {
             workshopUnits.push_back(i);
         }
     }
@@ -6078,6 +5883,19 @@ void Civbuilder::reconfigureEffects() {
     this->df->Effects[338].EffectCommands.push_back(createEC(5, 1734, -1, 100, 0.5));
     this->df->Effects[338].EffectCommands.push_back(createEC(5, 1808, -1, 100, 0.5));
 
+    // Gold miners work 20% faster
+    this->df->Effects[this->df->Techs[300].EffectID].EffectCommands = {createEC(5, 579, -1, 13, 1.2), createEC(5, 581, -1, 13, 1.2)};
+
+    // Military units cost -10, 15, 20, 25% food, each age on top of the previous one
+    const map<int, float> militaryFoodCosts = {{152, 0.9}, {153, 0.85 / 0.9}, {154, 0.8 / 0.85}, {155, 0.75 / 0.8}};
+    for (const auto &[tech, multiplier] : militaryFoodCosts) {
+        Effect &effect = this->df->Effects[this->df->Techs[tech].EffectID];
+        effect.EffectCommands.clear();
+        for (int unitClass : {0, 6, 12, 23, 35, 36, 44, 47}) {
+            effect.EffectCommands.push_back(createEC(5, -1, unitClass, 103, multiplier));
+        }
+    }
+
     // Elephant bonuses to all elephants
     this->df->Effects[668].EffectCommands.clear();
     this->df->Effects[666].EffectCommands.clear();
@@ -6101,8 +5919,8 @@ void Civbuilder::reconfigureEffects() {
             this->df->Effects[662].EffectCommands.push_back(createEC(4, this->unitClasses["elephant"][i], -1, 9, amountTypetoD(3, 4)));
         }
         // Malay discount
-        this->df->Effects[695].EffectCommands.push_back(createEC(5, this->unitClasses["elephant"][i], -1, 100, 0.7));
-        this->df->Effects[696].EffectCommands.push_back(createEC(5, this->unitClasses["elephant"][i], -1, 100, 0.85714));
+        this->df->Effects[695].EffectCommands.push_back(createEC(5, this->unitClasses["elephant"][i], -1, 100, 0.75));
+        this->df->Effects[696].EffectCommands.push_back(createEC(5, this->unitClasses["elephant"][i], -1, 100, 0.866667));
         // Bengali resistance
         this->df->Effects[865].EffectCommands.push_back(createEC(0, this->unitClasses["elephant"][i], -1, 24, 0.25));
         this->df->Effects[865].EffectCommands.push_back(createEC(4, this->unitClasses["elephant"][i], -1, 111, 1));
@@ -6165,8 +5983,8 @@ void Civbuilder::reconfigureEffects() {
     this->df->Effects[663].EffectCommands.push_back(createEC(4, UNIT_IMP_SCORPION, -1, 102, 1));
     this->df->Effects[663].EffectCommands.push_back(createEC(4, UNIT_IMP_SCORPION, -1, 107, 1));
     this->df->Effects[900].EffectCommands.push_back(createEC(5, UNIT_IMP_SCORPION, -1, 105, 0.4));
-    this->df->Effects[901].EffectCommands.push_back(createEC(0, UNIT_IMP_SCORPION_PROJECTILE, -1, 19, 1));
-    this->df->Effects[901].EffectCommands.push_back(createEC(0, UNIT_IMP_SCORPION_PROJECTILE_FIRE, -1, 19, 1));
+    this->df->Effects[93].EffectCommands.push_back(createEC(0, UNIT_IMP_SCORPION_PROJECTILE, -1, 19, 1));
+    this->df->Effects[93].EffectCommands.push_back(createEC(0, UNIT_IMP_SCORPION_PROJECTILE_FIRE, -1, 19, 1));
     this->df->Effects[483].EffectCommands.clear();
     this->df->Effects[483].EffectCommands.push_back(createEC(4, 279, -1, 9, amountTypetoD(4, 3)));
     this->df->Effects[483].EffectCommands.push_back(createEC(4, 542, -1, 9, amountTypetoD(4, 3)));
@@ -6681,6 +6499,14 @@ void Civbuilder::assignUniqueUnits() {
 }
 
 void Civbuilder::assignBasicTechs() {
+    // Regional units (eagles, camels, battle elephants, ...) are disabled for everyone unless the tech tree enables them
+    set<int> regionalTechs;
+    for (const EffectCommand &ec : this->df->Effects[this->df->Techs[TECH_DISABLE_REGIONALS].EffectID].EffectCommands) {
+        if (ec.Type == 102) {
+            regionalTechs.insert((int)ec.D);
+        }
+    }
+
     for (int i = 0; i < this->config["techtree"].size(); i++) {
         for (int j = 0; j < this->config["techtree"][i].size(); j++) {
             if (this->config["techtree"][i][j] == 0) {
@@ -6689,6 +6515,8 @@ void Civbuilder::assignBasicTechs() {
                     ai["civs"][i]["tt"].append(basicTechs[j]);
                     this->df->Effects[techTreeIDs[i]].EffectCommands.push_back(createEC(102, -1, -1, -1, basicTechs[j]));
                 }
+            } else if (regionalTechs.count(basicTechs[j])) {
+                this->df->Effects[techTreeIDs[i]].EffectCommands.push_back(createEC(8, basicTechs[j], 12, -1, 1));
             }
         }
 

@@ -5,7 +5,7 @@ This project is an Age of Empires 2 civilization builder and drafting tool that 
 ### Architecture
 
 **Git Submodules**
-- `modding/genieutils` - Library for reading/writing AoE2 .dat files (forked from SiegeEngineers)
+- `modding/genieutils` - Library for reading/writing AoE2 .dat files (fork of https://github.com/Tapsa/genieutils)
 - `modding/jsoncpp` - JSON parsing library for C++
 
 **Backend Architecture**
@@ -15,6 +15,9 @@ The backend is split into two main components:
    - Coordinates mod creation workflow
    - Manages draft sessions via Socket.io
    - Serves both legacy and new Vue frontends
+   - `process_mod/modFiles.ts` - File steps of the mod creation (folders, copies, running the C++ tool, zip)
+   - Must run on Linux and Windows: no shell commands, use Node APIs
+   - Node runs `.ts` files directly (type stripping), check types with `npm run typecheck`
    
 2. **C++ Backend** (`modding/create-data-mod`) - DAT file editor
    - Uses genieutils library to modify game files

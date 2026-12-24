@@ -5,7 +5,11 @@ This project includes both a legacy frontend and a new Vue3/Nuxt4 frontend:
 - **Legacy Frontend**: Available at `/` (or `/civbuilder/`)
 - **New Vue3 Frontend**: Available at `/v2` (in parallel development)
 
-If you want to host the project locally, note that there are a few absolute paths in server.js and createModFolder.sh. All of the necessary C++ files are already compiled, but if you want to recompile them, make sure to clone the submodules and run './modding/scripts/build.sh'.
+If you want to host the project locally, you need Node.js 22.18 or newer. On Windows, use the [ready-made package](#run-on-windows). All of the necessary C++ files are already compiled, but if you want to recompile them, make sure to clone the submodules and run './modding/scripts/build.sh'.
+
+## Requirements
+
+- Memory: about 1.1 GB free per mod that is being created (measured with the VER 8.9 DAT, it was about 750 MB before). Mods created at the same time each need that much, on top of the Node.js server.
 
 # How it works
 
@@ -17,7 +21,7 @@ The entire website runs on server.js. The other .js files in the '.' directory a
 
 server.js handles any and all client requests to the server. For randomized civilizations, the process is executed in the following order:
 
-1. Create a mod directory in './modding/requested_mods' with a requested ID. The folder structure should mimic the game's files and is broken down into a data mod folder and a UI mod folder. Any files that are always included in the generated mods are created here. Executes './createModFolder.sh'.
+1. Create a mod directory in './modding/requested_mods' with a requested ID. The folder structure should mimic the game's files and is broken down into a data mod folder and a UI mod folder. Any files that are always included in the generated mods are created here. Executes createModFolder in './process_mod/modFiles.ts', which also contains the other file copying and zipping steps.
 2. Generate aesthetically acceptable random flags and place them into the folder structure with the right names and the right places. Executes './random_icon.js'.
 3. Randomly generate a data.json file. All data.json files contain the name, architecture set, tech tree, civilization bonuses, unique unit, unique techs, and team bonus for each civilization to be added. It also stores whether or not to generate random costs for all units, buildings, and techs. Executes './random_json.js' to generate the .json, which itself executes './random_name.js' and './random_techtree.js' as helper functions.
 4. Use information in the data.json file to create the modded text file. Includes civilization names, civilization descriptions, and custom techs/units. Executes './mod_strings.js'.
@@ -72,3 +76,16 @@ docker run --rm -e CIVBUILDER_HOSTNAME=http://localhost:4000 -p 4000:4000 ghcr.i
 ```
 
 Both frontends (old and new Vue3) are included in the Docker image.
+
+## Run on Windows
+
+No Docker, Node.js or compiler needed:
+
+1. Download `civbuilder-windows-x64.zip` from the [latest release](https://github.com/fritz-net/AoE2-Civbuilder/releases/latest) and unpack it.
+2. Run `start.bat`. It starts the server and opens http://localhost:4000/v2 in the browser. Close the window to stop the server.
+
+- The files aren't signed, so Windows may warn before the first start.
+- Created mods are also kept in `modding\requested_mods`. Delete them when you don't need them anymore.
+- For drafts with other players, set `CIVBUILDER_HOSTNAME` to an address they can reach, for example `set CIVBUILDER_HOSTNAME=http://192.168.0.10:4000/civbuilder`, before running `start.bat`, and allow Node.js in the Windows firewall.
+
+The package is built by `.github/workflows/windows-build.yml`. Builds of pull requests are attached to the workflow run as artifacts.

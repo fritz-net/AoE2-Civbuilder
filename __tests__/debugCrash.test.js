@@ -20,6 +20,7 @@ describe('Debug Dat File Crash', () => {
       { name: 'empires2_x2_p1_3k.dat', expectedCivs: '45 (3K civs)' },
       { name: 'empires2_x2_p1_august2025.dat', expectedCivs: '?' },
       { name: 'empires2_x2_p1_october2025.dat', expectedCivs: '?' },
+      { name: 'empires2_x2_p1_december2025.dat', expectedCivs: '57' },
     ];
 
     console.log('\n=== Debugging Information ===\n');

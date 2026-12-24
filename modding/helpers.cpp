@@ -82,12 +82,16 @@ int getJsonInt(const Json::Value& value, int index) {
     return 0;
 }
 
+int16_t getResearchLocation(const Tech &tech) {
+    return tech.ResearchLocations.empty() ? -1 : tech.ResearchLocations[0].LocationID;
+}
+
 void recalculateTechDiscounts(DatFile *df) {
     for (Effect &effect : df->Effects) {
         if (effect.Name.find("Elite costs -20%") != string::npos) {
             // Check for duplicated elite techs
             for (int i = 0; i < df->Techs.size(); i++) {
-                if (df->Techs[i].ResearchLocation == 82) {
+                if (getResearchLocation(df->Techs[i]) == 82) {
                     if (df->Techs[i].Name.find("Elite") != string::npos && df->Techs[i].Civ != -1) {
                         effect.EffectCommands.push_back(createEC(8, i, 17, -1, 0.8));
                     }
@@ -104,29 +108,29 @@ void recalculateTechDiscounts(DatFile *df) {
         } else if (effect.Name == "C-Bonus, Dock and university techs cost -33%") {
             effect.EffectCommands.clear();
             for (int i = 0; i < df->Techs.size(); i++) {
-                if ((df->Techs[i].ResearchLocation == 45) || (df->Techs[i].ResearchLocation == 209)) {
+                if ((getResearchLocation(df->Techs[i]) == 45) || (getResearchLocation(df->Techs[i]) == 209)) {
                     effect.EffectCommands.push_back(createEC(8, i, 17, -1, 0.66667));
                 }
             }
         } else if (effect.Name == "C-Bonus, -50% food blacksmith+siege techs") {
             effect.EffectCommands.clear();
             for (int i = 0; i < df->Techs.size(); i++) {
-                if ((df->Techs[i].ResearchLocation == 49) || (df->Techs[i].ResearchLocation == 103)) {
+                if ((getResearchLocation(df->Techs[i]) == 49) || (getResearchLocation(df->Techs[i]) == 103)) {
                     effect.EffectCommands.push_back(createEC(8, i, 13, -1, 0.5));
                 }
             }
         } else if (effect.Name == "C-Bonus, -50% cost stable techs") {
             effect.EffectCommands.clear();
             for (int i = 0; i < df->Techs.size(); i++) {
-                if (df->Techs[i].ResearchLocation == 101) {
+                if (getResearchLocation(df->Techs[i]) == 101) {
                     effect.EffectCommands.push_back(createEC(8, i, 17, -1, 0.5));
                 }
             }
         } else if (effect.Name == "C-Bonus, Eco upgrades cost -33% food") {
             effect.EffectCommands.clear();
             for (int i = 0; i < df->Techs.size(); i++) {
-                if ((df->Techs[i].ResearchLocation == 562) || (df->Techs[i].ResearchLocation == 68) || (df->Techs[i].ResearchLocation == 584) ||
-                    (df->Techs[i].ResearchLocation == 84) || (i == 65)) {
+                if ((getResearchLocation(df->Techs[i]) == 562) || (getResearchLocation(df->Techs[i]) == 68) || (getResearchLocation(df->Techs[i]) == 584) ||
+                    (getResearchLocation(df->Techs[i]) == 84) || (i == 65)) {
                     effect.EffectCommands.push_back(createEC(8, i, 13, -1, 0.66667));
                 }
             }
@@ -139,14 +143,14 @@ void recalculateTechDiscounts(DatFile *df) {
         } else if (effect.Name == "C-Bonus, Barracks techs cost -50%") {
             effect.EffectCommands.clear();
             for (int i = 0; i < df->Techs.size(); i++) {
-                if (df->Techs[i].ResearchLocation == 12) {
+                if (getResearchLocation(df->Techs[i]) == 12) {
                     effect.EffectCommands.push_back(createEC(8, i, 17, -1, 0.5));
                 }
             }
         } else if (effect.Name == "C-Bonus, Archery techs cost -50%") {
             effect.EffectCommands.clear();
             for (int i = 0; i < df->Techs.size(); i++) {
-                if (df->Techs[i].ResearchLocation == 87) {
+                if (getResearchLocation(df->Techs[i]) == 87) {
                     effect.EffectCommands.push_back(createEC(8, i, 17, -1, 0.5));
                 }
             }

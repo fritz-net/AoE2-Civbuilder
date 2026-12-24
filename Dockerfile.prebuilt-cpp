@@ -1,14 +1,14 @@
 # Dockerfile.prebuilt-cpp
-FROM node:20-bullseye
+# modding/create-data-mod must be built on the same Debian version, for libjsoncpp
+FROM node:24-trixie
 
 WORKDIR /app
 
 # Copy source code including prebuilt C++ binaries
 COPY . .
 # Ensure Unix line endings for all shell scripts after copying source
-RUN apt-get update && apt-get install -y dos2unix libjsoncpp24 zip && \
+RUN apt-get update && apt-get install -y dos2unix libjsoncpp26 && \
     rm -rf /var/lib/apt/lists/* && \
-    find ./process_mod -name "*.sh" -exec dos2unix {} \; && \
     find ./modding/scripts -name "*.sh" -exec dos2unix {} \;
 
 # No C++ build tools or build steps needed; uses precompiled binaries
@@ -19,6 +19,10 @@ RUN npm ci --omit=dev
 
 # Build Nuxt app
 RUN cd src/frontend && npm ci && npm run generate
+
+# The server runs without root rights and can only write mods and drafts (in /tmp)
+RUN mkdir -p modding/requested_mods && chown node:node modding/requested_mods
+USER node
 
 ENV NODE_ENV=production
 

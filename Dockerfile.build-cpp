@@ -1,15 +1,13 @@
 # --- Stage 1: Build C++ binaries ---
-FROM node:20-bullseye AS cpp-build
+FROM node:24-trixie AS cpp-build
 
 # Install build tools for C++ compilation
 RUN apt-get update && \
-    apt-get install -y build-essential cmake git liblz4-dev libboost-iostreams-dev libjsoncpp-dev dos2unix && \
+    apt-get install -y build-essential cmake liblz4-dev libboost-iostreams-dev libjsoncpp-dev libbz2-dev liblzma-dev libzstd-dev dos2unix && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Copy only the genieutils source and CMakeLists.txt for C++ build
-# COPY modding/genieutils/ modding/genieutils/
 COPY modding/ modding/
 
 # Ensure Unix line endings for build.sh to avoid cross-platform issues
@@ -18,35 +16,40 @@ RUN dos2unix modding/scripts/build.sh && chmod +x modding/scripts/build.sh
 # Build all C++ targets (run from modding directory so CMakeLists.txt works)
 RUN cd ./modding/ && ./scripts/build.sh
 
-# --- Stage 2: Build Node.js app and assemble final image ---
-FROM node:20-bullseye AS build
+# --- Stage 2: Build Nuxt frontend, its packages are only needed here ---
+FROM node:24-trixie AS frontend-build
+
+WORKDIR /app
+
+COPY src/frontend/package*.json src/frontend/
+RUN cd src/frontend && npm ci --ignore-scripts
+
+COPY src/ src/
+RUN cd src/frontend && npm run generate
+
+# --- Stage 3: Final image with only what the server needs ---
+FROM node:24-trixie-slim
 
 RUN apt-get update && \
-    apt-get install -y dos2unix libjsoncpp24 zip && \
+    apt-get upgrade -y && \
+    apt-get install -y --no-install-recommends libjsoncpp26 && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Copy just package.json and package-lock.json
 COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
 
-# Install Node.js dependencies
-RUN npm ci --omit=dev
+COPY server.js nuxt-integration.js CHANGELOG.md .release-please-manifest.json ./
+COPY process_mod/ process_mod/
+COPY public/ public/
+COPY src/shared/ src/shared/
+COPY --from=cpp-build /app/modding/build/create-data-mod modding/build/
+COPY --from=frontend-build /app/.output-nuxt .output-nuxt/
 
-
-# Copy all source code
-COPY . .
-
-# Copy built C++ build directory from cpp-build stage
-COPY --from=cpp-build /app/modding/build /app/modding/build
-
-# Ensure Unix line endings for build.sh to avoid cross-platform issues
-RUN find ./process_mod -name "*.sh" -exec dos2unix {} \; && \
-    find ./modding/scripts -name "*.sh" -exec dos2unix {} \;
-
-# Build Nuxt frontend
-RUN cd src/frontend && npm ci && npm run generate
-
+# The server runs without root rights and can only write mods and drafts (in /tmp)
+RUN mkdir -p modding/requested_mods && chown node:node modding/requested_mods
+USER node
 
 ENV NODE_ENV=production
 

@@ -1,7 +1,7 @@
 #ifndef CIVBUILDER_H
 #define CIVBUILDER_H
 
-#include <jsoncpp/json/json.h>
+#include <json/json.h>
 #include <math.h>
 #include <time.h>
 
@@ -10,6 +10,7 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <set>
 #include <string>
 #include <typeinfo>
 
@@ -64,7 +65,6 @@ class Civbuilder {
     // Helper methods for ResearchLocation manipulation
     void ensureResearchLocation(Tech& tech);
     void setResearchLocation(Tech& tech, int16_t locationID, int16_t researchTime, uint8_t buttonID);
-    int16_t getResearchLocation(const Tech& tech);
 
    public:
     Civbuilder(DatFile *df, Value config, string logpath, string aipath);
