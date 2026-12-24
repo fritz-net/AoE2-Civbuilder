@@ -1,4 +1,4 @@
-// Creates mods with a server running on port 4000, to check that all parts of the Windows package work.
+// Creates mods with a server running on port 4000, to check that all parts of the Windows package or the Docker image work.
 // Usage: node smoke-test.mjs <package folder> <output folder>
 import { createRequire } from "node:module";
 import fs from "node:fs";

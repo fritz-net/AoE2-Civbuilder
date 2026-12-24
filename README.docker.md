@@ -89,6 +89,25 @@ docker run -p 4000:4000 -v $(pwd)/modding/requested_mods:/app/modding/requested_
 
 Adjust the paths as you want for your environment.
 
+The server runs as user `node` (uid 1000), not as root. If the directory or volume belongs to another user, the server stops at startup with a message. Change the owner once:
+
+```sh
+sudo chown -R 1000:1000 modding/requested_mods
+```
+
+Created mods are not deleted automatically, `modding/requested_mods` grows by at least 13 MB per mod. Drafts are stored in `/tmp/civbuilder` in the container.
+
+---
+
+## Public Servers
+
+- Limit the memory and the rights of the container, for example:
+  ```sh
+  docker run -p 127.0.0.1:4000:4000 --memory 4g --cap-drop ALL --security-opt no-new-privileges aoe2-civbuilder:build-cpp
+  ```
+- Put a reverse proxy with HTTPS and a request limit per client in front of it. The server itself has no limit per client.
+- `MAX_PARALLEL_MODS` sets how many mods are created at the same time (default 2, about 1.1 GB of memory each). Up to 20 more requests wait, the next ones get status 503.
+
 ---
 
 ## Environment Variables and Ports
