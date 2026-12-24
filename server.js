@@ -602,11 +602,6 @@ function getUnitIcons(id, modData) {
 			console.log(`[${id}]: Skipping icon copy for civ ${i} (has custom UU: ${customUnit.name})`);
 			return;
 		}
-		// Drafts use 0 for "no unique unit"
-		if (modData.custom_units && !techtree[0]) {
-			console.log(`[${id}]: No unique unit for civ ${i}`);
-			return;
-		}
 		//Persians and Saracens are index 7 & 8 but War Elephants and Mamelukes are index 8 & 7
 		const icon = iconids[techtree[0]];
 		if (icon === undefined) {
@@ -648,7 +643,7 @@ const writeTechTree = (req, res, next) => {
 	}
 
 	console.log(`[${req.body.seed}]: Writing tech tree...`);
-	createTechtreeJson.createTechtreeJson(`./modding/requested_mods/${req.body.seed}/data.json`, `./modding/requested_mods/${req.body.seed}/${req.body.seed}-data/resources/_common/dat/civTechTrees.json`);
+	createTechtreeJson.createTechtreeJson(`./modding/requested_mods/${req.body.seed}/data.json`, `./modding/requested_mods/${req.body.seed}/${req.body.seed}-data/resources/_common/dat/CivTechTrees`);
 	next();
 };
 
@@ -1449,8 +1444,8 @@ async function createDraftMod(draft) {
 	await modFiles.copyVoices(draft["id"], mod_data.language);
 	//Write Dat File
 	await modFiles.createDataMod(draft["id"]);
-	//Write Tech Tree
-	createTechtreeJson.createTechtreeJson(`./modding/requested_mods/${draft["id"]}/data.json`, `./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/dat/civTechTrees.json`);
+	//Write Tech Tree (after the dat file, it refers to the IDs in there)
+	createTechtreeJson.createTechtreeJson(`./modding/requested_mods/${draft["id"]}/data.json`, `./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/dat/CivTechTrees`);
 	createCivilizationsJson(`./modding/requested_mods/${draft["id"]}/data.json`, `./modding/requested_mods/${draft["id"]}/${draft["id"]}-data/resources/_common/dat/civilizations.json`);
 	// Copy JSON files to mod folder for user reference
 	try {

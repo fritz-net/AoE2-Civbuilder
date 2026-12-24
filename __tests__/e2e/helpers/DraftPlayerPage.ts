@@ -72,9 +72,22 @@ export class DraftPlayerPage extends BasePage {
    * Select first available card
    */
   async selectFirstCard(): Promise<void> {
-    const firstCard = this.page.locator(this.selectors.draftCard).first();
+    // Cards are only selectable on the player's own turn
+    const firstCard = this.page.locator('.draft-card.card-selectable').first();
     await expect(firstCard).toBeVisible();
+    const title = await this.getFirstCardTitle();
     await firstCard.click();
+
+    // The server ignores a pick for a turn that is already over, so the next pick has to wait for the new turn
+    await expect.poll(() => this.getFirstCardTitle()).not.toBe(title);
+  }
+
+  /** Title of the first card that the player can pick, null if there is none or it isn't their turn */
+  private async getFirstCardTitle(): Promise<string | null> {
+    return await this.page.evaluate(() => {
+      const card = document.querySelector('.draft-card.card-selectable');
+      return card?.querySelector('.card-image')?.getAttribute('alt') ?? card?.querySelector('.card-placeholder')?.textContent?.trim() ?? null;
+    });
   }
 
   /**
