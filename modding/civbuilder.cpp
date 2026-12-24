@@ -930,7 +930,7 @@ void Civbuilder::createCustomUU(int civIndex, Value customData) {
     // Default elite upgrade costs (can be customized later)
     vector<int> eliteCosts = {800, 0, 0, 800}; // Food, Wood, Stone, Gold
     int eliteResearchTime = 60;
-    int langDLL = 7700 + civIndex; // Use unique DLL range for custom units
+    int langDLL = getCustomUnitStringID(civIndex, 2);
     
     // Create the basic UU structure using existing createUU function
     // This creates both base and elite versions
@@ -947,6 +947,11 @@ void Civbuilder::createCustomUU(int civIndex, Value customData) {
         // Set unit names
         civ.Units[uuID].Name = name;
         civ.Units[eID].Name = "Elite " + name;
+        for (const auto &[unitID, stringID] : {pair<int, int>{uuID, getCustomUnitStringID(civIndex, 0)}, pair<int, int>{eID, getCustomUnitStringID(civIndex, 1)}}) {
+            civ.Units[unitID].LanguageDLLName = stringID;
+            civ.Units[unitID].LanguageDLLCreation = stringID + 1000;
+            civ.Units[unitID].LanguageDLLHelp = stringID + 100000;
+        }
         
         // Get IconID from base unit (e.g., Teutonic Knight has IconID 45)
         // This is used for display in game buildings when training units
@@ -1034,43 +1039,26 @@ void Civbuilder::createCustomUU(int civIndex, Value customData) {
             civ.Units[eID].Type50.DisplayedRange = range;
         }
         
-        // Set resource costs for base unit
-        // AoE2 uses resource types: 0=Food, 1=Wood, 2=Stone, 3=Gold
-        if (civ.Units[uuID].Creatable.ResourceCosts.size() >= 4) {
-            civ.Units[uuID].Creatable.ResourceCosts[0].Type = 0; // Food
-            civ.Units[uuID].Creatable.ResourceCosts[0].Amount = foodCost;
-            civ.Units[uuID].Creatable.ResourceCosts[0].Flag = foodCost > 0 ? 1 : 0;
-            
-            civ.Units[uuID].Creatable.ResourceCosts[1].Type = 1; // Wood
-            civ.Units[uuID].Creatable.ResourceCosts[1].Amount = woodCost;
-            civ.Units[uuID].Creatable.ResourceCosts[1].Flag = woodCost > 0 ? 1 : 0;
-            
-            civ.Units[uuID].Creatable.ResourceCosts[2].Type = 2; // Stone
-            civ.Units[uuID].Creatable.ResourceCosts[2].Amount = stoneCost;
-            civ.Units[uuID].Creatable.ResourceCosts[2].Flag = stoneCost > 0 ? 1 : 0;
-            
-            civ.Units[uuID].Creatable.ResourceCosts[3].Type = 3; // Gold
-            civ.Units[uuID].Creatable.ResourceCosts[3].Amount = goldCost;
-            civ.Units[uuID].Creatable.ResourceCosts[3].Flag = goldCost > 0 ? 1 : 0;
-        }
-        
-        // Set resource costs for elite unit (same as base)
-        if (civ.Units[eID].Creatable.ResourceCosts.size() >= 4) {
-            civ.Units[eID].Creatable.ResourceCosts[0].Type = 0; // Food
-            civ.Units[eID].Creatable.ResourceCosts[0].Amount = foodCost;
-            civ.Units[eID].Creatable.ResourceCosts[0].Flag = foodCost > 0 ? 1 : 0;
-            
-            civ.Units[eID].Creatable.ResourceCosts[1].Type = 1; // Wood
-            civ.Units[eID].Creatable.ResourceCosts[1].Amount = woodCost;
-            civ.Units[eID].Creatable.ResourceCosts[1].Flag = woodCost > 0 ? 1 : 0;
-            
-            civ.Units[eID].Creatable.ResourceCosts[2].Type = 2; // Stone
-            civ.Units[eID].Creatable.ResourceCosts[2].Amount = stoneCost;
-            civ.Units[eID].Creatable.ResourceCosts[2].Flag = stoneCost > 0 ? 1 : 0;
-            
-            civ.Units[eID].Creatable.ResourceCosts[3].Type = 3; // Gold
-            civ.Units[eID].Creatable.ResourceCosts[3].Amount = goldCost;
-            civ.Units[eID].Creatable.ResourceCosts[3].Flag = goldCost > 0 ? 1 : 0;
+        // A unit has three cost slots and the third one is the population, so only two resources fit
+        if (foodCost + woodCost + stoneCost + goldCost > 0) {
+            const vector<int> costs = {foodCost, woodCost, stoneCost, goldCost}; // Resource types 0 to 3
+            for (int unitID : {uuID, eID}) {
+                vector<ResourceCost> &slots = civ.Units[unitID].Creatable.ResourceCosts;
+                int slot = 0;
+                for (int type = 0; type < 4 && slot < 2; type++) {
+                    if (costs[type] > 0) {
+                        slots[slot].Type = type;
+                        slots[slot].Amount = costs[type];
+                        slots[slot].Flag = 1;
+                        slot++;
+                    }
+                }
+                for (; slot < 2; slot++) {
+                    slots[slot] = ResourceCost();
+                    slots[slot].Type = -1;
+                    slots[slot].Flag = 0;
+                }
+            }
         }
         
         // Handle attack bonuses if provided

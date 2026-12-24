@@ -56,7 +56,8 @@ describe('/create with a custom unique unit', () => {
     zipName = response.headers.get('content-disposition')?.match(/filename="([^"]+)"/)?.[1];
     const zip = path.join(testDir, 'mod.zip');
     fs.writeFileSync(zip, Buffer.from(await response.arrayBuffer()));
-    if (response.ok) execFileSync('unzip', ['-q', zip, 'data.json', 'techtree-ids.json', '-d', testDir]);
+    if (response.ok) execFileSync('unzip', ['-q', zip, 'data.json', 'techtree-ids.json', `${seed}-ui.zip`, '-d', testDir]);
+    if (response.ok) execFileSync('unzip', ['-q', path.join(testDir, `${seed}-ui.zip`), '*key-value-modded-strings-utf8.txt', '-d', testDir]);
   }, 60000);
 
   afterAll(() => {
@@ -85,5 +86,14 @@ describe('/create with a custom unique unit', () => {
     expect(franks.uniqueUnit.base.name).toBe('Test Guard');
     expect(franks.uniqueUnit.elite.name).toBe('Elite Test Guard');
     expect(mongols.uniqueUnit.base.name).not.toBe('Test Guard');
+  });
+
+  test('writes the name of the custom unit to the string IDs in the dat', () => {
+    const { base, elite } = read('techtree-ids.json').civs[1].uniqueUnit;
+    const strings = fs.readFileSync(path.join(testDir, 'resources/en/strings/key-value/key-value-modded-strings-utf8.txt'), 'utf8');
+    expect(strings).toContain(`${base.nameStringID} "Test Guard"\n`);
+    expect(strings).toContain(`${base.nameStringID + 1000} "Create Test Guard"\n`);
+    expect(strings).toContain(`${elite.nameStringID} "Elite Test Guard"\n`);
+    expect(strings).toContain('<b>Unique Unit:<b> \\nTest Guard\\n');
   });
 });

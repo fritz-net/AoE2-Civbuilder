@@ -733,6 +733,35 @@ function getCivType(techtree) {
 	}
 }
 
+// Has to match getCustomUnitStringID in modding/helpers.cpp, which explains the IDs
+const customUnitStringIDs = [[44008, 44029], [44108, 44126], [44208, 44231], [44308, 44317], [44408, 44418], [44508, 44519], [44708, 44727], [44808, 44829], [44908, 44926]].flatMap(([first, last]) =>
+	Array.from({ length: last - first + 1 }, (_, i) => first + i)
+);
+
+/** Name of a custom unit, without the characters that would break the string file */
+function customUnitName(unit) {
+	return String(unit.name).replace(/"/g, "'").replace(/[\\\r\n]/g, " ");
+}
+
+/** The lines for the custom unique unit of a civ: the unit, the elite unit and the elite upgrade */
+function customUnitStrings(unit, civIndex) {
+	const [unitID, eliteID, upgradeID] = customUnitStringIDs.slice(civIndex * 3, civIndex * 3 + 3);
+	const name = customUnitName(unit);
+	const stats = "<hp> <attack> <armor> <piercearmor> <range>";
+	const lines = [
+		[unitID, name],
+		[unitID + 1000, `Create ${name}`],
+		[unitID + 21000, `Create <b>${name}<b> (<cost>) \\nCustom unique unit. \\n${stats}`],
+		[eliteID, `Elite ${name}`],
+		[eliteID + 1000, `Create Elite ${name}`],
+		[eliteID + 21000, `Create <b>Elite ${name}<b> (<cost>) \\nCustom unique unit. \\n${stats}`],
+		[upgradeID, `Elite ${name}`],
+		[upgradeID + 1000, `Upgrade to Elite ${name}`],
+		[upgradeID + 21000, `Upgrade to <b>Elite ${name}<b> (<cost>) \\nUpgrades your ${name} and lets you create Elite ${name}, which are stronger.`],
+	];
+	return lines.map(([id, text]) => `${id} "${text}"\n`).join("");
+}
+
 function interperateLanguage(json_path, txt_path) {
 	var data = fs.readFileSync(json_path);
 	var civs = JSON.parse(data);
@@ -767,6 +796,9 @@ function interperateLanguage(json_path, txt_path) {
 	for (var i = 0; i < civs.name.length; i++) {
 		stringStream.write(civIDs[i] + 90270 + ' "Click to play as ' + civs.name[i] + '."\n');
 	}
+	civs.custom_units?.forEach((unit, i) => {
+		if (unit) stringStream.write(customUnitStrings(unit, i));
+	});
 	//	stringStream.write("8296 \"Research Manipur Cavalry (Cavalry and " + uniqueNames[civs.techtree[getIndexOf(civs.imptech, 5)][0]] + " +6 attack vs buildings)\"\n")
 	//	stringStream.write("28296 \"Research <b>Manipur Cavalry<b> (<cost>) \\nCavalry and " + uniqueNames[civs.techtree[getIndexOf(civs.imptech, 5)][0]] + " +6 bonus attack vs buildings.\"\n")
 	stringStream.write('8318 "Research Logistica (' + getUniqueName(6, "imptech") + ' cause trample damage)"\n');
@@ -836,7 +868,7 @@ function interperateLanguage(json_path, txt_path) {
 				}
 			}
 		}
-		stringStream.write("\\n<b>Unique Unit:<b> \\n" + (civs.custom_units?.[i]?.name ?? uniqueNames[civs.techtree[i][0]]) + "\\n\\n");
+		stringStream.write("\\n<b>Unique Unit:<b> \\n" + (civs.custom_units?.[i] ? customUnitName(civs.custom_units[i]) : uniqueNames[civs.techtree[i][0]]) + "\\n\\n");
 		stringStream.write("<b>Unique Techs:<b> \\n");
 		for (var j = 0; j < civs.castletech[i].length; j++) {
 			if (!Array.isArray(civs.castletech[i][j])) {

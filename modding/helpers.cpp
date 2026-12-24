@@ -173,6 +173,21 @@ int getCivID(int civIndex) {
     return civID;
 }
 
+// String ID for the custom unique unit of a civ: 0 = unit, 1 = elite unit, 2 = elite upgrade.
+// The game ignores strings of a mod with an ID it doesn't have itself, so these are IDs of campaign texts
+// where the ID, the ID + 1000 (button) and the ID + 21000 (tooltip) exist. Has to match customUnitStrings in process_mod/modStrings.js.
+int getCustomUnitStringID(int civIndex, int type) {
+    const vector<pair<int, int>> ranges = {{44008, 44029}, {44108, 44126}, {44208, 44231}, {44308, 44317}, {44408, 44418}, {44508, 44519}, {44708, 44727}, {44808, 44829}, {44908, 44926}};
+    int offset = civIndex * 3 + type;
+    for (const auto &[first, last] : ranges) {
+        if (first + offset <= last) {
+            return first + offset;
+        }
+        offset -= last - first + 1;
+    }
+    throw out_of_range("No string ID left for the custom unique unit of civ " + to_string(civIndex));
+}
+
 // Copy all building and unit graphics from one civilization onto another
 void copyArchitecture(DatFile *df, int copyFrom, int copyTo) {
     for (int i = 0; i < df->Civs[copyFrom].Units.size(); i++) {
