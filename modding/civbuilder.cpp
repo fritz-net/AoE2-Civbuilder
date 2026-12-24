@@ -25,7 +25,7 @@ void Civbuilder::ensureTrainLocation(unit::Creatable& creatable) {
 
 void Civbuilder::setTrainLocationID(unit::Creatable& creatable, int16_t unitID) {
     ensureTrainLocation(creatable);
-    creatable.TrainLocations[0].UnitID = unitID;
+    creatable.TrainLocations[0].LocationID = unitID;
 }
 
 void Civbuilder::setTrainButtonID(unit::Creatable& creatable, uint8_t buttonID) {
@@ -35,14 +35,14 @@ void Civbuilder::setTrainButtonID(unit::Creatable& creatable, uint8_t buttonID) 
 
 void Civbuilder::setTrainLocation(unit::Creatable& creatable, int16_t unitID, uint8_t buttonID, int32_t HotKeyID) {
     ensureTrainLocation(creatable);
-    creatable.TrainLocations[0].UnitID = unitID;
+    creatable.TrainLocations[0].LocationID = unitID;
     creatable.TrainLocations[0].ButtonID = buttonID;
     creatable.TrainLocations[0].HotKeyID = HotKeyID;
 }
 
 void Civbuilder::setTrainTime(unit::Creatable& creatable, int16_t trainTime) {
     ensureTrainLocation(creatable);
-    creatable.TrainLocations[0].TrainTime = trainTime;
+    creatable.TrainLocations[0].QueueTime = trainTime;
 }
 
 // Helper methods for ResearchLocation manipulation
@@ -55,23 +55,9 @@ void Civbuilder::ensureResearchLocation(Tech& tech) {
 void Civbuilder::setResearchLocation(Tech& tech, int16_t locationID, int16_t researchTime, uint8_t buttonID) {
     ensureResearchLocation(tech);
     tech.ResearchLocations[0].LocationID = locationID;
-    tech.ResearchLocations[0].ResearchTime = researchTime;
+    tech.ResearchLocations[0].QueueTime = researchTime;
     tech.ResearchLocations[0].ButtonID = buttonID;
-    // Also set the old fields for backwards compatibility
-    tech.ResearchLocation = locationID;
-    tech.ResearchTime = researchTime;
-    tech.ButtonID = buttonID;
 }
-
-int16_t Civbuilder::getResearchLocation(const Tech& tech) {
-    // Prefer reading from the vector if available
-    if (!tech.ResearchLocations.empty()) {
-        return tech.ResearchLocations[0].LocationID;
-    }
-    // Fall back to the old field
-    return tech.ResearchLocation;
-}
-
 
 void Civbuilder::initialize() {
     // Log loaded dat file information
@@ -1122,7 +1108,8 @@ void Civbuilder::setupData() {
         setTrainButtonID(civ.Units[1751].Creatable, 10);
         setTrainButtonID(civ.Units[1753].Creatable, 10);
     }
-    this->df->Techs[843].ButtonID = 15;
+    ensureResearchLocation(this->df->Techs[843]);
+    this->df->Techs[843].ResearchLocations[0].ButtonID = 15;
     this->df->Techs[865].EffectID = -1;
     this->df->Techs[866].EffectID = -1;
     // Move missionary train location
@@ -1292,9 +1279,14 @@ void Civbuilder::setupData() {
     }
 
     // Genericize unique units outside of castle
-    df->Effects[714].EffectCommands.pop_back();
+    // Newer dat files no longer have a second command in the "make avail" effects,
+    // popping the only one would leave the Konnik and Serjeant unavailable
+    for (int effectID : {714, 788}) {
+        if (df->Effects[effectID].EffectCommands.size() > 1) {
+            df->Effects[effectID].EffectCommands.pop_back();
+        }
+    }
     df->Effects[715].EffectCommands.pop_back();
-    df->Effects[788].EffectCommands.pop_back();
     df->Effects[789].EffectCommands.pop_back();
     df->Effects[363].EffectCommands.pop_back();
     df->Effects[454].EffectCommands.pop_back();
@@ -1752,6 +1744,9 @@ void Civbuilder::createNewUnits() {
     eID = (int)(this->df->Civs[0].Units.size() - 1);
     this->unitClasses["footArcher"].push_back(uuID);
     this->unitClasses["footArcher"].push_back(eID);
+    unit::AttackOrArmor animal_bonus = unit::AttackOrArmor();
+    animal_bonus.Class = 14;
+    animal_bonus.Amount = 5;
     for (Civ &civ : this->df->Civs) {
         civ.Units[eID].Name = "Elite Amazon Archer";
         civ.Units[eID].LanguageDLLName = 5807;
@@ -1762,14 +1757,12 @@ void Civbuilder::createNewUnits() {
         civ.Units[uuID].Creatable.DisplayedPierceArmour = 0;
         civ.Units[uuID].Type50.Attacks[2].Class = 10;
         civ.Units[uuID].Type50.Attacks[2].Amount = 5;
-        civ.Units[uuID].Type50.Attacks[5].Class = 14;
-        civ.Units[uuID].Type50.Attacks[5].Amount = 5;
+        civ.Units[uuID].Type50.Attacks.push_back(animal_bonus);
         civ.Units[uuID].Type50.Attacks[3].Amount = 4;
         civ.Units[uuID].Type50.DisplayedAttack = 4;
         civ.Units[eID].Type50.Attacks[2].Class = 10;
         civ.Units[eID].Type50.Attacks[2].Amount = 10;
-        civ.Units[eID].Type50.Attacks[5].Class = 14;
-        civ.Units[eID].Type50.Attacks[5].Amount = 5;
+        civ.Units[eID].Type50.Attacks.push_back(animal_bonus);
         civ.Units[eID].Type50.Attacks[3].Amount = 5;
         civ.Units[eID].Type50.DisplayedAttack = 5;
         civ.Units[uuID].HitPoints = 35;
@@ -5848,7 +5841,7 @@ void Civbuilder::reconfigureEffects() {
     vector<int> barracksUnits = {};
     for (int i = 0; i < this->df->Civs[0].Units.size(); i++) {
         if (this->df->Civs[0].Units[i].Creatable.TrainLocations.size() > 0 
-            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].UnitID == 12) {
+            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].LocationID == 12) {
             barracksUnits.push_back(i);
         }
     }
@@ -5856,7 +5849,7 @@ void Civbuilder::reconfigureEffects() {
     vector<int> stableUnits = {};
     for (int i = 0; i < this->df->Civs[0].Units.size(); i++) {
         if (this->df->Civs[0].Units[i].Creatable.TrainLocations.size() > 0 
-            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].UnitID == 101) {
+            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].LocationID == 101) {
             stableUnits.push_back(i);
         }
     }
@@ -5864,7 +5857,7 @@ void Civbuilder::reconfigureEffects() {
     vector<int> rangeUnits = {};
     for (int i = 0; i < this->df->Civs[0].Units.size(); i++) {
         if (this->df->Civs[0].Units[i].Creatable.TrainLocations.size() > 0 
-            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].UnitID == 87) {
+            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].LocationID == 87) {
             rangeUnits.push_back(i);
         }
     }
@@ -5872,7 +5865,7 @@ void Civbuilder::reconfigureEffects() {
     vector<int> workshopUnits = {};
     for (int i = 0; i < this->df->Civs[0].Units.size(); i++) {
         if (this->df->Civs[0].Units[i].Creatable.TrainLocations.size() > 0 
-            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].UnitID == 49) {
+            && this->df->Civs[0].Units[i].Creatable.TrainLocations[0].LocationID == 49) {
             workshopUnits.push_back(i);
         }
     }

@@ -40,17 +40,18 @@ This test suite validates that all vanilla civilization JSON files in `public/va
 
 These tests validate dat file creation with different dat file versions using the exact input data from the crash log.
 
-**Status**: **FIXED** - The off-by-one error has been resolved. 3 out of 4 dat files now work correctly.
+**Status**: **FIXED** - The off-by-one error has been resolved. all dat files now work correctly.
 
 **Test File**: `__tests__/datFileCreation.test.js`
 **Test Data**: `__tests__/fixtures/crash-test-data.json`
 
 #### Tested Dat Files:
 
-1. **empires2_x2_p1.dat** - Current default dat file ✅ **WORKING**
-2. **empires2_x2_p1_3k.dat** - 3 Kingdoms dat file ⏭️ **SKIPPED** (has vector length error, needs investigation)
+1. **empires2_x2_p1.dat** - Current default dat file (VER 8.9, November 2026) ✅ **WORKING**
+2. **empires2_x2_p1_3k.dat** - 3 Kingdoms dat file (VER 8.4) ✅ **WORKING**
 3. **empires2_x2_p1_august2025.dat** - August 2025 dat file ✅ **WORKING**
 4. **empires2_x2_p1_october2025.dat** - October 2025 dat file ✅ **WORKING**
+5. **empires2_x2_p1_december2025.dat** - December 2025 dat file (VER 8.8), the previous default ✅ **WORKING**
 
 #### Fix Applied
 

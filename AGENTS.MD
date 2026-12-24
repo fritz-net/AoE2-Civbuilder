@@ -5,7 +5,7 @@ This project is an Age of Empires 2 civilization builder and drafting tool that 
 ### Architecture
 
 **Git Submodules**
-- `modding/genieutils` - Library for reading/writing AoE2 .dat files (forked from SiegeEngineers)
+- `modding/genieutils` - Library for reading/writing AoE2 .dat files (fork of https://github.com/Tapsa/genieutils)
 - `modding/jsoncpp` - JSON parsing library for C++
 
 **Backend Architecture**

@@ -96,10 +96,9 @@ describe('Dat File Creation', () => {
     testDatFileCreation('empires2_x2_p1.dat', true);
   }, 60000);
 
-  // Test the 3k dat file - still has issues (vector length error)
-  // Skipping this test until the 3k dat file specific issue is resolved
-  test.skip('should handle empires2_x2_p1_3k.dat (3 Kingdoms - has vector length error)', () => {
-    testDatFileCreation('empires2_x2_p1_3k.dat', false);
+  // Test the 3k dat file (VER 8.4)
+  test('should successfully create dat file with empires2_x2_p1_3k.dat', () => {
+    testDatFileCreation('empires2_x2_p1_3k.dat', true);
   }, 60000);
 
   // Test the august2025 dat file - should now work
@@ -110,5 +109,10 @@ describe('Dat File Creation', () => {
   // Test the october2025 dat file - should now work
   test('should successfully create dat file with empires2_x2_p1_october2025.dat', () => {
     testDatFileCreation('empires2_x2_p1_october2025.dat', true);
+  }, 60000);
+
+  // Test the december2025 dat file (VER 8.8, the main dat file before VER 8.9)
+  test('should successfully create dat file with empires2_x2_p1_december2025.dat', () => {
+    testDatFileCreation('empires2_x2_p1_december2025.dat', true);
   }, 60000);
 });

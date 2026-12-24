@@ -14,7 +14,8 @@ using namespace genie;
 
 int main(int argc, char **argv) {
   auto *df = new DatFile();
-  df->setGameVersion(GV_LatestDE2);
+  // GV_C2 makes genieutils pick the version from the file header (VER 7.1 to 8.9)
+  df->setGameVersion(GV_C2);
 
   df->load(argv[2]);
 
