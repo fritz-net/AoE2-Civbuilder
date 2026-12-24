@@ -23,7 +23,7 @@
     "maxWorkers": "50%",
     "maxConcurrency": 4,
     "transform": {
-      "\\.ts$": "<rootDir>/__tests__/helpers/tsTransform.js"
+      "(\\.ts|src/shared/[^/]+\\.js)$": "<rootDir>/__tests__/helpers/tsTransform.js"
     }
   },
   "dependencies": {

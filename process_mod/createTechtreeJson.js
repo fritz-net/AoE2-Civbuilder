@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { indexDictionary } = require("./constants.js");
 const { loadVanillaCivilizations, getModCivIDs, loadDatIds } = require("./vanillaGameFiles.js");
+const { getShipUpgradeChanges } = require("./shipUpgrades.js");
 
 module.exports = {
 	createTechtreeJson,
@@ -63,10 +64,12 @@ const bonusNodes = {
 	69: { nodes: ["Unit:1004", "Unit:1006"] }, // Caravel
 	93: { nodes: ["Building:1251"] }, // Krepost
 	109: { nodes: ["Building:1665"] }, // Donjon
+	239: { nodes: ["Building:370"], requires: 83 }, // City Wall
 	286: { nodes: ["Unit:1709"], requires: 53 }, // Houfnice
 	287: { nodes: ["Building:1754"], requires: 154 }, // Caravanserai
 	298: { nodes: ["Unit:1750"] }, // Thirisadai
 	299: { nodes: ["Unit:1751", "Unit:1753"], requires: 28 }, // Shrivamsha Rider
+	308: { nodes: ["Unit:1179"], requires: 51 }, // Imperial Scorpion
 	309: { nodes: ["Unit:1180"], requires: 38 }, // Royal Battle Elephant
 	310: { nodes: ["Unit:1181"], requires: 40 }, // Royal Lancer
 	322: { nodes: ["Unit:1263"] }, // Flaming Camel
@@ -81,6 +84,7 @@ const teamBonusNodes = {
 	1: { nodes: ["Unit:1010", "Unit:1012"] }, // Genitour
 	16: { nodes: ["Unit:882"] }, // Condottiero
 	35: { nodes: ["Unit:1155"], requires: 22 }, // Imperial Skirmisher
+	73: { nodes: ["Unit:778"] }, // Canoe
 };
 
 const bonusAges = {
@@ -103,6 +107,52 @@ const bonusOneAgeEarlier = {
 
 // Units the mod creates itself on fixed IDs, so there is no vanilla node for them
 const modNodes = [
+	{
+		Name: "Canoe",
+		"Node Type": "UniqueUnit",
+		"Link Node Type": "BuildingTech",
+		"Draw Node Type": "UnitTech",
+		"Use Type": "Unit",
+		"Node Status": AVAILABLE,
+		"Name String ID": 5119,
+		"Age ID": 2,
+		"Building ID": 45,
+		"Help String ID": 105119,
+		"Node ID": 778,
+		"Picture Index": 164,
+	},
+	{
+		Name: "City Wall",
+		"Node Type": "BuildingNonTech",
+		"Link Node Type": "BuildingNonTech",
+		"Draw Node Type": "Building",
+		"Use Type": "Building",
+		"Node Status": AVAILABLE,
+		"Name String ID": 209103,
+		"Age ID": 4,
+		"Building ID": 370,
+		"Building in new column": false,
+		"Building upgraded from ID": 155,
+		"Help String ID": 309103,
+		"Link ID": 155,
+		"Node ID": 370,
+		"Picture Index": 32,
+	},
+	{
+		Name: "Imperial Scorpion",
+		"Node Type": "UniqueUnit",
+		"Link Node Type": "UnitUpgrade",
+		"Draw Node Type": "UnitTech",
+		"Use Type": "Unit",
+		"Node Status": AVAILABLE,
+		"Name String ID": 207601,
+		"Age ID": 4,
+		"Building ID": 49,
+		"Help String ID": 307601,
+		"Link ID": 542,
+		"Node ID": 1179,
+		"Picture Index": 89,
+	},
 	{
 		Name: "Royal Battle Elephant",
 		"Node Type": "UniqueUnit",
@@ -373,10 +423,8 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 	}
 
 	switch (bonusId) {
-		case 193: // Can recruit Warrior Priests, 316 already includes them
-			if (!civBonusIds.includes(316)) {
-				tree.add("Unit:1811", techtree[146] == 1)["Building ID"] = MONASTERY;
-			}
+		case 193: // Can recruit Warrior Priests
+			tree.add("Unit:1811", techtree[146] == 1)["Building ID"] = civBonusIds.includes(316) ? FORTIFIED_CHURCH : MONASTERY;
 			break;
 		case 280: {
 			// Folwark replaces Mill. Settlements can be built next to it, the field techs are drawn at the Folwark then
@@ -398,7 +446,8 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 		case 300: {
 			// Camel Scout in Feudal Age
 			tree.add("Unit:1755", techtree[28] == 1);
-			const camelRider = tree.find("Unit:329");
+			// The Camel Scout becomes the Camel Rider in the Castle Age
+			const camelRider = tree.add("Unit:329", techtree[28] == 1);
 			if (camelRider) {
 				camelRider["Link ID"] = 1755;
 				camelRider["Link Node Type"] = "UniqueUnit";
@@ -418,7 +467,6 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 			tree.remove(`Building:${MONASTERY}`);
 			tree.add(`Building:${FORTIFIED_CHURCH}`, techtree[146] == 1);
 			tree.moveTechs([MONASTERY], FORTIFIED_CHURCH);
-			tree.add("Unit:1811", techtree[146] == 1);
 			break;
 		case 317: // Mule Cart replaces Lumber and Mining Camp
 			tree.add(`Building:${MULE_CART}`);
@@ -443,7 +491,7 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 			// Same as the Khitans: the Mill stays and gets the pasture techs, Farms are greyed out
 			tree.add("Building:1889");
 			PASTURE_TECH_NODES.forEach((key) => {
-				const node = tree.add(key);
+				const node = tree.add(key, techtree[indexDictionary[2][key.split(":")[1]]] == 1);
 				if (civBonusIds.includes(BONUS_EARLY_ECO_TECHS)) {
 					node["Age ID"]--;
 				}
@@ -563,6 +611,14 @@ function createTechtreeJson(data_json, techtree_dir) {
 				nodes.forEach((key) => tree.add(key, requires === undefined || techtree[requires] == 1));
 			}
 		}
+		getShipUpgradeChanges(techtree, civBonusIds.includes(BONUS_DRAGON_SHIP)).forEach(({ tech, isUnused, helpStringID }) => {
+			const node = tree.find(`Tech:${tech}`);
+			if (isUnused) {
+				tree.setAvailable(node, false);
+			} else {
+				node["Help String ID"] = helpStringID;
+			}
+		});
 		applyTechCopies(tree, ids.techCopies ?? {});
 
 		if (ids.uniqueUnit) {
