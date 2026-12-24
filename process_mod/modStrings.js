@@ -509,6 +509,7 @@ const civBonusStrings = [
 	"Buildings and towers +3 line of sight",
 	"Stone Miners generate food in addition to stone",
 	"Stable units heal 25 HP per minute when no enemies are nearby, starting in Castle Age",
+	"Can recruit Flemish Militia at the Barracks",
 ];
 
 var uniqueCastleStrings = [
@@ -588,7 +589,7 @@ var uniqueImpStrings = [
 	"Maghrebi Camels (Camel units regenerate 15 HP per minute)",
 	"Warwolf (Trebuchet units do blast damage and have 100% accuracy)",
 	"Bagains (Militia-line gains +5 melee armor)",
-	"Flemish Revolution (Upgrades all existing Villagers to Flemish Militia; create Flemish Militia at Town Centers)",
+	"Flemish Revolution (Upgrades all existing Villagers to Flemish Militia; create Flemish Militia at the Barracks)",
 	"Howdah (Elephant units +1/+1P armor)",
 	"Logistica (Unique Unit causes trample damage and gains +6 attack vs. infantry)",
 	"Furor Celtica (Siege Workshop units +40% HP)",

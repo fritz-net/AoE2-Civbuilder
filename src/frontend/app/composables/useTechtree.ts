@@ -158,6 +158,7 @@ import {
   ELITE_BOLAS_RIDER,
   IBIRAPEMA_WARRIOR,
   ELITE_IBIRAPEMA_WARRIOR,
+  FLEMISH_MILITIA,
   TEMPLE_GUARD,
   ELITE_TEMPLE_GUARD,
   // Tech IDs
@@ -270,6 +271,7 @@ import {
   BONUS_ID_BOLAS_RIDER,
   BONUS_ID_TEMPLE_GUARD,
   BONUS_ID_IBIRAPEMA_WARRIOR,
+  BONUS_ID_FLEMISH_MILITIA,
   BONUS_IDS_SETTLEMENT,
 } from './useBonusTechMapping'
 
@@ -656,6 +658,8 @@ export function getConnections(selectedBonuses: number[] = []): [string, string]
     [u(BOLAS_RIDER), u(ELITE_BOLAS_RIDER)],
     [b(BARRACKS), u(IBIRAPEMA_WARRIOR)],
     [u(IBIRAPEMA_WARRIOR), u(ELITE_IBIRAPEMA_WARRIOR)],
+    // Flemish Militia (bonus 400) - no elite
+    [b(BARRACKS), u(FLEMISH_MILITIA)],
     [b(BARRACKS), u(TEMPLE_GUARD)],
     [u(TEMPLE_GUARD), u(ELITE_TEMPLE_GUARD)],
     // Houfnice (bonus 286) - extends bombard cannon
@@ -869,6 +873,7 @@ export function getDefaultTree(windowHeight: number = 600, options: TreeOptions 
   barrackslane.rows.feudal_1.push(unit(SPEARMAN))
   barrackslane.rows.feudal_1.push(unit(EAGLE_SCOUT))
   barrackslane.rows.feudal_1.push(unit(CHAMPI_RUNNER))
+  if (isBonusSelected(BONUS_ID_FLEMISH_MILITIA)) barrackslane.rows.feudal_1.push(unit(FLEMISH_MILITIA)) // Bonus unit: Can recruit Flemish Militia (no elite)
   barrackslane.rows.feudal_1.push(tech(ARSON))
   barrackslane.rows.castle_1.push(unit(LONG_SWORDSMAN))
   barrackslane.rows.castle_1.push(unit(PIKEMAN))

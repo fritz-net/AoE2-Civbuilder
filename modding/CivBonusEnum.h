@@ -373,6 +373,7 @@ enum CivBonusIndex {
     CIV_BONUS_397_BUILDINGS_AND_TOWERS_3_LINE_OF_SIGHT = 397, // Buildings and towers +3 line of sight
     CIV_BONUS_398_STONE_MINERS_GENERATE_FOOD = 398, // Stone Miners generate food in addition to stone
     CIV_BONUS_399_STABLE_UNITS_HEAL_WHEN_NO_ENEMIES_ARE_NEARBY = 399, // Stable units heal 25 HP per minute when no enemies are nearby, starting in Castle Age
+    CIV_BONUS_400_CAN_RECRUIT_FLEMISH_MILITIA = 400, // Can recruit Flemish Militia at the Barracks
 };
 
 #endif // CIV_BONUS_ENUM_H

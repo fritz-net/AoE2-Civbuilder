@@ -61,3 +61,8 @@ Units, techs and bonuses of Muisca, Mapuche, Tupi, Saxons, Varangians and Danes.
 - The team bonuses for research speed multiply the time, like the civ bonus of the Achaemenids. The original team bonuses subtract seconds, which could go below 0 together with other bonuses.
 - Bonus 399 is effect function 1002 of the game (resource 33), so the healing itself is not in the DAT.
 - Bonus 398 gives each miner 0.25 food per second while mining, +15% for each Stone Mining tech. In the game that was 53 food next to 100 stone with both techs. Faster miners don't make more food.
+
+## Flemish Militia
+
+- Civ bonus 400 turns on tech 773, which lets the Burgundians train the Flemish Militia at the Barracks from the Feudal Age. The mod builder retires that tech like the other civ bonus techs, so the preset has the card. Techs 774 and 797 make the unit stronger in the Castle and Imperial Age and belong to every civ.
+- Flemish Revolution enables the unit with -1 instead of 1. `modding/buttonlayout.cpp` counts both, otherwise a civ with only that tech loses the unit's place in the Barracks.

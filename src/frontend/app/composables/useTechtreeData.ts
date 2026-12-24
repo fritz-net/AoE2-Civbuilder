@@ -260,6 +260,7 @@ export const XIANBEI_RAIDER = 1952
 export const WAR_CHARIOT = 1962
 export const ELITE_WAR_CHARIOT = 1964
 export const JIAN_SWORDSMAN = 1974
+export const FLEMISH_MILITIA = 1699
 export const BOLAS_RIDER = 2569
 export const ELITE_BOLAS_RIDER = 2571
 export const IBIRAPEMA_WARRIOR = 2582

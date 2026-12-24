@@ -1,8 +1,8 @@
 const hostname = "https://krakenmeister.com";
 const route = "/civbuilder";
 
-const num_cards = [400, 97, 69, 68, 90];
-const max_sizes = [395, 1, 1, 1, 86];
+const num_cards = [401, 97, 69, 68, 90];
+const max_sizes = [401, 1, 1, 1, 90];
 
 const numCivs = 56;
 
@@ -512,6 +512,7 @@ const card_descriptions = [
 		["Buildings and towers +3 line of sight", 0, 1, 0],
 		["Stone Miners generate food in addition to stone", 1, 1, 0],
 		["Stable units heal 25 HP per minute when no enemies are nearby, starting in Castle Age", 2, 1, 0],
+		["Can recruit Flemish Militia at the Barracks", 2, -36, 0],
 	],
 
 	[
@@ -691,7 +692,7 @@ const card_descriptions = [
 		["Maghrebi Camels (Camel units regenerate 15 HP per minute) [700F 300G]", 1, -27, 0],
 		["Warwolf (Trebuchet units do blast damage and have 100% accuracy) [800W 400G]", 1, -1, 0],
 		["Bagains (Militia-line gains +5 melee armor) [900F 450G]", 2, -32, 0],
-		["Flemish Revolution (Upgrades all existing Villagers to Flemish Militia; create Flemish Militia at Town Centers) [200F 150G + 10F 5G per villager]", 0, -36, 0],
+		["Flemish Revolution (Upgrades all existing Villagers to Flemish Militia; create Flemish Militia at the Barracks) [200F 150G + 10F 5G per villager]", 0, -36, 0],
 		["Howdah (Elephant units +1/+1P armor) [400F 300W]", 1, -30, 0],
 		["Logistica (Unique Unit causes trample damage and gains +6 attack vs. infantry) [800F 600G]", 4, -7, 0],
 		["Furor Celtica (Siege Workshop units +40% HP) [750F 450G]", 1, -13, 0],

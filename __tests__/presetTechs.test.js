@@ -13,7 +13,7 @@ const vanillaDat = path.join(root, 'public', 'vanillaFiles', 'empires2_x2_p1.dat
 const modifiers = { randomCosts: false, hp: 1, speed: 1, blind: false, infinity: false, building: 1 };
 
 describe('Presets in a mod', () => {
-  const [BRITONS, KHITANS] = [1, 53];
+  const [BRITONS, BURGUNDIANS, KHITANS] = [1, 36, 53];
   const PASTURE_TECHS = ['Livestock Husbandry', 'Enclosures', 'Grazing Grasslands'];
   const presets = loadVanillaPresets();
   const civilizations = loadVanillaCivilizations();
@@ -65,6 +65,19 @@ describe('Presets in a mod', () => {
       expect(disabled).toContain(911);
       expect(disabled).not.toContain(35);
     }
+  });
+
+  test('let the Burgundians train the Flemish Militia at the Barracks', () => {
+    const [BARRACKS, FLEMISH_MILITIA] = [12, 1699];
+    execFileSync(path.join(build, 'dump-civs'), [file('out.dat'), file('dump.json'), String(BRITONS), String(BURGUNDIANS)], { stdio: 'ignore' });
+    const { civs, effects, techs } = readJson('dump.json');
+    const enabling = techs.filter((tech) => tech.civ === BURGUNDIANS && /Flemish Militia \(make avail\)/.test(tech.name));
+    expect(enabling.map((tech) => effects[tech.effect])).toEqual([[[2, FLEMISH_MILITIA, 1, -1, 0]]]);
+    const buildings = (civ) => civs[civ].units.find(({ id }) => id === FLEMISH_MILITIA).locations.map(({ building }) => building);
+    expect(buildings(BURGUNDIANS)).toEqual([BARRACKS]);
+    const node = tree('BURGUNDIANS').find((unit) => unit['Use Type'] === 'Unit' && unit['Node ID'] === FLEMISH_MILITIA);
+    expect(node).toMatchObject({ 'Building ID': BARRACKS, 'Age ID': 2 });
+    expect(node['Node Status']).not.toBe('NotAvailable');
   });
 
   test('show the Dragon Ship instead of the Fast Fire Ship', () => {

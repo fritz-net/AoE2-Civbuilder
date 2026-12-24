@@ -73,6 +73,7 @@ const bonusNodes = {
 	348: { nodes: ["Unit:1952"] }, // Xianbei Raider
 	355: { nodes: ["Unit:1911"] }, // Grenadier
 	361: { nodes: ["Unit:1923"] }, // Mounted Trebuchet
+	400: { nodes: ["Unit:1699"] }, // Flemish Militia
 };
 
 const teamBonusNodes = {

@@ -35,6 +35,7 @@ export const BONUS_ID_FORTIFIED_CHURCH = 316
 export const BONUS_ID_BOLAS_RIDER = 380
 export const BONUS_ID_TEMPLE_GUARD = 381
 export const BONUS_ID_IBIRAPEMA_WARRIOR = 382
+export const BONUS_ID_FLEMISH_MILITIA = 400
 // All bonuses for Settlements make them available, 379 does nothing else
 export const BONUS_IDS_SETTLEMENT = [367, 371, 374, 379]
 
@@ -333,6 +334,13 @@ export const BONUS_TECH_MAPPINGS: BonusTechMapping[] = [
     bonusId: 382,
     bonusType: 'civ',
     units: [2582, 2584],  // Ibirapema Warrior + Elite Ibirapema Warrior
+  },
+
+  // CIV_BONUS_400: "Can recruit Flemish Militia"
+  {
+    bonusId: 400,
+    bonusType: 'civ',
+    units: [1699],  // Flemish Militia (no elite, gets stronger with the ages)
   },
 
   // Settlements replace Mills, Lumber Camps and Mining Camps
