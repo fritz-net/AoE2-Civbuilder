@@ -100,12 +100,14 @@ void Civbuilder::initialize() {
 
     this->unitClasses["barracks"] = {UNIT_MILITIA, UNIT_MAN_AT_ARMS, UNIT_LONG_SWORDSMAN, UNIT_TWO_HANDED_SWORDSMAN, UNIT_CHAMPION, UNIT_SPEARMAN, UNIT_PIKEMAN, UNIT_HALBERDIER,
                                    UNIT_EAGLE_SCOUT, UNIT_EAGLE_WARRIOR, UNIT_ELITE_EAGLE_WARRIOR, UNIT_CONDOTTIERO_1, UNIT_LEGIONARY, UNIT_FLEMISH_MILITIA, UNIT_JIAN_SWORDSMAN, UNIT_JIAN_SWORDSMAN_1,
-                                   UNIT_FIRE_LANCER, UNIT_ELITE_FIRE_LANCER};
+                                   UNIT_FIRE_LANCER, UNIT_ELITE_FIRE_LANCER, UNIT_CHAMPI_SCOUT, UNIT_CHAMPI_RUNNER, UNIT_CHAMPI_WARRIOR, UNIT_ELITE_CHAMPI_WARRIOR,
+                                   UNIT_VARANGIAN_GUARD, UNIT_ELITE_VARANGIAN_GUARD, UNIT_IBIRAPEMA_WARRIOR, UNIT_ELITE_IBIRAPEMA_WARRIOR, UNIT_TEMPLE_GUARD, UNIT_ELITE_TEMPLE_GUARD};
     this->unitClasses["stable"] = {UNIT_SCOUT_CAVALRY, UNIT_LIGHT_CAVALRY, UNIT_HUSSAR, UNIT_WINGED_HUSSAR, UNIT_KNIGHT, UNIT_CAVALIER, UNIT_PALADIN, UNIT_CAMEL_RIDER,
                                    UNIT_HEAVY_CAMEL_RIDER, UNIT_IMPERIAL_CAMEL_RIDER, UNIT_BATTLE_ELEPHANT, UNIT_ELITE_BATTLE_ELEPHANT, UNIT_STEPPE_LANCER, UNIT_ELITE_STEPPE_LANCER, UNIT_HLETRIEN, UNIT_CAMEL_SCOUT,
                                    UNIT_SHRIVAMSHA_RIDER, UNIT_ELITE_SHRIVAMSHA_RIDER, UNIT_SAVAR, UNIT_HEI_GUANG_CAVALRY, UNIT_HEAVY_HEI_GUANG_CAVALRY};
     this->unitClasses["archery"] = {UNIT_ARCHER, UNIT_CROSSBOWMAN, UNIT_ARBALESTER, UNIT_HAND_CANNONEER, UNIT_SKIRMISHER, UNIT_ELITE_SKIRMISHER, UNIT_IMPERIAL_SKIRMISHER, UNIT_CAVALRY_ARCHER,
-                                   UNIT_HEAVY_CAVALRY_ARCHER, UNIT_SLINGER, UNIT_GENITOUR, UNIT_ELITE_GENITOUR, UNIT_GRENADIER, UNIT_XIANBEI_RAIDER};
+                                   UNIT_HEAVY_CAVALRY_ARCHER, UNIT_SLINGER, UNIT_GENITOUR, UNIT_ELITE_GENITOUR, UNIT_GRENADIER, UNIT_XIANBEI_RAIDER,
+                                   UNIT_MOUNTED_CROSSBOWMAN, UNIT_HEAVY_MOUNTED_CROSSBOWMAN, UNIT_BOLAS_RIDER, UNIT_ELITE_BOLAS_RIDER};
     this->unitClasses["workshop"] = {UNIT_BATTERING_RAM, UNIT_BATTERING_RAM_1, UNIT_CAPPED_RAM, UNIT_SIEGE_RAM, UNIT_MANGONEL, UNIT_ONAGER, UNIT_SIEGE_ONAGER, UNIT_SIEGE_TOWER,
                                    UNIT_SIEGE_TOWER_1, UNIT_BOMBARD_CANNON, UNIT_SCORPION, UNIT_HEAVY_SCORPION, UNIT_HOUFNICE, UNIT_ARMORED_ELEPHANT, UNIT_SIEGE_ELEPHANT, UNIT_WAR_CHARIOT_FOCUS_FIRE,
                                    UNIT_WAR_CHARIOT_BARRAGE, UNIT_MOUNTED_TREBUCHET, UNIT_TRACTION_TREBUCHET, UNIT_FLAMING_CAMEL, UNIT_ROCKET_CART, UNIT_HEAVY_ROCKET_CART};
@@ -130,16 +132,20 @@ void Civbuilder::initialize() {
                                    UNIT_COUSTILLIER, UNIT_ELITE_COUSTILLIER, UNIT_SERJEANT, UNIT_ELITE_SERJEANT, UNIT_OBUCH, UNIT_OBUCH_D, UNIT_HUSSITE_WAGON, UNIT_ELITE_HUSSITE_WAGON,
                                    UNIT_URUMI_SWORDSMAN, UNIT_ELITE_URUMI_SWORDSMAN, UNIT_RATHA_MELEE, UNIT_ELITE_RATHA_MELEE, UNIT_CHAKRAM_THROWER, UNIT_ELITE_CHAKRAM_THROWER, UNIT_RATHA, UNIT_ELITE_RATHA,
                                    UNIT_COMPOSITE_BOWMAN, UNIT_ELITE_COMPOSITE_BOWMAN, UNIT_MONASPA, UNIT_ELITE_MONASPA, UNIT_WHITE_FEATHER_GUARD, UNIT_ELITE_WHITE_FEATHER_GUARD, UNIT_FIRE_ARCHER, UNIT_ELITE_FIRE_ARCHER,
-                                   UNIT_TIGER_CAVALRY, UNIT_ELITE_TIGER_CAVALRY, UNIT_IRON_PAGODA, UNIT_ELITE_IRON_PAGODA, UNIT_LIAO_DAO, UNIT_ELITE_LIAO_DAO};
+                                   UNIT_TIGER_CAVALRY, UNIT_ELITE_TIGER_CAVALRY, UNIT_IRON_PAGODA, UNIT_ELITE_IRON_PAGODA, UNIT_LIAO_DAO, UNIT_ELITE_LIAO_DAO,
+                                   UNIT_KONA, UNIT_ELITE_KONA, UNIT_BOLAS_RIDER, UNIT_ELITE_BOLAS_RIDER, UNIT_BLACKWOOD_ARCHER, UNIT_ELITE_BLACKWOOD_ARCHER, UNIT_IBIRAPEMA_WARRIOR, UNIT_ELITE_IBIRAPEMA_WARRIOR,
+                                   UNIT_GUECHA_WARRIOR, UNIT_ELITE_GUECHA_WARRIOR, UNIT_TEMPLE_GUARD, UNIT_ELITE_TEMPLE_GUARD, UNIT_HEARTH_TROOP, UNIT_ELITE_HEARTH_TROOP, UNIT_JARL_CAVALRY, UNIT_ELITE_JARL_CAVALRY,
+                                   UNIT_JOMSVIKING, UNIT_ELITE_JOMSVIKING};
     this->unitClasses["steppe"] = {UNIT_STEPPE_LANCER, UNIT_ELITE_STEPPE_LANCER};
     this->unitClasses["shock"] = {UNIT_EAGLE_SCOUT, UNIT_ELITE_EAGLE_WARRIOR, UNIT_EAGLE_WARRIOR, UNIT_JIAN_SWORDSMAN, UNIT_JIAN_SWORDSMAN_1, UNIT_FIRE_LANCER, UNIT_ELITE_FIRE_LANCER};
     this->unitClasses["ram"] = {UNIT_BATTERING_RAM, UNIT_BATTERING_RAM_1, UNIT_CAPPED_RAM, UNIT_SIEGE_RAM};
     this->unitClasses["footArcher"] = {UNIT_ARCHER, UNIT_LONGBOWMAN, UNIT_CROSSBOWMAN, UNIT_CHU_KO_NU, UNIT_SLINGER, UNIT_ARBALESTER, UNIT_ELITE_LONGBOWMAN, UNIT_ELITE_CHU_KO_NU,
                                    UNIT_PLUMED_ARCHER, UNIT_ELITE_PLUMED_ARCHER, UNIT_GENOESE_CROSSBOWMAN, UNIT_ELITE_GENOESE_CROSSBOWMAN, UNIT_RATTAN_ARCHER, UNIT_ELITE_RATTAN_ARCHER, UNIT_COMPOSITE_BOWMAN, UNIT_ELITE_COMPOSITE_BOWMAN,
-                                   UNIT_FIRE_ARCHER, UNIT_ELITE_FIRE_ARCHER};
+                                   UNIT_FIRE_ARCHER, UNIT_ELITE_FIRE_ARCHER, UNIT_BLACKWOOD_ARCHER, UNIT_ELITE_BLACKWOOD_ARCHER};
     this->unitClasses["archerLine"] = {UNIT_ARCHER, UNIT_LONGBOWMAN, UNIT_ARBALESTER};
     this->unitClasses["spear"] = {UNIT_SPEARMAN, UNIT_PIKEMAN, UNIT_HALBERDIER, UNIT_SPEARMAN_1, UNIT_PIKEMAN_1, UNIT_HALBERDIER_1};
-    this->unitClasses["skirmisher"] = {UNIT_ELITE_SKIRMISHER, UNIT_SKIRMISHER, UNIT_IMPERIAL_SKIRMISHER, UNIT_GENIT, UNIT_GENITX, UNIT_GENITOUR, UNIT_ELITE_GENITOUR};
+    this->unitClasses["skirmisher"] = {UNIT_ELITE_SKIRMISHER, UNIT_SKIRMISHER, UNIT_IMPERIAL_SKIRMISHER, UNIT_GENIT, UNIT_GENITX, UNIT_GENITOUR, UNIT_ELITE_GENITOUR,
+                                   UNIT_GUECHA_WARRIOR, UNIT_ELITE_GUECHA_WARRIOR};
     this->unitClasses["lightCav"] = {UNIT_SCOUT_CAVALRY, UNIT_LIGHT_CAVALRY, UNIT_HUSSAR, UNIT_WINGED_HUSSAR};
     this->unitClasses["uniqueShip"] = {UNIT_LONGBOAT, UNIT_ELITE_LONGBOAT, UNIT_CARAVEL, UNIT_ELITE_CARAVEL, UNIT_THIRISADAI, UNIT_TURTLE_SHIP, UNIT_ELITE_TURTLE_SHIP, UNIT_CANOE,
                                    UNIT_DRAGON_SHIP, UNIT_DRAGON_SHIP_1};
@@ -349,6 +355,14 @@ void Civbuilder::initialize() {
     this->castleUniqueTechIDs[57] = TECH_TUNTIAN;
     this->castleUniqueTechIDs[58] = TECH_FORTIFIED_BASTIONS;
     this->castleUniqueTechIDs[59] = TECH_LAMELLAR_ARMOR;
+    this->castleUniqueTechIDs[60] = TECH_MALON;
+    this->castleUniqueTechIDs[61] = TECH_CACIQUES;
+    this->castleUniqueTechIDs[62] = TECH_HERBALISM;
+    this->castleUniqueTechIDs[63] = TECH_CIRCUMNAVIGATION;
+    this->castleUniqueTechIDs[64] = TECH_ORDONNANCE_COMPANIES;
+    this->castleUniqueTechIDs[65] = TECH_CLERICAL_RECRUITMENT;
+    this->castleUniqueTechIDs[66] = TECH_VENDEL_LEGACY;
+    this->castleUniqueTechIDs[67] = TECH_HAMASK;
 
     this->impUniqueTechIDs[0] = TECH_GARLAND_WARS;
     this->impUniqueTechIDs[1] = TECH_MAGHREBI_CAMELS;
@@ -400,6 +414,12 @@ void Civbuilder::initialize() {
     this->impUniqueTechIDs[56] = TECH_MING_GUANG_ARMOR;
     this->impUniqueTechIDs[57] = TECH_THUNDERCLAP_BOMBS;
     this->impUniqueTechIDs[58] = TECH_ORDO_CAVALRY;
+    this->impUniqueTechIDs[59] = TECH_BUTALMAPU;
+    this->impUniqueTechIDs[60] = TECH_CURARE;
+    this->impUniqueTechIDs[61] = TECH_HUARACAS;
+    this->impUniqueTechIDs[62] = TECH_SHIELD_WALL;
+    this->impUniqueTechIDs[63] = TECH_GOTHIKON;
+    this->impUniqueTechIDs[64] = TECH_NORTHMEN_S_FURY;
 
     this->uuTechIDs[0] = {TECH_LONGBOW_MAKE_AVAIL, TECH_ELITE_LONGBOW};
     this->uuTechIDs[1] = {TECH_THROWING_AXEMEN_MAKE_AVAIL, TECH_ELITE_THROWING_AXEMEN};
@@ -450,6 +470,34 @@ void Civbuilder::initialize() {
     this->uuTechIDs[85] = {TECH_TIGER_CAVALRY_MAKE_AVAIL, TECH_ELITE_TIGER_CAVALRY};
     this->uuTechIDs[86] = {TECH_IRON_PAGODA_MAKE_AVAIL, TECH_ELITE_IRON_PAGODA};
     this->uuTechIDs[87] = {TECH_LIAO_DAO_MAKE_AVAIL, TECH_ELITE_LIAO_DAO};
+    this->uuTechIDs[88] = {TECH_KONA_MAKE_AVAIL, TECH_ELITE_KONA};
+    this->uuTechIDs[89] = {TECH_BOLAS_RIDER_MAKE_AVAIL, TECH_ELITE_BOLAS_RIDER};
+    this->uuTechIDs[90] = {TECH_BLACKWOOD_ARCHER_MAKE_AVAIL, TECH_ELITE_BLACKWOOD_ARCHER};
+    this->uuTechIDs[91] = {TECH_IBIRAPEMA_WARRIOR_MAKE_AVAIL, TECH_ELITE_IBIRAPEMA_WARRIOR};
+    this->uuTechIDs[92] = {TECH_GUECHA_WARRIOR_MAKE_AVAIL, TECH_ELITE_GUECHA_WARRIOR};
+    this->uuTechIDs[93] = {TECH_TEMPLE_GUARD_MAKE_AVAIL, TECH_ELITE_TEMPLE_GUARD};
+    this->uuTechIDs[94] = {TECH_HEARTH_TROOP_MAKE_AVAIL, TECH_ELITE_HEARTH_TROOP};
+    this->uuTechIDs[95] = {TECH_JARL_MAKE_AVAIL, TECH_ELITE_JARL};
+    this->uuTechIDs[96] = {TECH_JOMSVIKING_MAKE_AVAIL, TECH_ELITE_JOMSVIKING};
+
+    this->removeMissingContent();
+}
+
+/** Dats from before a DLC don't have its units and techs, so forget those IDs */
+void Civbuilder::removeMissingContent() {
+    const int numUnits = this->df->Civs[0].Units.size();
+    const int numTechs = this->df->Techs.size();
+    for (auto &[name, units] : this->unitClasses) {
+        units.erase(remove_if(units.begin(), units.end(), [numUnits](int unit) { return unit >= numUnits; }), units.end());
+    }
+    const auto removeMissing = [numTechs](auto &techIDs, const auto &lastTech) {
+        for (auto entry = techIDs.begin(); entry != techIDs.end();) {
+            entry = lastTech(entry->second) >= numTechs ? techIDs.erase(entry) : next(entry);
+        }
+    };
+    removeMissing(this->castleUniqueTechIDs, [](int tech) { return tech; });
+    removeMissing(this->impUniqueTechIDs, [](int tech) { return tech; });
+    removeMissing(this->uuTechIDs, [](const pair<int, int> &techs) { return techs.second; });
 }
 
 void Civbuilder::configure() {
@@ -646,7 +694,7 @@ void Civbuilder::assignArchitectures() {
     cout << "[C++]: Extended dest to " << dest.size() << " entries" << endl;
     
     // Save the architecture of one of each type for copying
-    vector<int> repArch = {3, 1, 5, 8, 15, 7, 20, 22, 25, 28, 33};
+    vector<int> repArch = {3, 1, 5, 8, 15, 7, 20, 22, 25, 28, 33, 21, 11};
     
     // Add bounds checking
     for (int i = 0; i < dest.size(); i++) {
@@ -675,7 +723,7 @@ void Civbuilder::assignArchitectures() {
     cout << "[C++]: Initial architecture copy completed" << endl;
     
     // Count how many other civs want to copy your architecture
-    vector<int> dependencies = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    vector<int> dependencies(repArch.size(), 0);
     for (int i = 0; i < repArch.size(); i++) {
         for (int j = 0; j < repArch.size(); j++) {
             int destIndex = repArch[j] - 1;
@@ -1193,7 +1241,9 @@ void Civbuilder::setupData() {
 
     // Clear the vanilla tech trees of all effect commands
     for (int i = 0; i < techTreeIDs.size(); i++) {
-        this->df->Effects[techTreeIDs[i]].EffectCommands.clear();
+        if (techTreeIDs[i] < this->df->Effects.size()) {
+            this->df->Effects[techTreeIDs[i]].EffectCommands.clear();
+        }
     }
 
     // Reorder Elite Konnik EffectCommands to not create weird bug
@@ -1297,8 +1347,8 @@ void Civbuilder::setupData() {
     // Give eco buildings and towers 0 population headroom so it can be increased with bonus
     for (Civ &civ : df->Civs) {
         for (int i = 0; i < ecoBuildings.size(); i++) {
-            // Except folwarks
-            if (ecoBuildings[i] != 1711 && ecoBuildings[i] != 1720 && ecoBuildings[i] != 1734) {
+            // Except folwarks and settlements
+            if (ecoBuildings[i] != 1711 && ecoBuildings[i] != 1720 && ecoBuildings[i] != 1734 && ecoBuildings[i] < UNIT_SETTLEMENT) {
                 civ.Units[ecoBuildings[i]].ResourceStorages[0].Type = 4;
                 civ.Units[ecoBuildings[i]].ResourceStorages[0].Amount = 0;
                 civ.Units[ecoBuildings[i]].ResourceStorages[0].Flag = 4;
@@ -3896,7 +3946,7 @@ void Civbuilder::createCivBonuses() {
     t.RequiredTechs.push_back(102);
     t.RequiredTechCount = 1;
     df->Techs.push_back(t);
-    df->Techs[436].RequiredTechs[1] = (int)(df->Techs.size() - 1);
+    addRequiredTech(df->Techs[436], (int)(df->Techs.size() - 1));
     this->civBonuses[CIV_BONUS_247_PARTHIAN_TACTICS_AVAILABLE_IN_CASTLE_AGE] = {(int)(df->Techs.size() - 1)};
 
     // Castle Age cost -25%
@@ -4108,8 +4158,14 @@ void Civbuilder::createCivBonuses() {
     t.RequiredTechCount = 1;
     t.Civ = 99;
     df->Techs.push_back(t);
-    df->Techs[135].RequiredTechs[5] = (int)(df->Techs.size() - 1);
     techIDs.push_back((int)(df->Techs.size() - 1));
+    // All requirements of the Castle Age are in use, so the monastery shares one with the Shipyard
+    t = Tech();
+    t.Name = "Shipyard or Feudal Monastery built";
+    t.RequiredTechs = {(int16_t)df->Techs[135].RequiredTechs[5], (int16_t)techIDs.back(), -1, -1, -1, -1};
+    t.RequiredTechCount = 1;
+    df->Techs.push_back(t);
+    df->Techs[135].RequiredTechs[5] = (int)(df->Techs.size() - 1);
     this->civBonuses[CIV_BONUS_270_CAN_BUILD_MONASTERY_IN_FEUDAL_AGE_MONKS] = techIDs;
 
     // Scorpions and ballistas produced 50% faster
@@ -4720,7 +4776,7 @@ void Civbuilder::createCivBonuses() {
     t.Name = "Mill requirement";
     t.Civ = 99;
     this->df->Techs.push_back(t);
-    this->df->Techs[216].RequiredTechs[2] = (int)(this->df->Techs.size() - 1);
+    addRequiredTech(this->df->Techs[216], (int)(this->df->Techs.size() - 1));
     techIDs.push_back((int)(this->df->Techs.size() - 1));
 
     this->civBonuses[CIV_BONUS_329_FARMERS_DON_T_REQUIRE_MILLS_TOWN_CENTERS] = techIDs;
@@ -4935,6 +4991,74 @@ void Civbuilder::createCivBonuses() {
 
     // Mounted Trebuchets
     this->civBonuses[CIV_BONUS_361_CAN_TRAIN_MOUNTED_TREBUCHETS] = {TECH_MOUNTED_TREBUCHET_MAKE_AVAIL};
+
+    // The Last Chieftains and The Viking Sagas
+    this->civBonuses[CIV_BONUS_364_ARCHERY_RANGE_UNITS_AND_CHAMPI_1_2_3_MELEE_ARMOR] = {
+        TECH_C_BONUS_ARCH_PLUS_CHAMPI_PLUS_1_ARMOR_AGE2,
+        TECH_C_BONUS_ARCH_PLUS_CHAMPI_PLUS_1_ARMOR_AGE3,
+        TECH_C_BONUS_ARCH_PLUS_CHAMPI_PLUS_1_ARMOR_AGE4
+    };
+    this->civBonuses[CIV_BONUS_365_CARAVAN_AND_GUILDS_FREE] = {TECH_C_BONUS_FREE_CARAVAN_AND_GUILDS};
+    this->civBonuses[CIV_BONUS_366_MONKS_REGAIN_FAITH_50_FASTER] = {TECH_C_BONUS_MONKS_FASTER_FAITH};
+    this->civBonuses[CIV_BONUS_367_SETTLEMENTS_COST_33_AND_HEAL] = {TECH_C_BONUS_CHEAPER_PLUS_HEALING_SETTLEMENT};
+    this->civBonuses[CIV_BONUS_368_FORAGERS_DROP_OFF_25_FOOD] = {TECH_C_BONUS_FORAGER_PRODUCTIVITY};
+    this->civBonuses[CIV_BONUS_369_INFANTRY_SLINGERS_SKIRMISHERS_5_10_15_HP] = {
+        TECH_C_BONUS_SKIRM_SPEAR_PLUS_5_HP_FEUDAL,
+        TECH_C_BONUS_SKIRM_SPEAR_PLUS_5_HP_CASTLE,
+        TECH_C_BONUS_SKIRM_SPEAR_PLUS_5_HP_IMPERIAL
+    };
+    this->civBonuses[CIV_BONUS_370_ENEMY_CASTLES_REVEALED] = {TECH_C_BONUS_REVEAL_CASTLE};
+    this->civBonuses[CIV_BONUS_371_SETTLEMENTS_TRAIN_SPEARMEN_AND_SKIRMISHERS] = {
+        TECH_C_BONUS_SKIRMS_SPEAR_SETTLEMENTS,
+        TECH_C_BONUS_SKIRMS_SPEAR_SETTLEMENTS_FEUDAL,
+        TECH_C_BONUS_SKIRMS_SPEAR_SETTLEMENTS_CASTLE,
+        TECH_C_BONUS_SKIRMS_SPEAR_SETTLEMENTS_IMPERIAL
+    };
+    this->civBonuses[CIV_BONUS_372_START_WITH_25_OF_EACH_RESOURCE] = {
+        TECH_C_BONUS_PLUS_25_EACH_RES,
+        TECH_POST_TC_PLUS_25_EACH_RES
+    };
+    this->civBonuses[CIV_BONUS_373_BARRACKS_AND_ARCHERY_RANGE_UPGRADES_COST_50_FOOD] = {TECH_C_BONUS_BARRACKS_PLUS_RANGE_TECH_DISCOUNT};
+    this->civBonuses[CIV_BONUS_374_VILLAGERS_CAN_GARRISON_IN_SETTLEMENTS] = {TECH_C_BONUS_SETTLEMENT_GARRISON};
+    this->civBonuses[CIV_BONUS_375_FALLEN_UNITS_RETURN_15_OF_THEIR_COST] = {TECH_C_BONUS_UNIT_REFUND};
+    // The Tupi get this as a team bonus, so the civ bonus needs its own effect
+    e.EffectCommands.clear();
+    e.EffectCommands.push_back(createEC(4, -1, 52, 21, 10));
+    e.EffectCommands.push_back(createEC(4, UNIT_CASTLE, -1, 21, 10));
+    e.EffectCommands.push_back(createEC(4, UNIT_KREPOST, -1, 21, 10));
+    this->createCivBonus(CIV_BONUS_376_TOWERS_AND_CASTLES_PROVIDE_10_POPULATION, e, "C-Bonus, Towers and Castles +10 population");
+    this->civBonuses[CIV_BONUS_377_MOUNTED_UNITS_GENERATE_3_GOLD_PER_KILL] = {TECH_C_BONUS_CAVALRY_GOLD};
+    this->civBonuses[CIV_BONUS_378_ADVANCING_TO_THE_NEXT_AGE_COSTS_50_GOLD] = {TECH_C_BONUS_AGE_UP_50_PERCENT_GOLD};
+    this->civBonuses[CIV_BONUS_380_CAN_RECRUIT_BOLAS_RIDERS] = {
+        TECH_BOLAS_RIDER_MAKE_AVAIL,
+        TECH_ELITE_BOLAS_RIDER
+    };
+    this->civBonuses[CIV_BONUS_381_CAN_RECRUIT_TEMPLE_GUARDS] = {
+        TECH_TEMPLE_GUARD_MAKE_AVAIL,
+        TECH_ELITE_TEMPLE_GUARD
+    };
+    this->civBonuses[CIV_BONUS_382_CAN_RECRUIT_IBIRAPEMA_WARRIORS] = {
+        TECH_IBIRAPEMA_WARRIOR_MAKE_AVAIL,
+        TECH_ELITE_IBIRAPEMA_WARRIOR
+    };
+    this->civBonuses[CIV_BONUS_383_DROP_SITES_PROVIDE_35_FOOD_AND_10_STONE] = {TECH_C_BONUS_DROPSITES_PLUS_35_FOOD_PLUS_10_STONE};
+    this->civBonuses[CIV_BONUS_384_FOOT_SOLDIERS_COST_5_PER_TOWN_CENTER_OR_CASTLE] = {TECH_C_BONUS_CASTLE_AND_TC_FOOT_SOLDIERS_DISCOUNT};
+    this->civBonuses[CIV_BONUS_385_TOWERS_AND_CASTLES_FIRE_100_ARROWS_IN_CASTLE_AGE] = {TECH_C_BONUS_TOWERS_AND_CASTLES_X2_ARROWS};
+    this->civBonuses[CIV_BONUS_386_LONGSHIPS_AND_CATAPULT_GALLEONS_20_HP] = {TECH_C_BONUS_LONGSHIPS_AND_CATAPULT_GALLEON_HP};
+    this->civBonuses[CIV_BONUS_387_SHEPHERDING_FISHING_AND_HUNTING_GENERATE_GOLD] = {TECH_C_BONUS_GOLD_FROM_SHEEP_HUNT_FISHING_SHIPS};
+    this->civBonuses[CIV_BONUS_388_BLOODLINES_AND_CARAVAN_EFFECTS_50] = {
+        TECH_C_BONUS_BLOODLINES_MORE_EFFECTIVE,
+        TECH_C_BONUS_CARAVAN_MORE_EFFECTIVE
+    };
+    this->civBonuses[CIV_BONUS_389_VARANGIAN_GUARDS_ATTACK_25_FASTER_AND_GENERATE_GOLD] = {
+        TECH_C_BONUS_VARANGIAN_GUARD_ATTACK_SPEED,
+        TECH_C_BONUS_VARANGIAN_GUARD_GOLD
+    };
+    this->civBonuses[CIV_BONUS_390_LONGSHIPS_AND_CATAPULT_GALLEONS_ATTACK_15_FASTER] = {TECH_C_BONUS_LONGSHIPS_AND_CATAPULT_GALLEON_ATTACK_SPEED};
+    this->civBonuses[CIV_BONUS_391_FISHING_SHIPS_AND_VILLAGERS_DROP_OFF_5_FOOD] = {TECH_C_BONUS_VILLAGERS_FISHING_SHIPS_FOOD};
+    this->civBonuses[CIV_BONUS_392_LOOT_25_OF_DESTROYED_BUILDINGS] = {TECH_C_BONUS_RAZING_BOUNTY};
+    this->civBonuses[CIV_BONUS_393_BARRACKS_AND_SIEGE_WORKSHOP_UPGRADES_COST_66_GOLD] = {TECH_C_BONUS_BARRACKS_SIEGE_WORKSHOP_UPGRADES_CHEAPER_GOLD};
+    this->civBonuses[CIV_BONUS_394_VARANGIAN_GUARDS_AND_LONGSHIPS_MOVE_10_FASTER] = {TECH_C_BONUS_LONGSHIPS_AND_VARANGIAN_GUARD_SPEED};
 
     // Make the trickle bonuses that are a fixed rate work with each other
     // (stone to gold, wood to food and berries to wood are a share of what is gathered, so faster workers are already included)
@@ -5585,6 +5709,24 @@ void Civbuilder::createTeamBonuses() {
 
     // Khitan TB
     this->teamBonuses[79] = 989;
+
+    // Muisca TB
+    this->teamBonuses[80] = 1357;
+
+    // Mapuche TB
+    this->teamBonuses[81] = 1358;
+
+    // Tupi TB (the effect is empty, assignTeamBonuses adds the tech that provides the population)
+    this->teamBonuses[82] = 1359;
+
+    // Saxons TB
+    this->teamBonuses[83] = 1455;
+
+    // Varangians TB
+    this->teamBonuses[84] = 1456;
+
+    // Danes TB
+    this->teamBonuses[85] = 1457;
 }
 
 void Civbuilder::reconfigureEffects() {
@@ -6092,8 +6234,16 @@ void Civbuilder::reconfigureEffects() {
     this->df->Effects[1011].EffectCommands.push_back(createEC(103, 786, -1, 2, 0.8));
 
     // Make effects that apply to one unique unit apply to all unique units
-    this->df->Effects[493].EffectCommands.clear();
+    vector<EffectCommand> &logistica = this->df->Effects[493].EffectCommands;
+    logistica.erase(remove_if(logistica.begin(), logistica.end(),
+                              [](const EffectCommand &ec) { return ec.A != UNIT_VARANGIAN_GUARD && ec.A != UNIT_ELITE_VARANGIAN_GUARD; }),
+                    logistica.end());
     this->df->Effects[571].EffectCommands.clear();
+    // Butalmapu is a script function that only knows the unique units of the vanilla civs
+    const bool hasButalmapu = this->impUniqueTechIDs.count(59);
+    if (hasButalmapu) {
+        this->df->Effects[1380].EffectCommands.clear();
+    }
     for (int i = 0; i < this->unitClasses["unique"].size(); i++) {
         // Pavise
         this->df->Effects[549].EffectCommands.push_back(createEC(4, this->unitClasses["unique"][i], -1, 8, amountTypetoD(1, 3)));
@@ -6134,6 +6284,10 @@ void Civbuilder::reconfigureEffects() {
 
         // Paiks
         this->df->Effects[852].EffectCommands.push_back(createEC(5, this->unitClasses["unique"][i], -1, 10, 0.833333));
+        // Butalmapu
+        if (hasButalmapu) {
+            this->df->Effects[1380].EffectCommands.push_back(createEC(15, this->unitClasses["unique"][i], -1, 100, 0.85));
+        }
     }
     // Coiled Serpent Array
     this->df->Effects[1070].EffectCommands.clear();
@@ -6539,6 +6693,10 @@ void Civbuilder::assignBasicTechs() {
 
         // Default: scout start
         this->df->Civs[getCivID(i)].Resources[263] = 448;
+        // Champi start
+        if (this->config["techtree"][i].size() > CHAMPI_SCOUT_INDEX && this->config["techtree"][i][CHAMPI_SCOUT_INDEX] == 1) {
+            this->df->Civs[getCivID(i)].Resources[263] = UNIT_CHAMPI_SCOUT;
+        }
         // Eagle start
         for (int j = 0; j < this->config["techtree"][i].size(); j++) {
             if (this->config["techtree"][i][j] == 1 && j == 12) {
@@ -6743,6 +6901,7 @@ void Civbuilder::assignUniqueTechs() {
 
 void Civbuilder::assignCivBonuses() {
     for (int i = 0; i < this->config["civ_bonus"].size(); i++) {
+        bool hasSettlements = false;
         for (int j = 0; j < this->config["civ_bonus"][i].size(); j++) {
             int civBonusIndex = -1;
             int civBonusCopies = -1;
@@ -6838,6 +6997,22 @@ void Civbuilder::assignCivBonuses() {
 
                     break;
                 }
+                // Bonuses for Settlements also make them available
+                case CIV_BONUS_367_SETTLEMENTS_COST_33_AND_HEAL:
+                case CIV_BONUS_371_SETTLEMENTS_TRAIN_SPEARMEN_AND_SKIRMISHERS:
+                case CIV_BONUS_374_VILLAGERS_CAN_GARRISON_IN_SETTLEMENTS:
+                case CIV_BONUS_379_SETTLEMENTS_REPLACE_MILLS_LUMBER_AND_MINING_CAMPS: {
+                    if (hasSettlements) {
+                        break;
+                    }
+                    hasSettlements = true;
+                    vector<EffectCommand> &techTree = this->df->Effects[techTreeIDs[i]].EffectCommands;
+                    techTree.push_back(createEC(8, TECH_SETTLEMENT_MAKE_AVAIL, 12, -1, 1));
+                    for (int camp : {UNIT_MILL, UNIT_LUMBER_CAMP, UNIT_MINING_CAMP}) {
+                        techTree.push_back(createEC(2, camp, 0, -1, 0));
+                    }
+                    break;
+                }
                 // Wonder provides +50 bonus pop
                 case 140: {
                     // Use the "ore storage" resource to cap at 1 wonder
@@ -6926,6 +7101,10 @@ void Civbuilder::assignTeamBonuses() {
             switch (teamBonusIndex) {
                 case 30: {
                     allocateTech(this->df, 721, getCivID(i));
+                    break;
+                }
+                case 82: {
+                    allocateTech(this->df, TECH_TUPI_TEAM_BONUS, getCivID(i));
                     break;
                 }
                 case 68: {

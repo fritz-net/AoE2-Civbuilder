@@ -94,15 +94,15 @@ function handleOverlaySelect(index: number) {
 
 function next() {
   if (props.disabled) return
-  // Architecture is 1-indexed, cycles through 1-11
-  const newValue = ((props.modelValue % 11) + 1)
+  // Architecture is 1-indexed, cycles through all
+  const newValue = ((props.modelValue % architectures.length) + 1)
   emit('update:modelValue', newValue)
 }
 
 function previous() {
   if (props.disabled) return
-  // Architecture is 1-indexed, cycles through 1-11
-  const newValue = ((props.modelValue - 2 + 11) % 11) + 1
+  // Architecture is 1-indexed, cycles through all
+  const newValue = ((props.modelValue - 2 + architectures.length) % architectures.length) + 1
   emit('update:modelValue', newValue)
 }
 

@@ -1,10 +1,10 @@
 const hostname = "https://krakenmeister.com";
 const route = "/civbuilder";
 
-const num_cards = [364, 88, 60, 59, 80];
-const max_sizes = [364, 1, 1, 1, 80];
+const num_cards = [395, 97, 68, 65, 86];
+const max_sizes = [395, 1, 1, 1, 86];
 
-const numCivs = 50;
+const numCivs = 56;
 
 const rarities = ["common", "uncommon", "rare", "epic", "legendary"];
 const rarityTexts = ["Ordinary", "Distinguished", "Superior", "Epic", "Legendary"];
@@ -68,6 +68,15 @@ const civNames = [
 	"Wei",
 	"Jurchens",
 	"Khitans",
+	"Macedonians",
+	"Thracians",
+	"Puru",
+	"Muisca",
+	"Mapuche",
+	"Tupi",
+	"Saxons",
+	"Varangians",
+	"Danes",
 ];
 
 const classToName = {
@@ -154,7 +163,7 @@ const card_descriptions = [
 		["Ranged Soldiers and Infantry cost -50% wood, Warships cost -20% wood", 2, -18, 0],
 		["Archer armor upgrades free", 1, -18, 0],
 		["Can train Turtle Ships in docks", 0, -18, 0],
-		["Can recruit Longboats from docks", 2, -11, 0],
+		["Can recruit Longships from docks", 2, -11, 0],
 		["Gunpowder units cost -20%", 2, -19, 0],
 		["Can upgrade Heavy Camel Riders to Imperial Camel Riders", 2, -20, 0],
 		["Fishermen work 10% faster", 0, 1, 0],
@@ -467,6 +476,37 @@ const card_descriptions = [
 		["Can train Mounted Trebuchets", 2, -53, 0],
 		["Dragon Ships replace Fast Fire Ships", 2, -6, 0],
 		["Can upgrade Paladins to Imperial Paladins", 2, 1, 0],
+		["Archery Range units and Champi Warriors +1/2/3 melee armor in Feudal/Castle/Imperial Age", 3, -57, 0],
+		["Caravan and Guilds free", 0, -57, 0],
+		["Monks regain faith +50% faster", 0, -57, 0],
+		["Settlements replace Mills, Lumber and Mining Camps; cost -33% and heal nearby units", 2, -57, 0],
+		["Foragers drop off +25% food", 1, -58, 0],
+		["Infantry, Slingers and Skirmishers +5/10/15 HP in Feudal/Castle/Imperial Age", 2, -58, 0],
+		["Enemy Castles are revealed on the map", 0, -58, 0],
+		["Settlements replace Mills, Lumber and Mining Camps; can train Spearman-line and Skirmishers", 1, -58, 0],
+		["Start with +25 of each resource", 0, -59, 0],
+		["Archery Range and Barracks upgrades cost -50% food", 1, -59, 0],
+		["Settlements replace Mills, Lumber and Mining Camps; Villagers can garrison inside", 0, -59, 0],
+		["Fallen units return 15% of their cost", 3, -59, 0],
+		["Towers and Castles provide +10 population space", 1, -59, 0],
+		["Mounted units generate +3 gold when defeating military units", 2, -58, 0],
+		["Advancing to the next Age costs -50% gold", 3, -57, 0],
+		["Settlements replace Mills, Lumber Camps and Mining Camps", 1, -57, 0],
+		["Can recruit Bolas Riders at the Archery Range", 3, -58, 0],
+		["Can recruit Temple Guards at the Barracks and Monastery", 3, -57, 0],
+		["Can recruit Ibirapema Warriors at the Barracks", 3, -59, 0],
+		["Mills, Lumber and Mining Camps provide +35 food and +10 stone when built", 2, -60, 0],
+		["Foot Soldiers cost -5% per Town Center or Castle controlled (maximum -20%)", 3, -60, 0],
+		["Towers and Castles fire +100% base arrows starting in Castle Age", 2, -60, 0],
+		["Longships and Catapult Galleons +20% HP", 1, -60, 0],
+		["Shepherding, fishing and hunting also generate gold", 2, -61, 0],
+		["Bloodlines and Caravan effects +50%", 1, -61, 0],
+		["Varangian Guards attack +25% faster and generate +50% gold", 2, -61, 0],
+		["Longships and Catapult Galleons attack +15% faster", 1, -61, 0],
+		["Fishing Ships and Villagers drop off +5% food", 1, -62, 0],
+		["Loot 25% of the resource cost of each destroyed building", 2, -62, 0],
+		["Barracks and Siege Workshop upgrades cost -66% gold", 2, -62, 0],
+		["Varangian Guards and Longships move +10% faster", 1, -62, 0],
 	],
 
 	[
@@ -521,7 +561,7 @@ const card_descriptions = [
 		["Amazon Warriors", 0, 1, 0],
 		["Amazon Archers", 1, 1, 0],
 		["Iroquois Warriors", 1, 1, 0],
-		["Varangian Guards", 0, 1, 0],
+		["Hetaireia", 0, 1, 0],
 		["Gendarmes", 1, 1, 0],
 		["Cuahchiqueh", 0, 1, 0],
 		["Ritterbruder", 1, 1, 0],
@@ -558,6 +598,15 @@ const card_descriptions = [
 		["Tiger Cavalry", 2, -51, 0],
 		["Iron Pagoda", 3, -52, 0],
 		["Liao Dao", 2, -53, 0],
+		["Konas", 3, -58, 0],
+		["Bolas Riders (Archery Range)", 3, -58, 0],
+		["Blackwood Archers", 2, -59, 0],
+		["Ibirapema Warriors (Barracks)", 2, -59, 0],
+		["Guecha Warriors", 2, -57, 0],
+		["Temple Guards (Barracks and Monastery)", 3, -57, 0],
+		["Hearth Troops", 2, -60, 0],
+		["Jarls", 3, -61, 0],
+		["Jomsvikings", 3, -62, 0],
 	],
 
 	[
@@ -621,6 +670,14 @@ const card_descriptions = [
 		["Tuntian (Soldiers passively produce food) [250F 300G]", 2, -51, 0],
 		["Fortified Bastions (Fortifications regenerate 500 HP per minute) [350F 250W]", 1, -52, 0],
 		["Lamellar Armor (Infantry and Skirmishers reflect 25% melee damage back to the attacker) [450F 300G]", 3, -53, 0],
+		["Malon (Bolas Riders, Slingers and Skirmishers deal pass through damage) [300F 350G]", 2, -58, 0],
+		["Caciques (Champi Warriors and Slingers attack +25% faster) [400F 200G]", 1, -59, 0],
+		["Herbalism (Archer-line and Champi Warriors move +15% faster) [300F 350G]", 3, -57, 0],
+		["Circumnavigation (Reveals the map; Ships train 33% faster) [250F 150W]", 1, -24, 0],
+		["Ordonnance Companies (Mounted Crossbowmen cost -40% gold) [400F 250G]", 1, -2, 0],
+		["Clerical Recruitment (Monks +1 conversion range; train +33% faster) [350F 200G]", 1, -60, 0],
+		["Vendel Legacy (Knight-line deals trample damage) [500F 300G]", 3, -61, 0],
+		["Hamask (Infantry deal more damage as they lose HP) [250F 450G]", 2, -62, 0],
 	],
 
 	[
@@ -683,6 +740,12 @@ const card_descriptions = [
 		["Ming Guang Armor (Mounted units +4 melee armor) [600F 450G]", 4, -51, 0],
 		["Thunderclap Bombs (Rocket Carts, Grenadiers, and Lou Chuans detonate when defeated; projectiles produce additional explosions) [900F 600G]", 2, -52, 0],
 		["Ordo Cavalry (Cavalry regenerates HP in combat) [600F 300G]", 2, -53, 0],
+		["Butalmapu (Team: Castle Unique Units and Bolas Riders cost -15%) [500F 450G]", 2, -58, 0],
+		["Curare (Foot Archers and Fortifications deal poison damage) [650F 600G]", 3, -59, 0],
+		["Huaracas (Slingers +1 range; train +50% faster) [450W 350G]", 1, -57, 0],
+		["Shield Wall (Infantry gain additional armor when massed) [525F 475G]", 3, -60, 0],
+		["Gothikon (Varangian Guards throw axes periodically) [475F 400G]", 2, -61, 0],
+		["Northmen's Fury (Mangonel-line and Catapult Galleons +1 range; Siege Weapons and Siege Warships +40% attack vs buildings) [950W 900G]", 3, -62, 0],
 	],
 
 	[
@@ -766,6 +829,12 @@ const card_descriptions = [
 		["Cavalry +2 attack vs. siege weapons", 2, -51, 0],
 		["Gunpowder units +2 LOS", 0, -52, 0],
 		["Infantry +2 attack vs. Ranged Soldiers", 1, -53, 0],
+		["Natural gold sources last +15% longer", 2, -57, 0],
+		["Spearman-line and Skirmishers +2 line of sight", 0, -58, 0],
+		["Towers and Castles provide +10 population space", 1, -59, 0],
+		["Repairers work +25% faster", 0, -60, 0],
+		["Knight-line +1 attack vs. Infantry", 1, -61, 0],
+		["Siege Weapons +2 line of sight", 0, -62, 0],
 	],
 ];
 
@@ -908,7 +977,7 @@ const colours = [
 const categories = ["Color 1", "Color 2", "Color 3", "Color 4", "Color 5", "Division", "Overlay", "Symbol"];
 const palette_sizes = [15, 15, 15, 15, 15, 12, 12, 84];
 
-const architectures = ["Central European", "Western European", "East Asian", "Middle Eastern", "Mesoamerican", "Mediterranean", "Indian", "Eastern European", "African", "Southeast Asian", "Central Asian"];
+const architectures = ["Central European", "Western European", "East Asian", "Middle Eastern", "Mesoamerican", "Mediterranean", "Indian", "Eastern European", "African", "Southeast Asian", "Central Asian", "South American", "Nordic"];
 const languages = [
 	"British Language",
 	"French Language",
@@ -1005,6 +1074,12 @@ const wonders = [
 	"Songyue Pagoda (Wei)",
 	"Yinshan Pagoda Forest (Jurchens)",
 	"Pagoda of Fogong Temple (Khitans)",
+	"Temple of the Sun of Sugamuxi (Muisca)",
+	"Mapuche Wonder",
+	"Tupi Wonder",
+	"Turriform Church (Saxons)",
+	"Ship Burial (Varangians)",
+	"Yggdrasil (Danes)",
 ];
 const castles = [
 	"British Castle",
@@ -1057,6 +1132,12 @@ const castles = [
 	"Wei Castle",
 	"Jurchen Castle",
 	"Khitan Castle",
+	"Muisca Castle",
+	"Mapuche Castle",
+	"Tupi Castle",
+	"Saxon Castle",
+	"Varangian Castle",
+	"Danish Castle",
 ];
 
 function getCookie(name) {
@@ -1639,6 +1720,20 @@ const treeMap = [
 	[0, 1948],
 ];
 
+// Units and techs of later DLCs. They have their own section at the end of a link, so that older links stay valid
+const extraTreeMap = [
+	[0, 2588],
+	[0, 2550],
+	[0, 2552],
+	[0, 2554],
+	[0, 2633],
+	[0, 2700],
+	[0, 2701],
+	[0, 2703],
+	[0, 2704],
+	[2, 1452],
+];
+
 function zeroFill(string, size) {
 	let num = string;
 	while (num.length < size) {
@@ -1746,6 +1841,10 @@ function encryptJson(civ) {
 			path += ";";
 		}
 	}
+	const extraNodes = extraTreeMap.map(([type, id]) => (civ.tree[type].includes(id) ? "1" : "0")).join("");
+	if (extraNodes.includes("1")) {
+		path += "!" + binaryToAscii(extraNodes.padEnd(Math.ceil(extraNodes.length / 6) * 6, "0"));
+	}
 	path = path.replaceAll(String.fromCharCode(92), "-");
 
 	return path;
@@ -1811,6 +1910,17 @@ function decryptPath(path) {
 
 	civ.castle = parseInt(asciiToBinary(path.substring(readIndex, readIndex + castleLength)), 2);
 	readIndex += castleLength;
+
+	const extraIndex = path.indexOf("!", readIndex + 1);
+	if (extraIndex != -1) {
+		const extraNodes = asciiToBinary(path.substring(extraIndex + 1));
+		extraTreeMap.forEach(([type, id], i) => {
+			if (extraNodes[i] == "1") {
+				civ.tree[type].push(id);
+			}
+		});
+		path = path.substring(0, extraIndex);
+	}
 
 	civ.bonuses = [[], [], [], [], []];
 	let cardType = 0;
@@ -3845,6 +3955,231 @@ const unitStats = [
 		reload: [2.4],
 		speed: [1],
 		special: "Attacks wound enemies, dealing damage over time",
+	},
+	{
+		armors: {
+			basic: [0, 3],
+			elite: [0, 5],
+		},
+		attacks: {
+			basic: [
+				[4, 9],
+				[23, 5],
+			],
+			elite: [
+				[4, 11],
+				[23, 5],
+			],
+		},
+		cost: [65, 0, 0, 40],
+		hp: [125, 145],
+		range: [0],
+		reload: [2],
+		speed: [1.55],
+		special: "Deals more damage to injured units",
+	},
+	{
+		armors: {
+			basic: [0, 1],
+			elite: [0, 2],
+		},
+		attacks: {
+			basic: [
+				[3, 5],
+				[17, 2],
+				[8, 2],
+				[30, 2],
+			],
+			elite: [
+				[3, 6],
+				[17, 2],
+				[8, 3],
+				[30, 3],
+			],
+		},
+		cost: [0, 50, 0, 55],
+		hp: [55, 65],
+		range: [4, 5],
+		reload: [2],
+		speed: [1.45, 1.5],
+		special: "Charged attack slows down enemies",
+	},
+	{
+		armors: {
+			basic: [0, 0],
+			elite: [0, 0],
+		},
+		attacks: {
+			basic: [
+				[27, 2],
+				[3, 4],
+			],
+			elite: [
+				[27, 2],
+				[3, 4],
+			],
+		},
+		cost: [0, 40, 0, 45],
+		hp: [20, 25],
+		range: [5],
+		reload: [1.5],
+		speed: [1.1],
+		special: "Trained in pairs; takes half a population space",
+	},
+	{
+		armors: {
+			basic: [2, 1],
+			elite: [2, 1],
+		},
+		attacks: {
+			basic: [
+				[4, 8],
+				[29, 2],
+				[21, 1],
+			],
+			elite: [
+				[4, 11],
+				[29, 3],
+				[21, 2],
+			],
+		},
+		cost: [30, 0, 0, 60],
+		hp: [80, 90],
+		range: [0],
+		reload: [2],
+		speed: [1],
+		special: "Attacks damage all units in front",
+	},
+	{
+		armors: {
+			basic: [0, 3],
+			elite: [0, 5],
+		},
+		attacks: {
+			basic: [
+				[28, 2],
+				[27, 2],
+				[15, 3],
+				[3, 6],
+			],
+			elite: [
+				[28, 2],
+				[27, 2],
+				[15, 4],
+				[3, 8],
+			],
+		},
+		cost: [0, 50, 0, 60],
+		hp: [55, 60],
+		range: [3, 4],
+		reload: [3],
+		speed: [1.15],
+		special: "Regenerates HP when a nearby Guecha Warrior is defeated",
+	},
+	{
+		armors: {
+			basic: [1, 1],
+			elite: [2, 2],
+		},
+		attacks: {
+			basic: [
+				[4, 11],
+				[8, 5],
+				[30, 4],
+				[5, 5],
+				[16, 4],
+			],
+			elite: [
+				[4, 14],
+				[8, 8],
+				[30, 6],
+				[5, 8],
+				[16, 6],
+				[21, 2],
+			],
+		},
+		cost: [70, 0, 0, 45],
+		hp: [100, 115],
+		range: [0],
+		reload: [2],
+		speed: [0.95],
+		special: "Attacks faster the longer it stays in combat",
+	},
+	{
+		armors: {
+			basic: [1, 4],
+			elite: [1, 4],
+		},
+		attacks: {
+			basic: [
+				[29, 1],
+				[21, 1],
+				[4, 9],
+			],
+			elite: [
+				[29, 1],
+				[21, 2],
+				[4, 12],
+			],
+		},
+		cost: [0, 80, 0, 35],
+		hp: [75, 85],
+		range: [0],
+		reload: [2],
+		speed: [0.9],
+		special: "Throws a javelin before melee combat",
+	},
+	{
+		armors: {
+			basic: [2, 1],
+			elite: [2, 1],
+		},
+		attacks: {
+			basic: [
+				[4, 9],
+				[1, 3],
+			],
+			elite: [
+				[4, 10],
+				[1, 4],
+			],
+		},
+		cost: [75, 0, 0, 55],
+		hp: [65, 75],
+		range: [4, 5],
+		reload: [2],
+		speed: [1.35],
+		special: "Attacks at range with melee damage",
+	},
+	{
+		armors: {
+			basic: [2, 2],
+			elite: [2, 2],
+		},
+		attacks: {
+			basic: [
+				[4, 8],
+				[8, 10],
+				[30, 8],
+				[5, 10],
+				[21, 6],
+				[29, 2],
+			],
+			elite: [
+				[4, 9],
+				[8, 15],
+				[30, 12],
+				[5, 15],
+				[21, 9],
+				[29, 2],
+			],
+		},
+		cost: [65, 0, 0, 15],
+		hp: [70, 75],
+		range: [0],
+		reload: [1.8],
+		speed: [0.96],
+		special: "Throws torches at buildings and ships",
 	},
 ];
 

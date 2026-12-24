@@ -374,7 +374,7 @@ function renderFlagTech(draft) {
 		iconback.className = "backbutton";
 		iconback.innerHTML = "<";
 		iconback.onclick = function () {
-			architecture = ((architecture - 1 + 10) % 11) + 1;
+			architecture = ((architecture - 1 + architectures.length - 1) % architectures.length) + 1;
 			document.getElementById("architectureicon").src = `../img/architectures/tc_${architecture}.png`;
 			document.getElementById("architecturetext").innerHTML = `${architectures[architecture - 1]}`;
 		};
@@ -383,7 +383,7 @@ function renderFlagTech(draft) {
 		iconforward.className = "forwardbutton";
 		iconforward.innerHTML = ">";
 		iconforward.onclick = function () {
-			architecture = ((architecture - 1 + 1) % 11) + 1;
+			architecture = ((architecture - 1 + 1) % architectures.length) + 1;
 			document.getElementById("architectureicon").src = `../img/architectures/tc_${architecture}.png`;
 			document.getElementById("architecturetext").innerHTML = `${architectures[architecture - 1]}`;
 		};

@@ -53,3 +53,13 @@ On VER 8.8 DATs these discounts skipped the techs that come with the game, becau
 - elite unique unit upgrades that get duplicated for a civ
 
 Created civs with these bonuses are therefore stronger than in mods made before this change.
+
+## The Last Chieftains and The Viking Sagas
+
+Units, techs and bonuses of Muisca, Mapuche, Tupi, Saxons, Varangians and Danes.
+
+- Older DATs don't have these IDs. `removeMissingContent()` in `modding/civbuilder.cpp` leaves out what is missing.
+- Settlements replace Mills, Lumber Camps and Mining Camps. Bonuses 367, 371 and 374 change the Settlement and also give it, bonus 379 only gives it.
+- With Settlements and Pastures together, the Pasture techs stay at the Mill.
+- The Hulk line and the new Dock techs of the naval rework have no switches on the website, so every civ gets them.
+- The six civs use the nearest existing voices.

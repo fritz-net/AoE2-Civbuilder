@@ -87,6 +87,7 @@ class Civbuilder {
     void setUnitStrings(Unit &unit, int nameStringID);
     void setTechStrings(Tech &tech, int nameStringID);
 
+    void removeMissingContent();
     void restoreUniqueTechRequirements();
 
    public:

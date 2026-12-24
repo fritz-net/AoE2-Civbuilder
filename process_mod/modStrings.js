@@ -60,7 +60,7 @@ const uniqueNames = [
 	"Amazon Warriors",
 	"Amazon Archers",
 	"Iroquois Warriors",
-	"Varangian Guards",
+	"Hetaireia",
 	"Gendarme",
 	"Cuahchiqueh",
 	"Ritterbruder",
@@ -97,6 +97,15 @@ const uniqueNames = [
 	"Tiger Cavalry",
 	"Iron Pagoda",
 	"Liao Dao",
+	"Konas",
+	"Bolas Riders",
+	"Blackwood Archers",
+	"Ibirapema Warriors",
+	"Guecha Warriors",
+	"Temple Guards",
+	"Hearth Troops",
+	"Jarls",
+	"Jomsvikings",
 ];
 
 const civBonusStrings = [
@@ -151,7 +160,7 @@ const civBonusStrings = [
 	"Ranged Soldiers and Infantry cost -50% wood, Warships cost -20% wood",
 	"Archer armor upgrades free",
 	"Can train Turtle Ships in docks",
-	"Can recruit Longboats from docks",
+	"Can recruit Longships from docks",
 	"Gunpowder units cost -20%",
 	"Can upgrade Heavy Camel Riders to Imperial Camel Riders",
 	"Fishermen work 10% faster",
@@ -464,6 +473,37 @@ const civBonusStrings = [
 	"Can train Mounted Trebuchets",
 	"Dragon Ships replace Fast Fire Ships",
 	"Can upgrade Paladins to Imperial Paladins",
+	"Archery Range units and Champi Warriors +1/2/3 melee armor in Feudal/Castle/Imperial Age",
+	"Caravan and Guilds free",
+	"Monks regain faith +50% faster",
+	"Settlements replace Mills, Lumber and Mining Camps; cost -33% and heal nearby units",
+	"Foragers drop off +25% food",
+	"Infantry, Slingers and Skirmishers +5/10/15 HP in Feudal/Castle/Imperial Age",
+	"Enemy Castles are revealed on the map",
+	"Settlements replace Mills, Lumber and Mining Camps; can train Spearman-line and Skirmishers",
+	"Start with +25 of each resource",
+	"Archery Range and Barracks upgrades cost -50% food",
+	"Settlements replace Mills, Lumber and Mining Camps; Villagers can garrison inside",
+	"Fallen units return 15% of their cost",
+	"Towers and Castles provide +10 population space",
+	"Mounted units generate +3 gold when defeating military units",
+	"Advancing to the next Age costs -50% gold",
+	"Settlements replace Mills, Lumber Camps and Mining Camps",
+	"Can recruit Bolas Riders at the Archery Range",
+	"Can recruit Temple Guards at the Barracks and Monastery",
+	"Can recruit Ibirapema Warriors at the Barracks",
+	"Mills, Lumber and Mining Camps provide +35 food and +10 stone when built",
+	"Foot Soldiers cost -5% per Town Center or Castle controlled (maximum -20%)",
+	"Towers and Castles fire +100% base arrows starting in Castle Age",
+	"Longships and Catapult Galleons +20% HP",
+	"Shepherding, fishing and hunting also generate gold",
+	"Bloodlines and Caravan effects +50%",
+	"Varangian Guards attack +25% faster and generate +50% gold",
+	"Longships and Catapult Galleons attack +15% faster",
+	"Fishing Ships and Villagers drop off +5% food",
+	"Loot 25% of the resource cost of each destroyed building",
+	"Barracks and Siege Workshop upgrades cost -66% gold",
+	"Varangian Guards and Longships move +10% faster",
 ];
 
 var uniqueCastleStrings = [
@@ -527,6 +567,14 @@ var uniqueCastleStrings = [
 	"Tuntian (Soldiers passively produce food)",
 	"Fortified Bastions (Fortifications regenerate 500 HP per minute)",
 	"Lamellar Armor (Infantry and Skirmishers reflect 25% melee damage back to the attacker)",
+	"Malon (Bolas Riders, Slingers and Skirmishers deal pass through damage)",
+	"Caciques (Champi Warriors and Slingers attack +25% faster)",
+	"Herbalism (Archer-line and Champi Warriors move +15% faster)",
+	"Circumnavigation (Reveals the map; Ships train 33% faster)",
+	"Ordonnance Companies (Mounted Crossbowmen cost -40% gold)",
+	"Clerical Recruitment (Monks +1 conversion range; train +33% faster)",
+	"Vendel Legacy (Knight-line deals trample damage)",
+	"Hamask (Infantry deal more damage as they lose HP)",
 ];
 
 var uniqueImpStrings = [
@@ -589,6 +637,12 @@ var uniqueImpStrings = [
 	"Ming Guang Armor (Mounted units +4 melee armor)",
 	"Thunderclap Bombs (Rocket Carts, Grenadiers, and Lou Chuans detonate when defeated; projectiles produce additional explosions)",
 	"Ordo Cavalry (Cavalry regenerates HP in combat)",
+	"Butalmapu (Team: Castle Unique Units and Bolas Riders cost -15%)",
+	"Curare (Foot Archers and Fortifications deal poison damage)",
+	"Huaracas (Slingers +1 range; train +50% faster)",
+	"Shield Wall (Infantry gain additional armor when massed)",
+	"Gothikon (Varangian Guards throw axes periodically)",
+	"Northmen's Fury (Mangonel-line and Catapult Galleons +1 range; Siege Weapons and Siege Warships +40% attack vs buildings)",
 ];
 
 const teamBonusStrings = [
@@ -672,6 +726,12 @@ const teamBonusStrings = [
 	"Cavalry +2 attack vs. siege weapons",
 	"Gunpowder units +2 LOS",
 	"Infantry +2 attack vs. Ranged Soldiers",
+	"Natural gold sources last +15% longer",
+	"Spearman-line and Skirmishers +2 line of sight",
+	"Towers and Castles provide +10 population space",
+	"Repairers work +25% faster",
+	"Knight-line +1 attack vs. Infantry",
+	"Siege Weapons +2 line of sight",
 ];
 
 function getCivType(techtree) {
@@ -738,7 +798,7 @@ function getCivType(techtree) {
 }
 
 // Has to match getCustomUnitStringID in modding/helpers.cpp, which explains the IDs
-const customUnitStringIDs = [[44008, 44029], [44108, 44126], [44208, 44231], [44308, 44317], [44408, 44418], [44508, 44519], [44708, 44727], [44808, 44829], [44908, 44926]].flatMap(([first, last]) =>
+const customUnitStringIDs = [[44008, 44029], [44108, 44126], [44208, 44231], [44308, 44317], [44408, 44418], [44508, 44519], [44708, 44727], [44808, 44829], [44908, 44926], [44608, 44616]].flatMap(([first, last]) =>
 	Array.from({ length: last - first + 1 }, (_, i) => first + i)
 );
 
@@ -1024,15 +1084,15 @@ function interperateLanguage(json_path, txt_path) {
 	stringStream.write('203201 "Elite Iroquois Warrior"\n');
 	stringStream.write('204201 "Upgrade to Elite Iroquois Warrior"\n');
 	stringStream.write('224201 "Upgrade to <b>Elite Iroquois Warrior<b> (<cost>) \\nUpgrades your Iroquois Warriors to Iroquois Warriors, significantly increasing their offensive prowess."\n');
-	stringStream.write('203202 "Varangian Guard"\n');
-	stringStream.write('204202 "Create Varangian Guard"\n');
-	stringStream.write('224202 "Create <b>Varangian Guard<b> (<cost>) \\nHighly armored cavalry unit. Strong vs. archers. Weak vs. infantry and monks. <i> Upgrades: attack, armor (Blacksmith); speed, hit points (Stable); creation speed (Castle); more resistant to Monks (Monastery).<i>\\n <hp> <attack> <armor> <piercearmor> <range>"\n');
-	stringStream.write('203251 "Elite Varangian Guard"\n');
-	stringStream.write('204251 "Create Elite Varangian Guard"\n');
-	stringStream.write('224251 "Create <b>Elite Varangian Guard<b> (<cost>) \\nHighly armored cavalry unit. Strong vs. archers. Weak vs. infantry and monks. <i> Upgrades: attack, armor (Blacksmith); speed, hit points (Stable); creation speed (Castle); more resistant to Monks (Monastery).<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');
-	stringStream.write('203252 "Elite Varangian Guard"\n');
-	stringStream.write('204252 "Upgrade to Elite Varangian Guard"\n');
-	stringStream.write('224252 "Upgrade to <b>Elite Varangian Guard<b> (<cost>) \\nUpgrades your Varangian Guard to Elite Varangian Guard, equipping them with armor capable of withstanding a hail of fire."\n');
+	stringStream.write('203202 "Hetaireia"\n');
+	stringStream.write('204202 "Create Hetaireia"\n');
+	stringStream.write('224202 "Create <b>Hetaireia<b> (<cost>) \\nHighly armored cavalry unit. Strong vs. archers. Weak vs. infantry and monks. <i> Upgrades: attack, armor (Blacksmith); speed, hit points (Stable); creation speed (Castle); more resistant to Monks (Monastery).<i>\\n <hp> <attack> <armor> <piercearmor> <range>"\n');
+	stringStream.write('203251 "Elite Hetaireia"\n');
+	stringStream.write('204251 "Create Elite Hetaireia"\n');
+	stringStream.write('224251 "Create <b>Elite Hetaireia<b> (<cost>) \\nHighly armored cavalry unit. Strong vs. archers. Weak vs. infantry and monks. <i> Upgrades: attack, armor (Blacksmith); speed, hit points (Stable); creation speed (Castle); more resistant to Monks (Monastery).<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');
+	stringStream.write('203252 "Elite Hetaireia"\n');
+	stringStream.write('204252 "Upgrade to Elite Hetaireia"\n');
+	stringStream.write('224252 "Upgrade to <b>Elite Hetaireia<b> (<cost>) \\nUpgrades your Hetaireia to Elite Hetaireia, equipping them with armor capable of withstanding a hail of fire."\n');
 	stringStream.write('203253 "Gendarme"\n');
 	stringStream.write('204253 "Create Gendarme"\n');
 	stringStream.write('224253 "Create <b>Gendarme<b> (<cost>) \\nHighly armored cavalry unit. Strong vs. infantry and archers. Weak vs. siege and monks. <i> Upgrades: attack, armor (Blacksmith); speed, hit points (Stable); creation speed (Castle); resistant to Monks (Monastery).<i>\\n <hp> <attack> <armor> <piercearmor> <range>"\n');

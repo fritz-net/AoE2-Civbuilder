@@ -201,7 +201,7 @@ test.describe('Architecture Selector - Dropdown', () => {
     await expect(architectureDropdown).toBeVisible();
   });
 
-  test('should have all 11 architecture options', async ({ page }) => {
+  test('should have all 13 architecture options', async ({ page }) => {
     const buildPage = new BuildPage(page);
     await buildPage.navigateAndWaitForFlagCreator();
     
@@ -210,7 +210,7 @@ test.describe('Architecture Selector - Dropdown', () => {
     
     // Get all options
     const options = dropdown.locator('option');
-    await expect(options).toHaveCount(11);
+    await expect(options).toHaveCount(13);
     
     // Verify some architecture names
     await expect(options.nth(0)).toHaveText('Central European');

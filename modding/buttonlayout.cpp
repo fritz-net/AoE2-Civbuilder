@@ -343,7 +343,8 @@ void ButtonLayout::findItems() {
         const Tech &tech = this->df->Techs[techID];
         for (const ResearchLocation &location : tech.ResearchLocations) {
             auto found = this->buildings.find(location.LocationID);
-            if (found == this->buildings.end() || location.ButtonID == 0) {
+            // Free techs without a research time are never shown (e.g. the one that makes the Champi Scout available)
+            if (found == this->buildings.end() || location.ButtonID == 0 || (location.QueueTime == 0 && !hasCost(tech))) {
                 continue;
             }
             vector<Item> &items = found->second.items;

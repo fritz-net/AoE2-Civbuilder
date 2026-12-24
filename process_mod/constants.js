@@ -1,18 +1,19 @@
 const numBonuses = [
-	364, //Civ bonuses
-	88, //Unique units
-	60, //Castle techs
-	59, //Imp techs
-	80, //Team bonuses
+	395, //Civ bonuses
+	97, //Unique units
+	68, //Castle techs
+	65, //Imp techs
+	86, //Team bonuses
 ];
 
-const numCivs = 50;
+const numCivs = 56;
+const numLanguages = 43; // folders in public/vanillaFiles/voiceFiles
 
-const numBasicTechs = 169;
+const numBasicTechs = 179;
 
-const numCastles = 50;
+const numCastles = 56;
 
-const numWonders = 50;
+const numWonders = 56;
 
 const techtreeNames = [
 	"BRITONS",
@@ -65,6 +66,12 @@ const techtreeNames = [
 	"WEI",
 	"JURCHENS",
 	"KHITANS",
+	"MUISCA",
+	"MAPUCHE",
+	"TUPI",
+	"SAXONS",
+	"VARANGIANS",
+	"DANES",
 ];
 
 //Names and colours for flags
@@ -119,6 +126,12 @@ const nameArr = [
 	"wei",
 	"jurchens",
 	"khitans",
+	"muisca",
+	"mapuche",
+	"tupi",
+	"saxons",
+	"varangians",
+	"danes",
 ];
 const colours = [
 	[0, 0, 0],
@@ -192,7 +205,7 @@ const iconids = [
 	"166", // Amazon Warrior
 	"165", // Amazon Archer
 	"297", // Iroquois Warrior
-	"357", // Varangian Guard
+	"357", // Hetaireia
 	"260", // Gendarme
 	"146", // Cuahchiqueh
 	"379", // Ritterbruder
@@ -229,6 +242,15 @@ const iconids = [
 	"432", // Tiger Cavalry
 	"461", // Iron Pagoda
 	"463", // Liao Dao
+	"545", // Kona
+	"547", // Bolas Rider
+	"549", // Blackwood Archer
+	"551", // Ibirapema Warrior
+	"543", // Guecha Warrior
+	"553", // Temple Guard
+	"904", // Hearth Troop
+	"906", // Jarl
+	"908", // Jomsviking
 ];
 const blanks = ["040", "079", "107", "116", "134", "143", "185", "198", "201", "229", "270", "354", "371", "372", "387", "385", "391", "392", "409", "410", "433", "435", "437", "462", "464", "465", "466", "467", "178"];
 
@@ -307,6 +329,15 @@ const indexDictionary = [
 		1907: 167,
 		1948: 168,
 		1942: 14,
+		2550: 169,
+		2588: 170,
+		2552: 171,
+		2554: 172,
+		2700: 173,
+		2701: 174,
+		2703: 176,
+		2704: 177,
+		2633: 178,
 	},
 	{
 		12: 137,
@@ -405,6 +436,7 @@ const indexDictionary = [
 		608: 93,
 		875: 155,
 		46: 161,
+		1452: 175,
 	},
 ];
 
@@ -417,6 +449,7 @@ module.exports = {
 	blanks,
 	indexDictionary,
 	numCivs,
+	numLanguages,
 	techtreeNames,
 	numWonders,
 	numCastles,

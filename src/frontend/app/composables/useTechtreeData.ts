@@ -152,6 +152,7 @@ export const OUTPOST = 598
 export const TOWN_CENTER_2 = 621
 export const PALISADE_GATE = 792
 export const PASTURE = 1889
+export const SETTLEMENT = 2556
 
 // Unit IDs
 export const ARCHER = 4
@@ -228,6 +229,15 @@ export const TRACTION_TREBUCHET = 1942
 export const HEI_GUANG_CAVALRY = 1944
 export const HEAVY_HEI_GUANG_CAVALRY = 1946
 export const LOU_CHUAN = 1948
+export const CHAMPI_SCOUT = 2550
+export const CHAMPI_RUNNER = 2588
+export const CHAMPI_WARRIOR = 2552
+export const ELITE_CHAMPI_WARRIOR = 2554
+export const CATAPULT_GALLEON = 2633
+export const MOUNTED_CROSSBOWMAN = 2700
+export const HEAVY_MOUNTED_CROSSBOWMAN = 2701
+export const VARANGIAN_GUARD = 2703
+export const ELITE_VARANGIAN_GUARD = 2704
 
 // Regional/Bonus-granted Unit IDs
 export const SLINGER = 185
@@ -250,6 +260,12 @@ export const XIANBEI_RAIDER = 1952
 export const WAR_CHARIOT = 1962
 export const ELITE_WAR_CHARIOT = 1964
 export const JIAN_SWORDSMAN = 1974
+export const BOLAS_RIDER = 2569
+export const ELITE_BOLAS_RIDER = 2571
+export const IBIRAPEMA_WARRIOR = 2582
+export const ELITE_IBIRAPEMA_WARRIOR = 2584
+export const TEMPLE_GUARD = 2586
+export const ELITE_TEMPLE_GUARD = 2587
 // Note: No Elite Jian Swordsman exists in game
 
 // Tech IDs
@@ -341,6 +357,7 @@ export const HERBAL_MEDICINE = 441
 export const ARSON = 602
 export const ARROWSLITS = 608
 export const GAMBESONS = 875
+export const CRANEQUINS = 1452
 
 // Pasture Tech IDs (for CIV_BONUS_105)
 export const TRANSHUMANCE = 1012 // 3. Pastures tech / Grazing Grasslands
@@ -402,6 +419,9 @@ export const danglingCarets = [
   'unit_1942',
   'unit_1948',
   'unit_1795',
+  'unit_2550',
+  'unit_2633',
+  'unit_2703',
 ]
 
 export const regionalCarets = [
@@ -427,6 +447,15 @@ export const regionalCarets = [
   'unit_1746',
   'unit_1795',
   'unit_1948',
+  'unit_2550',
+  'unit_2588',
+  'unit_2552',
+  'unit_2554',
+  'unit_2633',
+  'unit_2700',
+  'unit_2701',
+  'unit_2703',
+  'unit_2704',
   // Bonus-granted regional units (hidden until bonus selected)
   'unit_185',   // Slinger
   'unit_207',   // Imperial Camel Rider

@@ -33,14 +33,15 @@ const vector<int> chroniclesCivIDs = {46, 47, 48, 54, 55, 56};
 
 const vector<int> techTreeIDs = {254, 258, 259, 262, 255, 257, 256, 260, 261, 263, 276, 277,  275,  446,  447, 449, 448,
                                  504, 10,  1,   3,   5,   7,   31,  48,  42,  37,  646, 648,  650,  652,  706, 708, 710,
-                                 712, 782, 784, 801, 803, 838, 840, 842, 890, 925, 927, 1028, 1030, 1026, 986, 988};
+                                 712, 782, 784, 801, 803, 838, 840, 842, 890, 925, 927, 1028, 1030, 1026, 986, 988, 1360, 1361, 1362, 1458, 1459, 1460};
 const vector<int> basicTechs = {-1,  -1,  -1,  -1,  414, 222, 207, 217, 264, 87,  197, 429, 433, 384, 1025, 215,  602, 147, 151, 100, 237, 99,  98,  192, 218,
                                 85,  437, 436, 25,  204, 254, 428, 166, 209, 265, 235, 236, 630, 631, 714,  715,  435, 39,  149, 162, 96,  255, 358, 257, 320,
                                 94,  239, 603, 188, 211, 212, 219, 199, 200, 201, 67,  82,  80,  74,  76,   77,   604, 243, 246, 605, 242, 244, -1,  -1,  35,
                                 37,  376, 65,  374, 375, 373, 50,  51,  194, 93,  140, 63,  380, 322, 54,   47,   64,  377, 608, 379, 321, 315, 316, 319, 441,
                                 439, 231, 252, 45,  233, 230, 438, 8,   280, 213, 249, 55,  182, 278, 279,  202,  203, 221, 48,  23,  17,  15,  14,  13,  12,
                                 434, 189, 68,  75,  81,  339, 180, 391, 256, 157, 161, 426, 220, 410, 216,  411,  413, 127, 137, 148, 281, 210, 357, 150, 144,
-                                332, 22,  101, 102, 103, 875, 480, 481, 837, 838, 886, 46,  981, 982, 1032, 1033, 979, 980, 1034};
+                                332, 22,  101, 102, 103, 875, 480, 481, 837, 838, 886, 46,  981, 982, 1032, 1033, 979, 980, 1034, 1350, 1402, 1351, 1352, 1450, 1451, 1452, 1453, 1454, 913};
+const int CHAMPI_SCOUT_INDEX = 169;
 
 const vector<int> productivityRates = {47, 190, 79, 189, 216, 198, 199, 200};
 const vector<int> gatherRates = {214, 57, 354, 581, 216, 218, 220, 590, 259, 56, 120, 579, 122, 123, 124, 592, 13};
@@ -49,7 +50,7 @@ const vector<int> militaryClasses = {0, 55, 22, 35, 6, 54, 13, 51, 36, 12, 44, 2
 const vector<int> siegeClasses = {13, 51, 54, 55};
 const vector<int> buildingClasses = {3, 27, 39, 49, 52};
 const vector<int> ecoUpgrades = {213, 249, 202, 203, 221, 14, 13, 12, 55, 182, 278, 279, 65, 1012, 1013, 1014};
-const vector<int> ecoBuildings = {68, 129, 130, 131, 562, 563, 564, 565, 584, 585, 586, 587, 1711, 1720, 1734, 1808};
+const vector<int> ecoBuildings = {68, 129, 130, 131, 562, 563, 564, 565, 584, 585, 586, 587, 1711, 1720, 1734, 1808, UNIT_SETTLEMENT, UNIT_SETTLEMENT_FEUDAL, UNIT_SETTLEMENT_CASTLE};
 const vector<int> galleys = {539, 21, 442};
 const vector<int> houses = {70, 191, 192, 463, 464, 465};
 const vector<int> barracks = {12, 20, 132, 498};
@@ -75,6 +76,7 @@ int vectorSum(vector<int> v);
 EffectCommand createEC(int type, int A, int B, int C, float D);
 int getJsonInt(const Json::Value& value, int index = 0);
 int16_t getResearchLocation(const Tech &tech);
+void addRequiredTech(Tech &tech, int requiredTechID);
 void recalculateTechDiscounts(DatFile *df);
 bool isChroniclesCiv(int civID);
 int getCivID(int civIndex);

@@ -141,8 +141,8 @@ export class CombinePage extends BasePage {
   }
 
   /**
-   * Assert warning visible when exceeding 50 civ limit (51+ civs)
-   * Note: Warning only shows at 51+ civs, not at exactly 50
+   * Assert warning visible when exceeding 56 civ limit (57+ civs)
+   * Note: Warning only shows at 57+ civs, not at exactly 56
    */
   async assertLimitWarning(): Promise<void> {
     await expect(this.page.getByText(/Limit Exceeded:/i)).toBeVisible();

@@ -74,13 +74,13 @@
               Just use the corresponding number (e.g., replace <code>01_Aztecs.json</code> with your custom civ and rename it accordingly).
             </li>
             <li>
-              <strong>Limit to 50 civilizations:</strong> Age of Empires II currently does not support more than 50 civilizations 
+              <strong>Limit to 56 civilizations:</strong> Age of Empires II currently does not support more than 56 civilizations 
               in a single mod. Make sure your total number of civilizations (vanilla + custom) does not exceed this limit to ensure compatibility.
             </li>
           </ul>
           <p class="faq-note">
             💡 <strong>Tip:</strong> Start by downloading the vanilla civs, then select which ones you want to keep and 
-            add your custom civilizations to fill out your mod to the maximum of 50 civs.
+            add your custom civilizations to fill out your mod to the maximum of 56 civs.
           </p>
         </div>
       </div>
