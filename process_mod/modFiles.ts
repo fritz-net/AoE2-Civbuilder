@@ -68,6 +68,11 @@ export async function createModFolder(id: string, withUi: boolean): Promise<void
 	await fs.writeFile(path.join(uiDir, "resources", "en", stringsDir, stringsFile), "");
 }
 
+/** Removes the files of a mod that could not be created */
+export async function removeModFolder(id: string): Promise<void> {
+	await fs.rm(modDir(id), { recursive: true, force: true });
+}
+
 /** Copies the tech tree civ icons to the second place where the game looks for them */
 export async function copyCivIcons(id: string): Promise<void> {
 	const uiDir = path.join(modDir(id), `${id}-ui`);
@@ -124,7 +129,7 @@ export async function createDataMod(id: string): Promise<void> {
 			`${mod}/${id}-data/resources/_common/dat/empires2_x2_p1.dat`,
 			`${mod}/${id}-ui/resources/_common/ai/aiconfig.json`,
 		],
-		{ cwd: appDir, maxBuffer: 64 * 1024 * 1024 }
+		{ cwd: appDir, maxBuffer: 64 * 1024 * 1024, timeout: 120_000 }
 	);
 	console.log(stdout);
 }
