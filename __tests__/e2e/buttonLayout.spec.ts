@@ -1,6 +1,9 @@
-import { test, expect } from '@playwright/test';
+import { test, expect as baseExpect } from '@playwright/test';
 import * as fs from 'fs';
 import { BuildPage } from './helpers/BuildPage';
+
+// The preview waits in the same queue as the mods that other tests create at the same time
+const expect = baseExpect.configure({ timeout: 30000 });
 
 /**
  * E2E tests for the Buttons step of the civ builder.
@@ -23,6 +26,8 @@ const civ = {
 
 test.describe('Buttons step', () => {
   test.skip(!process.env.CI, 'Needs the C++ backend');
+  // Every change loads the preview again
+  test.describe.configure({ timeout: 120000 });
 
   test('should show units that share a button and let one keep it', async ({ page }) => {
     const buildPage = new BuildPage(page);
