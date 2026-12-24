@@ -25,6 +25,13 @@ using namespace std;
 using namespace genie;
 using namespace Json;
 
+// Name string IDs of a unique unit, its elite version and the elite upgrade
+struct UniqueUnitStrings {
+    int base;
+    int elite;
+    int eliteTech;
+};
+
 class Civbuilder {
    private:
     map<int, vector<int>> civBonuses;
@@ -67,16 +74,22 @@ class Civbuilder {
     void ensureResearchLocation(Tech& tech);
     void setResearchLocation(Tech& tech, int16_t locationID, int16_t researchTime, uint8_t buttonID);
 
+    // Helper methods for the string IDs of created units and techs
+    void setUnitStrings(Unit &unit, int nameStringID);
+    void setTechStrings(Tech &tech, int nameStringID);
+
+    void restoreUniqueTechRequirements();
+
    public:
     Civbuilder(DatFile *df, Value config, string logpath, string aipath);
     ~Civbuilder();
     void initialize();
     void configure();
     void writeTechtreeIDs(const string &path);
-    void createUT(int civbuilderID, int type, Effect utEffect, string name, vector<int> techCosts, int techTime, int techDLL);
+    void createUT(int civbuilderID, int type, Effect utEffect, string name, vector<int> techCosts, int techTime, int nameStringID);
     void createCivBonus(int civbuilderID, Effect e, string name, vector<int> requirements);
     void createTeamBonus(int civbuilderID, Effect e, string name);
-    void createUU(int civbuilderID, int baseID, string name, vector<int> techCosts, int techTime, int techDLL);
+    void createUU(int civbuilderID, int baseID, string name, vector<int> techCosts, int techTime, UniqueUnitStrings strings);
     void createCustomUU(int civIndex, Value customData);
     void setupData();
     void createData();
