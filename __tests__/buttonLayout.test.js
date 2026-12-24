@@ -224,6 +224,23 @@ describe("Button layout", () => {
     expect(barracksUnit.train_locations[0].hotkey_id).toBeGreaterThan(16000);
   });
 
+  test("only uses hotkeys whose key is certain", () => {
+    const [civ] = layout({ tree: FULL_TREE });
+    const moved = civ.flatMap((building) =>
+      building.items.filter(({ hotkey }) => hotkey !== undefined),
+    );
+    expect(moved.length).toBeGreaterThan(0);
+    // The game test showed R instead of D for 16106 (Longboat) on button 8, 18443 is D
+    expect(unit(civ, BARRACKS, FIRE_LANCER)).toMatchObject({
+      button: 8,
+      hotkey: 18443,
+    });
+    moved.forEach(({ hotkey }) => {
+      expect(hotkey).toBeGreaterThan(0);
+      expect(hotkey).not.toBe(16106);
+    });
+  });
+
   test("gives everything in the Castle the hotkey of its button", () => {
     const castleItems = (file) => {
       const info = path.join(dir, "castle.json");

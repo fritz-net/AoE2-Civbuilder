@@ -4,6 +4,7 @@
 #include <functional>
 #include <iostream>
 #include <string>
+#include <tuple>
 
 #include "enums/tech_ids.h"
 #include "helpers.h"
@@ -34,12 +35,19 @@ const int TECH_BUTTON = 5;
 const int TECH_HOTKEY = 11;
 const int TECH_STATE = 12;
 
+const int FIRST_CHRONICLES_HOTKEY = 400000;
+
 const int ARROW_BUTTON = 15;
 
 const vector<int> TOP_ROW = {1, 2, 3, 4};
 const vector<int> MIDDLE_ROW = {6, 7, 8, 9};
 const vector<int> BOTTOM_ROW = {11, 12, 13, 14};
 const vector<int> SECOND_PAGE = {21, 22, 23, 24, 26, 27, 28, 29, 31, 32, 33, 34};
+
+// The second page uses the same keys as the first one
+int firstPageButton(int buttonID) {
+    return buttonID > 20 ? buttonID - 20 : buttonID;
+}
 
 bool isFullTechTreeOnly(const Tech &tech) {
     // The game rearranges units with these if a civ has certain pairs of units
@@ -57,32 +65,60 @@ bool hasCost(const Tech &tech) {
 }  // namespace
 
 GridHotkeys::GridHotkeys(const DatFile *df) {
+    // The dat only has the ID of a hotkey, not its key. The key is only certain if the ID is always on the same position,
+    // for example 16106 is on buttons 8 and 24 of the Dock, and its key is the one of button 24 (R)
+    map<pair<int, int>, set<int>> positionsInBuilding;
+    map<int, set<int>> positions;
     // Several units can share a button with different hotkeys, so take the most common one
     map<pair<int, int>, map<int, int>> buildingVotes;
     map<int, map<int, int>> buttonVotes;
     auto vote = [&](const QueueLocation &location) {
-        if (location.LocationID >= 0 && location.ButtonID > 0 && location.HotKeyID > 0) {
+        // Skip the build menus of the villagers, their hotkeys are not part of the command panels
+        bool isBuilding = location.LocationID >= 0 && df->Civs[1].Units[location.LocationID].Type == BUILDING_TYPE;
+        if (isBuilding && location.ButtonID > 0 && location.HotKeyID > 0) {
             buildingVotes[{location.LocationID, location.ButtonID}][location.HotKeyID]++;
             buttonVotes[location.ButtonID][location.HotKeyID]++;
+            positionsInBuilding[{location.LocationID, location.HotKeyID}].insert(firstPageButton(location.ButtonID));
+            positions[location.HotKeyID].insert(firstPageButton(location.ButtonID));
         }
     };
+    // Every civ has its own copy of a unit, so count it only once. Otherwise units would always outvote techs
+    set<tuple<int, int, int, int>> counted;
     for (const Civ &civ : df->Civs) {
-        for (const Unit &unit : civ.Units) {
-            for_each(unit.Creatable.TrainLocations.begin(), unit.Creatable.TrainLocations.end(), vote);
+        for (int i = 0; i < (int)civ.Units.size(); i++) {
+            for (const auto &location : civ.Units[i].Creatable.TrainLocations) {
+                if (counted.insert({i, location.LocationID, location.ButtonID, location.HotKeyID}).second) {
+                    vote(location);
+                }
+            }
         }
     }
     for (const Tech &tech : df->Techs) {
         for_each(tech.ResearchLocations.begin(), tech.ResearchLocations.end(), vote);
     }
 
-    auto winner = [](const map<int, int> &votes) {
-        return max_element(votes.begin(), votes.end(), [](const auto &a, const auto &b) { return a.second < b.second; })->first;
+    auto addWinner = [](auto &hotkeys, const auto &key, const map<int, int> &votes, auto isCertain) {
+        int best = 0;
+        for (const auto &candidate : votes) {
+            if (isCertain(candidate.first) && candidate.second > best) {
+                best = candidate.second;
+                hotkeys[key] = candidate.first;
+            }
+        }
     };
+    auto isChronicles = [](int hotkey) { return hotkey >= FIRST_CHRONICLES_HOTKEY; };
     for (const auto &entry : buildingVotes) {
-        this->byBuilding[entry.first] = winner(entry.second);
+        int building = entry.first.first;
+        addWinner(this->byBuilding, entry.first, entry.second,
+                  [&](int hotkey) { return !isChronicles(hotkey) && positionsInBuilding.at({building, hotkey}).size() == 1; });
     }
     for (const auto &entry : buttonVotes) {
-        this->byButton[entry.first] = winner(entry.second);
+        auto isCertain = [&](int hotkey) { return positions.at(hotkey).size() == 1; };
+        addWinner(this->byButton, entry.first, entry.second, [&](int hotkey) { return !isChronicles(hotkey) && isCertain(hotkey); });
+        if (this->byButton.count(entry.first) == 0) {
+            // Only the Chronicles civs have something on button 15
+            addWinner(this->byButton, entry.first, entry.second, isCertain);
+        }
     }
 }
 
@@ -90,8 +126,7 @@ int GridHotkeys::get(int buildingID, int buttonID) const {
     if (buildingID < 0 || buttonID <= 0) {
         return -1;
     }
-    // The second page uses the same keys as the first one
-    int button = buttonID > 20 ? buttonID - 20 : buttonID;
+    int button = firstPageButton(buttonID);
     auto building = this->byBuilding.find({buildingID, button});
     if (building != this->byBuilding.end()) {
         return building->second;
@@ -604,6 +639,9 @@ Json::Value ButtonLayout::toJson() const {
             value["button"] = item.button;
             value["origin"] = item.origin;
             value["pinned"] = item.pinned;
+            if (item.button != item.origin) {
+                value["hotkey"] = this->hotkeys.get(entry.first, item.button);
+            }
             if (item.isUnit) {
                 int id = this->baseUnit(item);
                 value["type"] = "unit";

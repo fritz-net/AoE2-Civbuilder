@@ -20,7 +20,7 @@ Buttons 21 to 35 are the second page. The game adds the arrow by itself.
 4. The other units go to a free button in the two upper rows. If there is none, research moves down to make room.
 5. Research goes to the bottom row, then the middle row, button 10, the top row and button 15.
 6. The second page is only used if the first one is full.
-7. The hotkey always follows the button.
+7. The hotkey always follows the button. The dat only has the ID of a hotkey, not its key, so only IDs that the game always uses on the same position are taken. If a building has none for a button, the one of another building is used.
 
 All units of an upgrade line stay on one button, otherwise the unit is gone after the upgrade. The buttons of the Condottiero and the Genitour stay free, because allies can bring them.
 
