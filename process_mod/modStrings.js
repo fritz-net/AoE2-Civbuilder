@@ -916,7 +916,7 @@ function interperateLanguage(json_path, txt_path) {
 	// uniqueImpStrings[36] = "Berserkergang (" + getUniqueName(36, "imptech") + " can regenerate)";
 	uniqueImpStrings[53] = "Shigeto Yumi (" + getUniqueName(53, "imptech") + ", Mounted Archers, and Towers attack 15% faster and deal +2 anti-unique unit damage)";
 
-	for (var i = 0; i < civs.techtree.length; i++) {
+	for (var i = 0; i < civs.name.length; i++) {
 		if (civs.description[i] != "") {
 			stringStream.write(civIDs[i] + 120149 + ' "' + civs.description[i] + " civilization \\n\\n");
 		} else {

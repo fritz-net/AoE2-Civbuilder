@@ -93,7 +93,7 @@
               <button 
                 class="remove-btn"
                 @click="removeCiv(index)"
-                :title="mode === 'vanilla' ? 'Remove civilization (will not be replaced)' : 'Remove civilization'"
+                title="Remove civilization"
               >
                 ✕
               </button>

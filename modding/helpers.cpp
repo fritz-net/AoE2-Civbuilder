@@ -191,10 +191,10 @@ int getCustomUnitStringID(int civIndex, int type) {
 // Copy all building and unit graphics from one civilization onto another
 void copyArchitecture(DatFile *df, int copyFrom, int copyTo) {
     for (int i = 0; i < df->Civs[copyFrom].Units.size(); i++) {
-        // Copy buildings, but make sure to not copy castles
+        // Copy buildings, but not castles and wonders, those are chosen separately
         if (((df->Civs[copyFrom].Units[i].Class == 3) || (df->Civs[copyFrom].Units[i].Class == 52) || (df->Civs[copyFrom].Units[i].Class == 27) ||
              (df->Civs[copyFrom].Units[i].Class == 39)) &&
-            i != 82) {
+            i != UNIT_CASTLE && i != UNIT_WONDER) {
             df->Civs[copyTo].Units[i].StandingGraphic = df->Civs[copyFrom].Units[i].StandingGraphic;
             df->Civs[copyTo].Units[i].DyingGraphic = df->Civs[copyFrom].Units[i].DyingGraphic;
             df->Civs[copyTo].Units[i].UndeadGraphic = df->Civs[copyFrom].Units[i].UndeadGraphic;
