@@ -473,6 +473,8 @@ test.describe('Draft Mode - Draft Spectator Page', () => {
 
 test.describe('Draft Mode - Pasture Bonus Detection', () => {
   test('should complete single player draft with multiple bonuses', async ({ page }) => {
+    // The mod waits in the same queue as the mods of other tests, and waitForDownloadPhase() alone waits up to 30 seconds
+    test.setTimeout(90000);
     const draftCreatePage = new DraftCreatePage(page);
     await draftCreatePage.navigate();
     
