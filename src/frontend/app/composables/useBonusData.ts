@@ -170,7 +170,7 @@ const cardDescriptions: [string, number, number, number][][] = [
     ["Siege Workshop units 15% cheaper", 1, -23, 0],
     ["All units cost -20% gold", 4, -24, 0],
     ["Foragers generate a trickle of wood (33%)", 1, -24, 0],
-    ["Ships +10% HP starting in Feudal Age", 1, -24, 0],
+    ["Ships +10/15/20% HP in Feudal/Castle/Imperial Age", 1, -24, 0],
     ["Can build Feitoria in Imperial Age", 3, -24, 0],
     ["Can build Caravels in docks", 1, -24, 0],
     ["Foot archers fire 18% faster", 2, -25, 0],

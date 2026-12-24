@@ -176,7 +176,7 @@ const civBonusStrings = [
 	"Siege Workshop units 15% cheaper",
 	"All units cost -20% gold",
 	"Foragers generate a trickle of wood (33%)",
-	"Ships +10% HP starting in Feudal Age",
+	"Ships +10/15/20% HP in Feudal/Castle/Imperial Age",
 	"Can build Feitoria in Imperial Age",
 	"Can build Caravels in docks",
 	"Foot archers fire 18% faster",
