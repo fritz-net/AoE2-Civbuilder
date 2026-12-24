@@ -7,6 +7,10 @@ This project includes both a legacy frontend and a new Vue3/Nuxt4 frontend:
 
 If you want to host the project locally, you need Node.js 22.18 or newer. On Windows, use the [ready-made package](#run-on-windows). All of the necessary C++ files are already compiled, but if you want to recompile them, make sure to clone the submodules and run './modding/scripts/build.sh'.
 
+## Requirements
+
+- Memory: about 1.1 GB free per mod that is being created (measured with the VER 8.9 DAT, it was about 750 MB before). Mods created at the same time each need that much, on top of the Node.js server.
+
 # How it works
 
 ## Overview
