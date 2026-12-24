@@ -1026,6 +1026,7 @@
 	"207603": "Royal Lancer",
 	"228603": "Create <b>Royal Lancer</b> (‹cost›)<br>\nLight Horseman with increased attack range. Strong in groups. Weak vs. Cavalry, Camel Riders and Archery Units.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, HP (Stable); creation speed (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
 	"5525": "Carrack",
+	"7034": "Medium Warships",
 	"7035": "Heavy Warships",
 	"28035": "Upgrade to <b>Galleon, Fast Fire Ship and Carrack</b> (‹cost›)<br>\nUpgrades War Galleys, Fire Ships and War Hulks. Lets you build Galleons, Fast Fire Ships and Carracks which are stronger and better armored.",
 	"26523": "Build <b>Hulk</b> (‹cost›)<br>\nWarship with a close range melee attack. Strong vs. Fire Ships. Weak vs. Galleys.<br>\n<i>Upgrades: to War Hulk (Dock); attack (Blacksmith); armor, cost, speed (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",

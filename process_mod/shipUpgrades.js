@@ -1,6 +1,6 @@
 const { indexDictionary } = require("./constants.js");
 
-// Warships and Heavy Warships upgrade three ships at once, but a civ may go without some of them. The game's text names all three.
+// Medium and Heavy Warships upgrade three ships at once, but a civ may go without some of them. The game's text names all three.
 const SHIP_UPGRADES = [
 	{
 		tech: 34,
@@ -19,7 +19,7 @@ const SHIP_UPGRADES = [
 		],
 	},
 ];
-const TECH_NAMES = { 34: "Warships", 35: "Heavy Warships" };
+const TECH_NAMES = { 34: "Medium Warships", 35: "Heavy Warships" };
 
 // Every combination of ships has its own text. The game ignores strings of a mod with an ID it doesn't have itself, so these are IDs of
 // campaign texts where the ID and the ID + 20000 (tooltip) exist. Has to match describeShipUpgrades in modding/civbuilder.cpp.
