@@ -1,8 +1,8 @@
 const hostname = "https://krakenmeister.com";
 const route = "/civbuilder";
 
-const num_cards = [401, 97, 69, 68, 90];
-const max_sizes = [401, 1, 1, 1, 90];
+const num_cards = [403, 97, 69, 68, 90];
+const max_sizes = [403, 1, 1, 1, 90];
 
 const numCivs = 56;
 
@@ -513,6 +513,8 @@ const card_descriptions = [
 		["Stone Miners generate food in addition to stone", 1, 1, 0],
 		["Stable units heal 25 HP per minute when no enemies are nearby, starting in Castle Age", 2, 1, 0],
 		["Can recruit Flemish Militia at the Barracks", 2, -36, 0],
+		["Bombard Tower and Elite Cannon Galleon technologies cost -50%", 0, -10, 0],
+		["Bloodlines and Scout Cavalry-line upgrades cost -50% food", 1, -38, 0],
 	],
 
 	[

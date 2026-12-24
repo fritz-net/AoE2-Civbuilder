@@ -21,7 +21,7 @@ export const editionNames = ['Base Edition', 'First Edition'] as const
 
 // Number of cards per bonus type
 export const numCards = {
-  civ: 401,
+  civ: 403,
   uu: 97,
   castle: 69,
   imp: 68,
@@ -504,6 +504,8 @@ const cardDescriptions: [string, number, number, number][][] = [
     ["Stone Miners generate food in addition to stone", 1, 1, 0],
     ["Stable units heal 25 HP per minute when no enemies are nearby, starting in Castle Age", 2, 1, 0],
     ["Can recruit Flemish Militia at the Barracks", 2, -36, 0],
+    ["Bombard Tower and Elite Cannon Galleon technologies cost -50%", 0, -10, 0],
+    ["Bloodlines and Scout Cavalry-line upgrades cost -50% food", 1, -38, 0],
   ],
 
   // Unique Units (index 1 in original format)

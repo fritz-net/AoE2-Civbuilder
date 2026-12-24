@@ -5135,6 +5135,19 @@ void Civbuilder::createCivBonuses() {
     e.EffectCommands.push_back(createEC(1, 33, 0, -1, 1002));
     this->createCivBonus(CIV_BONUS_399_STABLE_UNITS_HEAL_WHEN_NO_ENEMIES_ARE_NEARBY, e, "C-Bonus, Stable units heal when no enemies are nearby", {102});
 
+    // Discounts that the Turks and Poles have in their tech tree effect in the game
+    e.EffectCommands.clear();
+    e.EffectCommands.push_back(createEC(101, TECH_BOMBARD_TOWER, 0, 2, 0.5));
+    e.EffectCommands.push_back(createEC(101, TECH_BOMBARD_TOWER, 1, 2, 0.5));
+    e.EffectCommands.push_back(createEC(101, TECH_ELITE_CANNON_GALLEY, 1, 2, 0.5));
+    e.EffectCommands.push_back(createEC(101, TECH_ELITE_CANNON_GALLEY, 3, 2, 0.5));
+    this->createCivBonus(CIV_BONUS_401_GUNPOWDER_TECHNOLOGIES_COST_50, e, "C-Bonus, Gunpowder techs cost -50%");
+    e.EffectCommands.clear();
+    for (int tech : {TECH_BLOODLINES, TECH_LIGHT_CAVALRY, TECH_HUSSAR, TECH_WINGED_HUSSAR}) {
+        e.EffectCommands.push_back(createEC(101, tech, 0, 2, 0.5));
+    }
+    this->createCivBonus(CIV_BONUS_402_BLOODLINES_AND_SCOUT_LINE_UPGRADES_COST_50_FOOD, e, "C-Bonus, Bloodlines and Scout line upgrades -50% food");
+
     // Make the trickle bonuses that are a fixed rate work with each other
     // (stone to gold, wood to food and berries to wood are a share of what is gathered, so faster workers are already included)
     // Wood to gold + Roman workers

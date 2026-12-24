@@ -510,6 +510,8 @@ const civBonusStrings = [
 	"Stone Miners generate food in addition to stone",
 	"Stable units heal 25 HP per minute when no enemies are nearby, starting in Castle Age",
 	"Can recruit Flemish Militia at the Barracks",
+	"Bombard Tower and Elite Cannon Galleon technologies cost -50%",
+	"Bloodlines and Scout Cavalry-line upgrades cost -50% food",
 ];
 
 var uniqueCastleStrings = [

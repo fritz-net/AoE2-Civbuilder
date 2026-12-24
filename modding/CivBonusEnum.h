@@ -374,6 +374,8 @@ enum CivBonusIndex {
     CIV_BONUS_398_STONE_MINERS_GENERATE_FOOD = 398, // Stone Miners generate food in addition to stone
     CIV_BONUS_399_STABLE_UNITS_HEAL_WHEN_NO_ENEMIES_ARE_NEARBY = 399, // Stable units heal 25 HP per minute when no enemies are nearby, starting in Castle Age
     CIV_BONUS_400_CAN_RECRUIT_FLEMISH_MILITIA = 400, // Can recruit Flemish Militia at the Barracks
+    CIV_BONUS_401_GUNPOWDER_TECHNOLOGIES_COST_50 = 401, // Bombard Tower and Elite Cannon Galleon technologies cost -50%
+    CIV_BONUS_402_BLOODLINES_AND_SCOUT_LINE_UPGRADES_COST_50_FOOD = 402, // Bloodlines and Scout Cavalry-line upgrades cost -50% food
 };
 
 #endif // CIV_BONUS_ENUM_H
