@@ -84,6 +84,10 @@ describe('Strings and requirements of the units and techs in the dat', () => {
     expect(strings.get(120150).split('<b>Team Bonus:<b> \\n')[1]).toBe('• Relics generate +33% gold • Siege Workshops work 20% faster [x2] • Farms +10% food');
   });
 
+  test('a civ without civ bonuses has a line that says so, the civ picker shows nothing otherwise', () => {
+    expect(strings.get(120150)).toContain(' civilization \\n\\n• No civilization bonuses \\n\\n<b>Unique Unit:<b> \\n');
+  });
+
   test('every elite unit and elite upgrade has its own name, button and tooltip', () => {
     const seen = new Set();
     ids.forEach(({ uniqueUnit }, i) => {

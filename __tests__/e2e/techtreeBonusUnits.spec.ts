@@ -1,4 +1,6 @@
+import path from 'path';
 import { test, expect } from '@playwright/test';
+import { BuildPage } from './helpers/BuildPage';
 
 /**
  * E2E tests for bonus-granted units/techs in TechTree
@@ -221,7 +223,7 @@ test.describe('TechTree Bonus-Granted Units', () => {
     
     // Verify Slinger is enabled (tech count increases)
     const techsEnabledBefore = page.locator('text=/Techs Enabled: \\d+/')
-    await expect(techsEnabledBefore).toContainText(/Techs Enabled: 40/)
+    await expect(techsEnabledBefore).toContainText(/Techs Enabled: 41/)
     
     // Click Reset Tree button
     const resetButton = page.getByRole('button', { name: /Reset Tree/i })
@@ -230,7 +232,7 @@ test.describe('TechTree Bonus-Granted Units', () => {
     
     // Slinger should still be enabled after reset (bonus is still selected)
     const techsEnabledAfter = page.locator('text=/Techs Enabled: \\d+/')
-    await expect(techsEnabledAfter).toContainText(/Techs Enabled: 40/)
+    await expect(techsEnabledAfter).toContainText(/Techs Enabled: 41/)
     
     // Points should still be 0 (bonus units don't consume points)
     const pointsDisplay = page.locator('text=/Points Spent: \\d+/')
@@ -408,6 +410,54 @@ test.describe('TechTree Bonus-Granted Units', () => {
     await expect(page.getByText('Points Spent: 0')).toBeVisible()
   });
 
+  test('should keep the units a bonus needs on and free in drafts', async ({ page }) => {
+    await page.getByRole('radio', { name: /Draft Mode/i }).check();
+    await page.getByRole('checkbox', { name: /Savar/i }).check();
+    const node = (id: string) => page.locator('g.node', { has: page.locator(`[data-caret-id="${id}"]`) });
+
+    for (const id of ['unit_38', 'unit_283', 'unit_1813']) {
+      await expect(node(id).locator('.cross')).toHaveCount(0);
+      await page.locator(`[data-caret-id="${id}"]`).click({ force: true });
+      await expect(node(id).locator('.cross')).toHaveCount(0);
+    }
+    await expect(page.locator('.points')).toContainText('250');
+
+    // Everything can still be reset and filled around them
+    await page.locator('.techtree-container').getByRole('button', { name: 'Reset', exact: true }).first().click();
+    await expect(node('unit_283').locator('.cross')).toHaveCount(0);
+  });
+
+  test('should link Heavy Warships to the ships that need it', async ({ page }) => {
+    const cross = (id: string) => page.locator('g.node', { has: page.locator(`[data-caret-id="${id}"]`) }).locator('.cross');
+    const click = (id: string) => page.locator(`[data-caret-id="${id}"]`).click({ force: true });
+    await page.getByRole('radio', { name: /Draft Mode/i }).check();
+    await expect(cross('unit_2626')).toHaveCount(1);
+
+    // Hulk 1, War Hulk 2, Carrack 5
+    await click('unit_2628');
+    for (const id of ['unit_2626', 'unit_2627', 'unit_2628', 'tech_35']) await expect(cross(id)).toHaveCount(0);
+    await expect(page.locator('.points')).toContainText('242');
+
+    await click('tech_35');
+    await expect(cross('unit_2628')).toHaveCount(1);
+    await expect(cross('unit_2627')).toHaveCount(0);
+    await expect(page.locator('.points')).toContainText('247');
+  });
+
+  test('should let players pick the Pasture techs for points', async ({ page }) => {
+    await page.getByRole('radio', { name: /Draft Mode/i }).check();
+    await page.getByRole('checkbox', { name: /Pastures/i }).check();
+    await expect(page.locator('[data-caret-id="tech_14"]')).toHaveCount(0);
+    await expect(page.locator('.points')).toContainText('250');
+
+    await page.locator('[data-caret-id="tech_1014"]').click({ force: true });
+    await expect(page.locator('.points')).toContainText('246');
+    await page.locator('[data-caret-id="tech_1012"]').click({ force: true });
+    await expect(page.locator('.points')).toContainText('239');
+    await page.locator('[data-caret-id="tech_1014"]').click({ force: true });
+    await expect(page.locator('.points')).toContainText('250');
+  });
+
   test('should preserve scroll position when selecting bonuses', async ({ page }) => {
     // Wait for the tech tree container to be ready (use first() to avoid strict mode violation)
     const techtreeContainer = page.locator('.techtree-container').first()
@@ -443,4 +493,19 @@ test.describe('TechTree Bonus-Granted Units', () => {
     expect(Math.abs(newScroll.scrollLeft - initialScroll.scrollLeft)).toBeLessThan(5)
     expect(Math.abs(newScroll.scrollTop - initialScroll.scrollTop)).toBeLessThan(5)
   });
+});
+
+test('Saved civs with bonus units open in the builder', async ({ page }) => {
+  const buildPage = new BuildPage(page);
+  // The Khitans have Pastures and the Mounted Trebuchet
+  await buildPage.navigate();
+  await page.locator('.import-label input[type="file"]').setInputFiles(path.join(__dirname, '../../public/vanillaFiles/vanillaCivs/VanillaJson/Khitans.json'));
+  await buildPage.navigateToStep(6);
+  const node = (id: string) => page.locator('g.node', { has: page.locator(`[data-caret-id="${id}"]`) });
+  for (const id of ['building_1889', 'unit_1923']) {
+    await expect(node(id)).toBeVisible();
+    await expect(node(id).locator('.cross')).toHaveCount(0);
+  }
+  await page.locator('[data-caret-id="tech_1014"]').click({ force: true });
+  await expect(page.locator('[data-caret-id="building_50"]')).toHaveCount(0);
 });

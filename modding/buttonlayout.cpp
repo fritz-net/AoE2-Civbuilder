@@ -150,6 +150,20 @@ int GridHotkeys::get(int buildingID, int buttonID) const {
     return any != this->byButton.end() ? any->second : -1;
 }
 
+// Adds the other units of the lines
+static void addLinked(set<int> &units, map<int, set<int>> &links) {
+    vector<int> open(units.begin(), units.end());
+    while (!open.empty()) {
+        const int id = open.back();
+        open.pop_back();
+        for (int linked : links[id]) {
+            if (units.insert(linked).second) {
+                open.push_back(linked);
+            }
+        }
+    }
+}
+
 ButtonLayout::ButtonLayout(DatFile *df, const GridHotkeys &hotkeys, int civID, const Json::Value &pins, set<int> uniqueUnits, vector<int> teamUnits,
                            int numOriginalUnits, int numOriginalTechs)
     : df(df),
@@ -169,6 +183,11 @@ void ButtonLayout::resolve() {
         this->place(entry.first, entry.second);
     }
     this->apply();
+}
+
+set<int> ButtonLayout::findUnits() {
+    this->findAvailable();
+    return this->units;
 }
 
 const vector<EffectCommand> &ButtonLayout::commands(int effectID) const {
@@ -698,18 +717,11 @@ void ButtonLayout::hideUnits(const set<int> &unitIDs) {
         }
     }
     // An upgrade has to stay as long as the civ has any unit of the line, no matter where the upgrade comes from
-    vector<int> open(needed.begin(), needed.end());
-    while (!open.empty()) {
-        int id = open.back();
-        open.pop_back();
-        for (int linked : links[id]) {
-            if (needed.insert(linked).second) {
-                open.push_back(linked);
-            }
-        }
-    }
+    addLinked(needed, links);
+    set<int> hidden = unitIDs;
+    addLinked(hidden, links);
 
-    for (int id : unitIDs) {
+    for (int id : hidden) {
         if (needed.count(id)) {
             continue;
         }

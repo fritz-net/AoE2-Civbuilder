@@ -77,4 +77,4 @@ Found by comparing every civ in the DAT with its preset in a finished mod.
 - Civ bonuses 401 and 402 are the tech discounts of the Turks and Poles. In the game they are part of the tech tree effect, which the mod builder replaces. 402 also covers the Hussar, because other civs don't have the Winged Hussar.
 - The Georgian preset has card 316 (Fortified Church). That card doesn't give the Warrior Priest, card 193 does.
 - These cards now give more than before, also to civs that were saved earlier: 67 (ships also +15/20% HP in the Castle and Imperial Age), 136 (Fishing Lines without wood; Fishing Lines, Caravan and Guilds faster), 342 (Careening and Dry Dock free instead of -75%), 345 (Villagers also for Wheelbarrow, Hand Cart, Fishing Lines, Gillnets, Caravan and Guilds) and Paper Money (more gold with each wood upgrade).
-- Some cards still have other numbers than the game: 32, 57, 105, 123, 128, 305 and 359.
+- Some cards still have other numbers than the game: 32, 57, 105, 123, 128, 306 and 359.
