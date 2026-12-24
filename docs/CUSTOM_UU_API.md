@@ -449,12 +449,12 @@ export function useCustomUU() {
 
 function getDefaultBaseUnit(type: string): number {
   const defaults = {
-    infantry: 1067, // Jaguar Warrior
-    cavalry: 1721,  // Knight-like
-    archer: 850,    // Plumed Archer
-    siege: 706      // Ram-like
+    infantry: 725,  // Jaguar Warrior
+    cavalry: 38,    // Knight
+    archer: 763,    // Plumed Archer
+    siege: 1258     // Battering Ram
   };
-  return defaults[type] || 1067;
+  return defaults[type] || 725;
 }
 
 function getDefaultHealth(type: string): number {

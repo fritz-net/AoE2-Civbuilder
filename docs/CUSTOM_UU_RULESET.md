@@ -231,6 +231,8 @@ Distribution: 30 food + 46 gold
 
 ### Resource Distribution Guidelines
 
+A unit can cost at most two different resources, the third cost slot in the dat is the population.
+
 **Primary Resource Combinations:**
 1. Food + Gold (most common for all types)
 2. Wood + Gold (archers, some infantry)
@@ -246,7 +248,7 @@ Distribution: 30 food + 46 gold
 ### Hero Mode Adjustments
 
 When **Hero Mode** is enabled (see implementation in `src/frontend/app/composables/useCustomUU.ts`):
-- Unit can only be trained once per game
+- Unit can only be trained once per game (attributes 126 and 127 in the dat)
 - Player gains +30 bonus points for customizations
 - Costs multiplied significantly:
   - Cavalry: 3.0x multiplier
@@ -376,6 +378,8 @@ Units must have weaknesses:
 | 21 | Buildings | Fortified buildings |
 | 30 | War Elephants | Elephant units |
 
+The attack bonuses of the base unit are not kept, only the ones that are listed in the unit. The elite unit gets 50% more.
+
 ### Bonus Limitations
 
 **Maximum Bonuses:**
@@ -472,7 +476,7 @@ The system will validate:
 {
   "type": "custom",
   "unitType": "infantry",
-  "baseUnit": 1067,
+  "baseUnit": 725,
   "name": "Forest Guardian",
   "health": 70,
   "attack": 10,
@@ -496,7 +500,7 @@ The system will validate:
 {
   "type": "custom",
   "unitType": "cavalry",
-  "baseUnit": 1721,
+  "baseUnit": 38,
   "name": "Royal Lancer",
   "health": 110,
   "attack": 11,
@@ -521,7 +525,7 @@ The system will validate:
 {
   "type": "custom",
   "unitType": "archer",
-  "baseUnit": 850,
+  "baseUnit": 763,
   "name": "Swift Bowman",
   "health": 40,
   "attack": 6,

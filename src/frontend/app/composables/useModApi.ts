@@ -3,6 +3,8 @@
  */
 
 import type { CivConfig } from './useCivData'
+import { isCustomUnit, upgradeCustomUnit } from './useCustomUU'
+import { BONUS_INDEX } from '~/../../shared/bonusConstants'
 
 export interface ModCreationOptions {
   seed?: string
@@ -27,6 +29,13 @@ function generateSeed(): string {
   return seed
 }
 
+/** Bonuses of a civ, with a custom unique unit from an older file brought up to date */
+function upgradeBonuses(bonuses: CivConfig['bonuses']): CivConfig['bonuses'] {
+  return bonuses?.map((entries: any, index: number) =>
+    index === BONUS_INDEX.UNIQUE_UNIT && isCustomUnit(entries?.[0]) ? [upgradeCustomUnit(entries[0])] : entries
+  ) as CivConfig['bonuses']
+}
+
 /**
  * Create a mod from one or more civ configurations
  * @param civs Array of civ configurations to include in the mod
@@ -49,7 +58,7 @@ export async function createMod(
       customFlag: civ.customFlag,
       customFlagData: civ.customFlagData,
       tree: civ.tree,
-      bonuses: civ.bonuses,
+      bonuses: upgradeBonuses(civ.bonuses),
       architecture: civ.architecture,
       language: civ.language,
       wonder: civ.wonder,

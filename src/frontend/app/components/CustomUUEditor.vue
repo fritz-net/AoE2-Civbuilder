@@ -312,11 +312,10 @@
                 id="range"
                 v-model.number="customUnit.range" 
                 type="number" 
-                min="0"
+                min="1"
                 :max="getRangeMax()"
                 @input="onUnitChange"
               />
-              <span class="help-text">0 = melee</span>
               <span v-if="eliteStats && eliteStats.range !== customUnit.range" class="elite-value">Elite: {{ eliteStats.range }} RNG</span>
             </div>
           </div>
@@ -532,6 +531,7 @@
       <!-- Attack Bonuses -->
       <section class="form-section">
         <h3>Attack Bonuses</h3>
+        <p class="help-text">Bonuses of the base unit are not kept. The elite unit gets 50% more.</p>
         
         <div class="bonuses-list">
           <div 
@@ -595,9 +595,6 @@
 
       <!-- Actions (hidden in compact mode) -->
       <div v-if="!compactMode" class="form-actions">
-        <button class="btn-primary" @click="saveUnit" :disabled="!isValid">
-          Save Unit
-        </button>
         <button class="btn-secondary" @click="resetToDefaults">
           Reset to Defaults
         </button>
@@ -612,7 +609,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
-import { useCustomUU, type CustomUUData } from '~/composables/useCustomUU';
+import { upgradeCustomUnit, useCustomUU, type CustomUUData } from '~/composables/useCustomUU';
 import BudgetSlider from './BudgetSlider.vue';
 import ValidationDashboard from './ValidationDashboard.vue';
 
@@ -620,17 +617,19 @@ interface Props {
   showModeSelector?: boolean;
   showValidationDashboard?: boolean;
   initialMode?: 'demo' | 'build' | 'draft';
+  /** Unit to start with, instead of the last one that was edited in this browser */
+  initialUnit?: CustomUUData | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   showModeSelector: false,
   showValidationDashboard: false,
-  initialMode: 'demo'
+  initialMode: 'demo',
+  initialUnit: null
 });
 
 const emit = defineEmits<{
   (e: 'update', unit: CustomUUData): void;
-  (e: 'save', unit: CustomUUData): void;
 }>();
 
 // Local storage keys for persistence
@@ -659,6 +658,7 @@ const {
   calculateRecommendedCost,
   calculateEliteStats,
   exportToTechtree,
+  getBaseUnitOption,
   getBaseUnitOptions,
   getUnitIconUrl,
   isValid,
@@ -687,25 +687,25 @@ const unitTypes = [
     id: 'infantry',
     name: 'Infantry',
     icon: '⚔️',
-    description: 'Melee fighters trained in barracks'
+    description: 'Melee fighters'
   },
   {
     id: 'cavalry',
     name: 'Cavalry',
     icon: '🐎',
-    description: 'Fast mounted units from stables'
+    description: 'Fast mounted units'
   },
   {
     id: 'archer',
     name: 'Archer',
     icon: '🏹',
-    description: 'Ranged units from archery range'
+    description: 'Ranged units'
   },
   {
     id: 'siege',
     name: 'Siege',
     icon: '🎯',
-    description: 'Heavy weapons from workshop'
+    description: 'Heavy weapons'
   }
 ];
 
@@ -822,7 +822,9 @@ const formatCost = (cost: any) => {
 
 const getRangeMax = () => {
   if (!customUnit.value) return 12;
-  return customUnit.value.unitType === 'infantry' ? 1 : 12;
+  if (customUnit.value.unitType === 'archer' || customUnit.value.unitType === 'siege') return 12;
+  const baseUnit = getBaseUnitOption(customUnit.value.baseUnit);
+  return baseUnit?.isRanged ? (baseUnit.range ?? 0) + 2 : 5;
 };
 
 const getMaxValue = (stat: string) => {
@@ -852,13 +854,6 @@ const removeBonus = (index: number) => {
   if (customUnit.value) {
     customUnit.value.attackBonuses.splice(index, 1);
     onUnitChange();
-  }
-};
-
-const saveUnit = () => {
-  if (customUnit.value && isValid.value) {
-    alert('Unit saved! (This would integrate with the actual save system)');
-    // Emit event or call API
   }
 };
 
@@ -908,7 +903,7 @@ const loadFromLocalStorage = () => {
     try {
       const parsed = JSON.parse(savedData);
       if (parsed.unit && parsed.mode === editorMode.value) {
-        customUnit.value = parsed.unit;
+        customUnit.value = upgradeCustomUnit(parsed.unit);
         if (parsed.compactMode !== undefined) {
           compactMode.value = parsed.compactMode;
         }
@@ -986,7 +981,11 @@ watch(() => editorMode.value, (newMode, oldMode) => {
 
 // Initialize: load from localStorage on mount
 onMounted(() => {
-  loadFromLocalStorage();
+  if (props.initialUnit) {
+    customUnit.value = upgradeCustomUnit(props.initialUnit);
+  } else {
+    loadFromLocalStorage();
+  }
   restoreTimeout.value = setTimeout(() => {
     isRestoring.value = false;
     restoreTimeout.value = null;

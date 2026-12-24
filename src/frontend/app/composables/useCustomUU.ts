@@ -31,6 +31,7 @@ export interface EliteStats {
 
 export interface CustomUUData {
   type: 'custom';
+  version?: number; // See upgradeCustomUnit
   unitType: 'infantry' | 'cavalry' | 'archer' | 'siege';
   baseUnit: number;
   name: string;
@@ -64,7 +65,7 @@ export interface BaseUnitOption {
   type: 'infantry' | 'cavalry' | 'archer' | 'siege';
   isRanged: boolean;
   isMelee: boolean; // Some units like Throwing Axeman, Mameluk are both ranged AND melee
-  uuGraphicId: number | null; // UU graphic ID for icon (0-87), null means use techtree
+  uuGraphicId: number | null; // Unit ID for the icon of a unique unit, null means use techtreeIconId
   techtreeIconId?: number; // Unit ID for techtree icon
   range?: number; // Override default range for this base unit
   minRange?: number; // Override default min range for this base unit
@@ -85,7 +86,7 @@ interface UnitTypeDefaults {
 
 const UNIT_TYPE_DEFAULTS: Record<string, UnitTypeDefaults> = {
   infantry: {
-    baseUnit: 1067, // Jaguar Warrior base
+    baseUnit: 725, // Jaguar Warrior
     health: 60,
     attack: 8,
     speed: 1.0,
@@ -95,7 +96,7 @@ const UNIT_TYPE_DEFAULTS: Record<string, UnitTypeDefaults> = {
     trainTime: 14
   },
   cavalry: {
-    baseUnit: 1721, // Knight-like base
+    baseUnit: 38, // Knight
     health: 100,
     attack: 10,
     speed: 1.35,
@@ -105,7 +106,7 @@ const UNIT_TYPE_DEFAULTS: Record<string, UnitTypeDefaults> = {
     trainTime: 22
   },
   archer: {
-    baseUnit: 850, // Plumed Archer base
+    baseUnit: 763, // Plumed Archer
     health: 40,
     attack: 6,
     speed: 0.96,
@@ -115,7 +116,7 @@ const UNIT_TYPE_DEFAULTS: Record<string, UnitTypeDefaults> = {
     trainTime: 18
   },
   siege: {
-    baseUnit: 706, // Ram-like base
+    baseUnit: 1258, // Battering Ram
     health: 150,
     attack: 12,
     speed: 0.7,
@@ -160,11 +161,8 @@ const ARMOR_CLASS_NAMES: Record<number, string> = {
   36: 'Heros'
 };
 
-// Base unit options for each type with UU graphic IDs
-// UU IDs 0-87 map to unique unit graphics (/v2/img/unitgraphics/uu_X.jpg)
-// Standard units use techtree icons (/v2/img/unitgraphics/X.jpg where X is unit ID)
-// Vanilla UUs: 0=Longbow, 1=Cataphract, 2=Huskarl, 3=Teutonic, 4=Samurai, 5=War Elephant, 
-// 6=Cataphract, 7=Chu Ko Nu, 8=Mameluke, 9=Janissary, 10=War Wagon, 11=Mangudai, etc.
+// Base unit options for each type. The IDs are the unit IDs in empires2_x2_p1.dat, __tests__/customUnitBaseUnits.test.js
+// checks them. uuGraphicId and techtreeIconId are file names in public/aoe2techtree/img/Units.
 const BASE_UNIT_OPTIONS: Record<string, BaseUnitOption[]> = {
   infantry: [
     // simple units
@@ -213,14 +211,14 @@ const BASE_UNIT_OPTIONS: Record<string, BaseUnitOption[]> = {
     // flamethrower
   ],
   cavalry: [
-    { id: 1281, name: 'Cataphract', type: 'cavalry', isRanged: false, isMelee: true, uuGraphicId: 6 },
-    { id: 1269, name: 'Boyar', type: 'cavalry', isRanged: false, isMelee: true, uuGraphicId: 22 },
-    { id: 1755, name: 'War Elephant', type: 'cavalry', isRanged: false, isMelee: true, uuGraphicId: 5 },
-    { id: 1132, name: 'Battle Elephant', type: 'cavalry', isRanged: false, isMelee: true, uuGraphicId: 19 },
-    { id: 1663, name: 'Mameluke', type: 'cavalry', isRanged: true, isMelee: true, range: 3, minRange: 0, uuGraphicId: 8 }, // Hybrid ranged+melee
-    { id: 1794, name: 'Steppe Lancer', type: 'cavalry', isRanged: true, isMelee: true, range: 1, minRange: 0, uuGraphicId: 77 }, // Hybrid ranged+melee (1 range, 0 min range)
-    { id: 1721, name: 'Knight Line', type: 'cavalry', isRanged: false, isMelee: true, uuGraphicId: null, techtreeIconId: 37 }, // Knight
-    { id: 207, name: 'Camel Line', type: 'cavalry', isRanged: false, isMelee: true, uuGraphicId: null, techtreeIconId: 207 },
+    { id: 40, name: 'Cataphract', type: 'cavalry', isRanged: false, isMelee: true, uuGraphicId: 40 },
+    { id: 876, name: 'Boyar', type: 'cavalry', isRanged: false, isMelee: true, uuGraphicId: 876 },
+    { id: 239, name: 'War Elephant', type: 'cavalry', isRanged: false, isMelee: true, uuGraphicId: 239 },
+    { id: 1132, name: 'Battle Elephant', type: 'cavalry', isRanged: false, isMelee: true, uuGraphicId: 1132 },
+    { id: 282, name: 'Mameluke', type: 'cavalry', isRanged: true, isMelee: true, range: 3, minRange: 0, uuGraphicId: 282 }, // Hybrid ranged+melee
+    { id: 1370, name: 'Steppe Lancer', type: 'cavalry', isRanged: true, isMelee: true, range: 1, minRange: 0, uuGraphicId: 1370 }, // Hybrid ranged+melee (1 range, 0 min range)
+    { id: 38, name: 'Knight Line', type: 'cavalry', isRanged: false, isMelee: true, uuGraphicId: null, techtreeIconId: 38 },
+    { id: 329, name: 'Camel Line', type: 'cavalry', isRanged: false, isMelee: true, uuGraphicId: null, techtreeIconId: 329 },
     { id: 546, name: 'Light Cavalry', type: 'cavalry', isRanged: false, isMelee: true, uuGraphicId: null, techtreeIconId: 546 },
     { id: 441, name: 'Hussar', type: 'cavalry', isRanged: false, isMelee: true, uuGraphicId: null, techtreeIconId: 441 },
 
@@ -229,25 +227,48 @@ const BASE_UNIT_OPTIONS: Record<string, BaseUnitOption[]> = {
 
   ],
   archer: [
-    { id: 873, name: 'Longbowman', type: 'archer', isRanged: true, isMelee: false, uuGraphicId: 0 },
-    { id: 850, name: 'Plumed Archer', type: 'archer', isRanged: true, isMelee: false, uuGraphicId: 15 },
-    { id: 1225, name: 'Chu Ko Nu', type: 'archer', isRanged: true, isMelee: false, uuGraphicId: 7 },
-    { id: 1231, name: 'Mangudai', type: 'archer', isRanged: true, isMelee: false, uuGraphicId: 11 },
-    { id: 1036, name: 'Genitour', type: 'archer', isRanged: true, isMelee: false, uuGraphicId: 25 },
-    { id: 5, name: 'Archer Line', type: 'archer', isRanged: true, isMelee: false, uuGraphicId: null, techtreeIconId: 5 },
+    { id: 8, name: 'Longbowman', type: 'archer', isRanged: true, isMelee: false, uuGraphicId: 8 },
+    { id: 763, name: 'Plumed Archer', type: 'archer', isRanged: true, isMelee: false, uuGraphicId: 763 },
+    { id: 73, name: 'Chu Ko Nu', type: 'archer', isRanged: true, isMelee: false, uuGraphicId: 73 },
+    { id: 11, name: 'Mangudai', type: 'archer', isRanged: true, isMelee: false, uuGraphicId: 11 },
+    { id: 1010, name: 'Genitour', type: 'archer', isRanged: true, isMelee: false, uuGraphicId: 1010 },
+    { id: 4, name: 'Archer Line', type: 'archer', isRanged: true, isMelee: false, uuGraphicId: null, techtreeIconId: 4 },
     { id: 24, name: 'Crossbowman', type: 'archer', isRanged: true, isMelee: false, uuGraphicId: null, techtreeIconId: 24 },
-    { id: 943, name: 'Cavalry Archer', type: 'archer', isRanged: true, isMelee: false, uuGraphicId: null, techtreeIconId: 943 },
+    { id: 39, name: 'Cavalry Archer', type: 'archer', isRanged: true, isMelee: false, uuGraphicId: null, techtreeIconId: 39 },
 
     // 1800=Composite Bowman
   ],
   siege: [
-    { id: 1699, name: 'War Wagon', type: 'siege', isRanged: true, isMelee: false, range: 6, minRange: 1, uuGraphicId: 10 }, // currently shows berserk, in game its felmish militia
+    { id: 827, name: 'War Wagon', type: 'siege', isRanged: true, isMelee: false, range: 6, minRange: 1, uuGraphicId: 827 },
     { id: 280, name: 'Mangonel Line', type: 'siege', isRanged: true, isMelee: false, range: 7, minRange: 3, uuGraphicId: null, techtreeIconId: 280 },
     { id: 279, name: 'Scorpion', type: 'siege', isRanged: true, isMelee: false, range: 5, minRange: 1, uuGraphicId: null, techtreeIconId: 279 },
     { id: 36, name: 'Bombard Cannon', type: 'siege', isRanged: true, isMelee: false, range: 12, minRange: 5, uuGraphicId: null, techtreeIconId: 36 },
-    { id: 706, name: 'Battering Ram', type: 'siege', isRanged: false, isMelee: true, range: 0, minRange: 0, uuGraphicId: null, techtreeIconId: 706 },
+    { id: 1258, name: 'Battering Ram', type: 'siege', isRanged: false, isMelee: true, range: 0, minRange: 0, uuGraphicId: null, techtreeIconId: 1258 },
   ]
 };
+
+// Units saved before CUSTOM_UU_VERSION 2 have IDs that belong to other units, e.g. to Itzcoatl instead of the Jaguar Warrior
+const CUSTOM_UU_VERSION = 2;
+const OLD_BASE_UNITS: Record<string, Record<number, number>> = {
+  infantry: { 1067: 725 },
+  cavalry: { 1281: 40, 1269: 876, 1755: 239, 1663: 282, 1794: 1370, 1721: 38, 207: 329 },
+  archer: { 873: 8, 850: 763, 1225: 73, 1231: 11, 1036: 1010, 5: 4, 943: 39 },
+  siege: { 1699: 827, 706: 1258 }
+};
+
+export function isCustomUnit(value: unknown): value is CustomUUData {
+  return typeof value === 'object' && value !== null && (value as CustomUUData).type === 'custom';
+}
+
+/** Copy of a loaded unit, with the base unit that was meant when it was saved */
+export function upgradeCustomUnit(unit: CustomUUData): CustomUUData {
+  const copy: CustomUUData = JSON.parse(JSON.stringify(unit));
+  if ((copy.version ?? 1) < CUSTOM_UU_VERSION) {
+    copy.baseUnit = OLD_BASE_UNITS[copy.unitType]?.[copy.baseUnit] ?? copy.baseUnit;
+    copy.version = CUSTOM_UU_VERSION;
+  }
+  return copy;
+}
 
 export function useCustomUU(initialMode: EditorMode = 'demo') {
   const customUnit: Ref<CustomUUData | null> = ref(null);
@@ -268,6 +289,7 @@ export function useCustomUU(initialMode: EditorMode = 'demo') {
     
     return {
       type: 'custom',
+      version: CUSTOM_UU_VERSION,
       unitType,
       baseUnit: defaults.baseUnit,
       name: `Custom ${unitType.charAt(0).toUpperCase() + unitType.slice(1)}`,
@@ -370,6 +392,15 @@ export function useCustomUU(initialMode: EditorMode = 'demo') {
       });
     }
 
+    // Units that shoot can't be turned into melee units, the attack type comes from the base unit
+    if (unit.range === 0 && getBaseUnitOption(unit.baseUnit)?.isRanged) {
+      errors.push({
+        field: 'range',
+        message: 'Range must be at least 1 for this base unit',
+        severity: 'error'
+      });
+    }
+
     // Type-specific range validation (see CUSTOM_UU_RULESET.md)
     // Honor base unit ranges: if unit started from hybrid base unit (Throwing Axeman, Gbeto, Mameluke),
     // allow up to +2 range from base unit starting range
@@ -437,12 +468,29 @@ export function useCustomUU(initialMode: EditorMode = 'demo') {
       });
     }
 
+    const resources = Object.values(unit.cost).filter(amount => amount > 0).length;
+    if (resources > 2) {
+      errors.push({
+        field: 'cost',
+        message: 'A unit can cost at most two different resources',
+        severity: 'error'
+      });
+    }
+
     // Train time validation
     if (unit.trainTime < 6 || unit.trainTime > 90) {
       errors.push({
         field: 'trainTime',
         message: 'Train time must be between 6 and 90 seconds',
         severity: 'error'
+      });
+    }
+
+    if (maxPoints.value !== null && calculatePowerBudget(unit) > maxPoints.value) {
+      errors.push({
+        field: 'budget',
+        message: `Unit uses ${calculatePowerBudget(unit)} of ${maxPoints.value} points`,
+        severity: 'warning'
       });
     }
 
@@ -679,6 +727,7 @@ export function useCustomUU(initialMode: EditorMode = 'demo') {
 
   const calculateEliteStats = (unit: CustomUUData): EliteStats => {
     // Elite units get predictable improvements based on unit type
+    // Has to match getEliteStats in modding/civbuilder.cpp
     const improvements: Record<string, Partial<EliteStats>> = {
       infantry: {
         health: Math.round(unit.health * 1.15), // +15% HP
@@ -788,6 +837,8 @@ export function useCustomUU(initialMode: EditorMode = 'demo') {
 
     return Math.min(calculatedMax, absoluteMax);
   };
+
+  setMode(initialMode);
 
   const isValid = computed(() => {
     if (!customUnit.value) return false;

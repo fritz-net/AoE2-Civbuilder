@@ -111,7 +111,7 @@ function handleSave(customUnit) {
     [{
       "type": "custom",
       "unitType": "infantry",
-      "baseUnit": 1067,
+      "baseUnit": 725,
       "name": "Forest Guardian",
       "health": 70,
       "attack": 10,
@@ -177,7 +177,7 @@ Units must have trade-offs:
 {
   "type": "custom",
   "unitType": "infantry",
-  "baseUnit": 1067,
+  "baseUnit": 725,
   "name": "Forest Guardian",
   "health": 70,
   "attack": 10,
