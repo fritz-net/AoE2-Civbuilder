@@ -68,9 +68,9 @@ describe('Imperial Paladin', () => {
     expect(dat.techs.find((other) => other.id === tech).name).toContain('Imperial Paladin');
   });
 
-  test('the techtree node follows the Paladin and uses the IDs from the dat', () => {
+  test('the techtree node is next to the Paladin and uses the IDs from the dat', () => {
     const { id, tech } = ids[0].imperialPaladin;
-    expect(findNode(trees[0])).toMatchObject({ 'Node ID': id, 'Link ID': 569, 'Trigger Tech ID': tech, 'Node Status': 'ResearchedCompleted' });
+    expect(findNode(trees[0])).toMatchObject({ 'Node ID': id, 'Link ID': 283, 'Trigger Tech ID': tech, 'Node Status': 'ResearchedCompleted' });
   });
 
   test('the second civ refers to its own copy of the tech', () => {

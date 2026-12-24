@@ -258,7 +258,10 @@ function applyBasicTechs(tree, techtree) {
 	}
 }
 
-/** The mod adds this unit and its upgrade to the dat, so their IDs come from there */
+/**
+ * The mod adds this unit and its upgrade to the dat, so their IDs come from there.
+ * It links to the Cavalier, because the game draws no third Imperial Age row, only a stray line below the Paladin.
+ */
 function imperialPaladinNode({ id, tech }, available) {
 	return {
 		Name: "Imperial Paladin",
@@ -271,7 +274,7 @@ function imperialPaladinNode({ id, tech }, available) {
 		"Age ID": 4,
 		"Building ID": 101,
 		"Help String ID": 105115,
-		"Link ID": 569,
+		"Link ID": 283,
 		"Node ID": id,
 		"Picture Index": 377,
 		"Trigger Tech ID": tech,
