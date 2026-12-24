@@ -479,13 +479,13 @@ bool ButtonLayout::tryPlace(Building &building, const set<int> &reserved, bool s
     bool complete = true;
     for (int unit : movingUnits) {
         int button = firstFree(TOP_ROW);
-        if (button == 0) {
-            button = firstFree(MIDDLE_ROW);
-        }
         // Research moves down to make room for units
         for (const vector<int> &row : {MIDDLE_ROW, BOTTOM_ROW}) {
+            if (button == 0) {
+                button = firstFree(row);
+            }
             for (auto candidate = row.rbegin(); candidate != row.rend() && button == 0; candidate++) {
-                int other = taken[*candidate];
+                int other = taken.at(*candidate);
                 if (other >= 0 && !items[other].isUnit && !items[other].pinned) {
                     items[other].button = 0;
                     button = *candidate;
