@@ -160,6 +160,21 @@ int main(int argc, char **argv) {
     cout << "Extracted " << unitsArray.size() << " units" << endl;
   }
 
+  // Units that can attack trees (class 15), this differs between civs
+  root["tree_attackers"] = Value(Json::arrayValue);
+  for (const Civ &civ : df->Civs) {
+    Value unitIDs(Json::arrayValue);
+    for (const Unit &unit : civ.Units) {
+      for (const Task &task : unit.Bird.TaskList) {
+        if (task.ActionType == 7 && task.ClassID == 15) {
+          unitIDs.append(unit.ID);
+          break;
+        }
+      }
+    }
+    root["tree_attackers"].append(unitIDs);
+  }
+
   // Extract techs/researches
   Value techsArray(Json::arrayValue);
   for (size_t i = 0; i < df->Techs.size(); i++) {
