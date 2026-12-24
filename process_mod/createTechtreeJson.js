@@ -67,6 +67,7 @@ const bonusNodes = {
 	287: { nodes: ["Building:1754"], requires: 154 }, // Caravanserai
 	298: { nodes: ["Unit:1750"] }, // Thirisadai
 	299: { nodes: ["Unit:1751", "Unit:1753"], requires: 28 }, // Shrivamsha Rider
+	308: { nodes: ["Unit:1179"], requires: 51 }, // Imperial Scorpion
 	309: { nodes: ["Unit:1180"], requires: 38 }, // Royal Battle Elephant
 	310: { nodes: ["Unit:1181"], requires: 40 }, // Royal Lancer
 	322: { nodes: ["Unit:1263"] }, // Flaming Camel
@@ -103,6 +104,21 @@ const bonusOneAgeEarlier = {
 
 // Units the mod creates itself on fixed IDs, so there is no vanilla node for them
 const modNodes = [
+	{
+		Name: "Imperial Scorpion",
+		"Node Type": "UniqueUnit",
+		"Link Node Type": "UnitUpgrade",
+		"Draw Node Type": "UnitTech",
+		"Use Type": "Unit",
+		"Node Status": AVAILABLE,
+		"Name String ID": 207601,
+		"Age ID": 4,
+		"Building ID": 49,
+		"Help String ID": 307601,
+		"Link ID": 542,
+		"Node ID": 1179,
+		"Picture Index": 89,
+	},
 	{
 		Name: "Royal Battle Elephant",
 		"Node Type": "UniqueUnit",
@@ -373,10 +389,8 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 	}
 
 	switch (bonusId) {
-		case 193: // Can recruit Warrior Priests, 316 already includes them
-			if (!civBonusIds.includes(316)) {
-				tree.add("Unit:1811", techtree[146] == 1)["Building ID"] = MONASTERY;
-			}
+		case 193: // Can recruit Warrior Priests
+			tree.add("Unit:1811", techtree[146] == 1)["Building ID"] = civBonusIds.includes(316) ? FORTIFIED_CHURCH : MONASTERY;
 			break;
 		case 280: {
 			// Folwark replaces Mill. Settlements can be built next to it, the field techs are drawn at the Folwark then
@@ -398,7 +412,8 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 		case 300: {
 			// Camel Scout in Feudal Age
 			tree.add("Unit:1755", techtree[28] == 1);
-			const camelRider = tree.find("Unit:329");
+			// The Camel Scout becomes the Camel Rider in the Castle Age
+			const camelRider = tree.add("Unit:329", techtree[28] == 1);
 			if (camelRider) {
 				camelRider["Link ID"] = 1755;
 				camelRider["Link Node Type"] = "UniqueUnit";
@@ -418,7 +433,6 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 			tree.remove(`Building:${MONASTERY}`);
 			tree.add(`Building:${FORTIFIED_CHURCH}`, techtree[146] == 1);
 			tree.moveTechs([MONASTERY], FORTIFIED_CHURCH);
-			tree.add("Unit:1811", techtree[146] == 1);
 			break;
 		case 317: // Mule Cart replaces Lumber and Mining Camp
 			tree.add(`Building:${MULE_CART}`);

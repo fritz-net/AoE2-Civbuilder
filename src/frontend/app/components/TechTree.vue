@@ -116,7 +116,7 @@
 
         <!-- Nodes -->
         <g
-          v-for="caret in visibleCarets"
+          v-for="caret in allCarets"
           :key="caret.id"
           :class="['node', { 'is-highlight': isHighlighted(caret.id) }]"
         >
@@ -260,7 +260,7 @@ import {
   imagePrefix,
   cost,
 } from '~/composables/useTechtree'
-import { getAllGrantedEntities } from '~/composables/useBonusTechMapping'
+import { bonusOnlyNodes, getBonusEffects } from '~/composables/useBonusTechMapping'
 
 interface Props {
   initialTree?: number[][]
@@ -305,11 +305,8 @@ const emit = defineEmits<{
 
 // Constants for Pasture building management
 const PASTURE_BUILDING_ID = 1889
-const BUILDINGS_ARRAY_INDEX = 1
 
 // Constants for tree array indices
-const UNITS_INDEX = 0
-const TECHS_INDEX = 2
 
 // Constants for Fortified Wall group dependencies
 const FORTIFIED_WALL_TECH_ID = 'tech_194'
@@ -333,7 +330,7 @@ const svgRef = ref<SVGSVGElement | null>(null)
 const helptextRef = ref<HTMLDivElement | null>(null)
 
 // State
-const tree = ref<Tree>(getDefaultTree(typeof window !== 'undefined' ? window.innerHeight : 600, { selectedBonuses: [] }))
+const tree = ref<Tree>(getDefaultTree(typeof window !== 'undefined' ? window.innerHeight : 600))
 const data = ref<TechtreeData | null>(null)
 const localtree = ref<number[][]>([
   [13, 17, 21, 74, 545, 539, 331, 125, 83, 128, 440],
@@ -356,48 +353,16 @@ const containerHeight = ref(typeof window !== 'undefined' ? window.innerHeight :
 const showConfirmDialog = ref(false)
 
 // Computed
-// Flatten selectedBonuses object into a simple array for tree generation
-const flattenedSelectedBonuses = computed(() => {
-  if (!props.selectedBonuses) return []
-  
-  const allBonuses: number[] = []
-  
-  // Extract bonus IDs from all arrays in the object
-  for (const category of Object.values(props.selectedBonuses)) {
-    for (const item of category) {
-      // Handle both number and [number, number] tuple formats
-      const bonusId = Array.isArray(item) ? item[0] : item
-      allBonuses.push(bonusId)
-    }
-  }
-  
-  return allBonuses
-})
+const TYPE_NAMES = ['unit', 'building', 'tech']
+const bonusEffects = computed(() => getBonusEffects(props.selectedBonuses))
 
-const connections = computed(() => getConnections(flattenedSelectedBonuses.value))
+function buildTree(): Tree {
+  return getDefaultTree(typeof window !== 'undefined' ? window.innerHeight : 600, bonusEffects.value)
+}
+
+const connections = computed(() => getConnections(bonusEffects.value))
 const connectionPoints = computed(() => getConnectionPoints(tree.value))
 const parentConnections = computed(() => new Map(connections.value.map(([parent, child]) => [child, parent])))
-
-// Compute entities granted by selected bonuses (units/techs with 0 cost)
-const grantedEntities = computed(() => {
-  // Convert selected bonuses to Map format expected by getAllGrantedEntities
-  const bonusMap = new Map<string, { id: number; count: number }[]>()
-  
-  // Helper to extract bonus ID from entry (could be number or [id, multiplier] tuple)
-  const getBonusId = (entry: number | [number, number]): number => {
-    return Array.isArray(entry) ? entry[0] : entry
-  }
-  
-  // Process each bonus type
-  for (const [bonusType, bonusList] of Object.entries(props.selectedBonuses)) {
-    bonusMap.set(bonusType, bonusList.map(entry => ({
-      id: getBonusId(entry),
-      count: 1
-    })))
-  }
-  
-  return getAllGrantedEntities(bonusMap)
-})
 
 // Scale factor to fit techtree in viewport without vertical scroll when not maximized
 const techtreeScale = computed(() => {
@@ -460,57 +425,10 @@ const allCarets = computed(() => {
   return carets
 })
 
-// Filter out replaced entities - units/buildings that are replaced by bonuses
-const visibleCarets = computed(() => {
-  return allCarets.value.filter(caret => {
-    const type = idType(caret.id)
-    const numId = idID(caret.id)
-    
-    // Hide if this unit is replaced by a bonus
-    if (type === 0 && grantedEntities.value.replaces.units.has(numId)) {
-      return false
-    }
-    // Hide if this building is replaced by a bonus
-    if (type === 1 && grantedEntities.value.replaces.buildings.has(numId)) {
-      return false
-    }
-    
-    return true
-  })
-})
-
-// Computed list of unclickable carets - includes base unclickable carets plus bonus-granted entities
+// Nodes that a bonus gives, needs or replaces can't be switched while the bonus is picked
 const effectiveUnclickableCarets = computed(() => {
-  const unclickable = [...unclickableCarets]
-  
-  // Add all bonus-granted entities (free units/techs/buildings) - these cannot be disabled
-  for (const unitId of grantedEntities.value.free.units) {
-    unclickable.push(`unit_${unitId}`)
-  }
-  for (const techId of grantedEntities.value.free.techs) {
-    unclickable.push(`tech_${techId}`)
-  }
-  for (const buildingId of grantedEntities.value.free.buildings) {
-    unclickable.push(`building_${buildingId}`)
-  }
-  
-  // Add all prerequisites of bonus-granted entities - these also cannot be disabled
-  for (const unitId of grantedEntities.value.prerequisites.units) {
-    unclickable.push(`unit_${unitId}`)
-  }
-  for (const techId of grantedEntities.value.prerequisites.techs) {
-    unclickable.push(`tech_${techId}`)
-  }
-  
-  // Add all replaced entities - these also cannot be clicked (they're hidden)
-  for (const unitId of grantedEntities.value.replaces.units) {
-    unclickable.push(`unit_${unitId}`)
-  }
-  for (const buildingId of grantedEntities.value.replaces.buildings) {
-    unclickable.push(`building_${buildingId}`)
-  }
-  
-  return unclickable
+  const { given, needed, replaced } = bonusEffects.value
+  return [...unclickableCarets, ...given, ...needed, ...replaced.keys()]
 })
 
 // Vertical area of each age, an age can have more rows than the others
@@ -612,13 +530,11 @@ function handleResize() {
 
 // Initialize
 onMounted(async () => {
-  await loadData()
   if (props.initialTree) {
     localtree.value = JSON.parse(JSON.stringify(props.initialTree))
   }
+  await loadData()
   
-  // Handle initial showPastures state - add Pasture to buildings if needed
-  // This will be handled by enableGrantedEntities() when pastures bonus is selected
   if (typeof window !== 'undefined') {
     window.addEventListener('resize', handleResize)
   }
@@ -633,19 +549,10 @@ onUnmounted(() => {
 watch(() => props.initialTree, (newTree) => {
   if (newTree) {
     localtree.value = JSON.parse(JSON.stringify(newTree))
+    applyBonusEffects()
     
     // Recalculate points when tree is loaded from props
-    if (data.value && props.editable) {
-      const usedPoints = calculatePoints()
-      if (props.mode === 'build') {
-        // Build mode: show total points spent
-        techtreePoints.value = usedPoints
-      } else {
-        // Draft mode: show remaining points
-        techtreePoints.value = props.points - usedPoints
-      }
-      emit('update:points', techtreePoints.value)
-    }
+    updatePoints()
   }
 }, { deep: true })
 
@@ -663,22 +570,12 @@ watch(() => props.selectedBonuses, () => {
     console.log('[Scroll Debug] Saving scroll:', { left: currentScrollLeft, top: currentScrollTop })
     
     // Rebuild tree with new bonus units included in structure
-    tree.value = getDefaultTree(typeof window !== 'undefined' ? window.innerHeight : 600, { selectedBonuses: flattenedSelectedBonuses.value })
+    tree.value = buildTree()
     // Enable granted entities in localtree
-    enableGrantedEntities()
+    applyBonusEffects()
     
     // Recalculate points after enabling granted entities
-    if (props.editable) {
-      const usedPoints = calculatePoints()
-      if (props.mode === 'build') {
-        // Build mode: show total points spent
-        techtreePoints.value = usedPoints
-      } else {
-        // Draft mode: show remaining points
-        techtreePoints.value = props.points - usedPoints
-      }
-      emit('update:points', techtreePoints.value)
-    }
+    updatePoints()
     
     // Restore scroll position with multiple attempts for reliability
     // First attempt: nextTick (after Vue DOM update)
@@ -713,43 +610,15 @@ watch(() => props.selectedBonuses, () => {
   }
 }, { deep: true, flush: 'post' })
 
-// Helper function to enable entities granted by bonuses
-function enableGrantedEntities() {
-  // Enable granted units (localtree[0]) - FREE with 0 cost
-  for (const unitId of grantedEntities.value.free.units) {
-    if (!localtree.value[UNITS_INDEX].includes(unitId)) {
-      localtree.value[UNITS_INDEX].push(unitId)
-    }
-  }
-  
-  // Enable granted techs (localtree[2]) - FREE with 0 cost
-  for (const techId of grantedEntities.value.free.techs) {
-    if (!localtree.value[TECHS_INDEX].includes(techId)) {
-      localtree.value[TECHS_INDEX].push(techId)
-    }
-  }
-  
-  // Enable granted buildings (localtree[1]) - FREE with 0 cost
-  for (const buildingId of grantedEntities.value.free.buildings) {
-    if (!localtree.value[BUILDINGS_ARRAY_INDEX].includes(buildingId)) {
-      localtree.value[BUILDINGS_ARRAY_INDEX].push(buildingId)
-    }
-  }
-  
-  // Enable prerequisite units (localtree[0]) - WITH COST
-  for (const unitId of grantedEntities.value.prerequisites.units) {
-    if (!localtree.value[UNITS_INDEX].includes(unitId)) {
-      localtree.value[UNITS_INDEX].push(unitId)
-    }
-  }
-  
-  // Enable prerequisite techs (localtree[2]) - WITH COST
-  for (const techId of grantedEntities.value.prerequisites.techs) {
-    if (!localtree.value[TECHS_INDEX].includes(techId)) {
-      localtree.value[TECHS_INDEX].push(techId)
-    }
-  }
-  
+// Switch on what the bonuses give and need, and drop the nodes of bonuses that aren't picked any more
+function applyBonusEffects() {
+  const { given, needed, offered } = bonusEffects.value
+  const removed = localtree.value.flatMap((ids, type) => ids.map((id) => `${TYPE_NAMES[type]}_${id}`)).filter((id) => bonusOnlyNodes.has(id) && !given.has(id) && !offered.has(id))
+  const missing = [...given, ...needed].filter((id) => !isEnabled(id))
+  if (removed.length === 0 && missing.length === 0) return
+
+  removed.forEach((id) => localtree.value[idType(id)].splice(localtree.value[idType(id)].indexOf(idID(id)), 1))
+  missing.forEach((id) => localtree.value[idType(id)].push(idID(id)))
   emit('update:tree', localtree.value)
 }
 
@@ -770,26 +639,15 @@ async function loadData() {
     setTechtreeData(jsonData)
     
     // Rebuild tree with data and names
-    tree.value = getDefaultTree(typeof window !== 'undefined' ? window.innerHeight : 600, { selectedBonuses: flattenedSelectedBonuses.value })
+    tree.value = buildTree()
     
-    // Recalculate points after data is loaded if tree was already set
-    if (props.editable && localtree.value.some(arr => arr.length > 0)) {
-      const usedPoints = calculatePoints()
-      if (props.mode === 'build') {
-        // Build mode: show total points spent
-        techtreePoints.value = usedPoints
-      } else {
-        // Draft mode: show remaining points
-        techtreePoints.value = props.points - usedPoints
-      }
-      emit('update:points', techtreePoints.value)
-    }
   } catch (error) {
     console.error('Failed to load techtree data:', error)
   }
   
   // Enable entities granted by bonuses after data is loaded
-  enableGrantedEntities()
+  applyBonusEffects()
+  updatePoints()
 }
 
 async function loadLocale(localeCode: string) {
@@ -800,7 +658,7 @@ async function loadLocale(localeCode: string) {
       data.value.strings = strings
       setTechtreeData(data.value)
       // Rebuild tree with localized names
-      tree.value = getDefaultTree(typeof window !== 'undefined' ? window.innerHeight : 600, { selectedBonuses: flattenedSelectedBonuses.value })
+      tree.value = buildTree()
     }
   } catch (error) {
     console.error('Failed to load locale:', error)
@@ -820,25 +678,10 @@ function getCrossPath(): string {
 }
 
 function getCaretColor(caret: Caret): string {
-  // Check if this caret is granted by a bonus (should be colored)
-  const type = idType(caret.id)
-  const numId = idID(caret.id)
-  
-  // Check if this entity is granted by a bonus
-  let isGrantedByBonus = false
-  if (type === 0) {
-    isGrantedByBonus = grantedEntities.value.free.units.has(numId)
-  } else if (type === 1) {
-    isGrantedByBonus = grantedEntities.value.free.buildings.has(numId)
-  } else if (type === 2) {
-    isGrantedByBonus = grantedEntities.value.free.techs.has(numId)
-  }
-  
-  if (isGrantedByBonus) {
+  if (bonusEffects.value.given.has(caret.id)) {
     // Color bonus-granted units
     // Blue for regional units (Mounted Trebuchet only - ID 1923)
-    const MOUNTED_TREBUCHET_ID = 1923
-    if (numId === MOUNTED_TREBUCHET_ID) {
+    if (caret.id === 'unit_1923') {
       return '#4f76d9' // Blue for regional
     }
     // Purple for special/unique bonus units (default)
@@ -850,26 +693,16 @@ function getCaretColor(caret: Caret): string {
 
 function getCaretCost(id: string): number {
   if (!data.value) return 0
-  
-  // Check if this unit/tech/building is granted by a bonus (should be free)
-  const type = idType(id)
-  const numId = idID(id)
-  
-  // Check based on entity type (0=units, 1=buildings, 2=techs)
-  // Only FREE entities get 0 cost, prerequisites have normal cost
-  if (type === 0 && grantedEntities.value.free.units.has(numId)) {
-    return 0
-  }
-  if (type === 1 && grantedEntities.value.free.buildings.has(numId)) {
-    return 0
-  }
-  if (type === 2 && grantedEntities.value.free.techs.has(numId)) {
-    return 0
+  const { given, needed, draftCosts } = bonusEffects.value
+  if (given.has(id)) return 0
+  if (props.mode === 'draft') {
+    if (needed.has(id)) return 0
+    if (draftCosts.has(id)) return draftCosts.get(id)!
   }
   
-  // Return normal cost from data (including for prerequisites)
+  // Return normal cost from data
   const entityType = caretType(id)
-  const entityId = numId.toString()
+  const entityId = idID(id).toString()
   return data.value.data[entityType]?.[entityId]?.tech_cost || 0
 }
 
@@ -1355,18 +1188,10 @@ function handleReset() {
   ]
   
   // Re-enable bonus-granted units after reset
-  enableGrantedEntities()
-  
-  if (props.mode === 'build') {
-    // Build mode: reset to 0 (starting point)
-    techtreePoints.value = 0
-  } else {
-    // Draft mode: reset to initial points limit
-    techtreePoints.value = props.points
-  }
+  applyBonusEffects()
   
   emit('update:tree', localtree.value)
-  emit('update:points', techtreePoints.value)
+  updatePoints()
 }
 
 function handleDone() {
@@ -1418,6 +1243,14 @@ function handleWheel(event: WheelEvent) {
     event.preventDefault()
     techtreeRef.value.scrollLeft += event.deltaY
   }
+}
+
+/** Points spent, or the remaining ones for a player in a draft */
+function updatePoints() {
+  if (!data.value) return
+  const used = calculatePoints()
+  techtreePoints.value = props.mode === 'build' || !props.editable ? used : props.points - used
+  emit('update:points', techtreePoints.value)
 }
 
 function calculatePoints(): number {
