@@ -5707,6 +5707,13 @@ void Civbuilder::createTeamBonuses() {
 
     // Danes TB
     this->teamBonuses[85] = 1457;
+
+    // Mangonel-line minimum range reduced (the Koreans had this until the game gave them the Villager line of sight)
+    e.EffectCommands.clear();
+    for (int mangonel : {UNIT_MANGONEL, UNIT_ONAGER, UNIT_SIEGE_ONAGER}) {
+        e.EffectCommands.push_back(createEC(0, mangonel, -1, 20, 1));
+    }
+    this->createTeamBonus(86, e, "Mangonel-line minimum range reduced");
 }
 
 void Civbuilder::reconfigureEffects() {

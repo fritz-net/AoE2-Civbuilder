@@ -25,7 +25,7 @@ export const numCards = {
   uu: 97,
   castle: 68,
   imp: 65,
-  team: 86
+  team: 87
 }
 
 /**
@@ -830,6 +830,7 @@ const cardDescriptions: [string, number, number, number][][] = [
     ["Repairers work +25% faster", 0, -60, 0],
     ["Knight-line +1 attack vs. Infantry", 1, -61, 0],
     ["Siege Weapons +2 line of sight", 0, -62, 0],
+    ["Mangonel-line minimum range reduced", 0, 1, 0],
   ],
 ]
 

@@ -1,8 +1,8 @@
 const hostname = "https://krakenmeister.com";
 const route = "/civbuilder";
 
-const num_cards = [395, 97, 68, 65, 86];
-const max_sizes = [395, 1, 1, 1, 86];
+const num_cards = [395, 97, 68, 65, 87];
+const max_sizes = [395, 1, 1, 1, 87];
 
 const numCivs = 56;
 
@@ -835,6 +835,7 @@ const card_descriptions = [
 		["Repairers work +25% faster", 0, -60, 0],
 		["Knight-line +1 attack vs. Infantry", 1, -61, 0],
 		["Siege Weapons +2 line of sight", 0, -62, 0],
+		["Mangonel-line minimum range reduced", 0, 1, 0],
 	],
 ];
 

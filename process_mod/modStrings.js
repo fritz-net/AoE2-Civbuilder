@@ -732,6 +732,7 @@ const teamBonusStrings = [
 	"Repairers work +25% faster",
 	"Knight-line +1 attack vs. Infantry",
 	"Siege Weapons +2 line of sight",
+	"Mangonel-line minimum range reduced",
 ];
 
 function getCivType(techtree) {
