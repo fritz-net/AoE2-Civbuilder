@@ -451,7 +451,7 @@ const civBonusStrings = [
 	"Military production buildings and Docks provide +55 food",
 	"Infantry regenerates 10/15/30 HP per minute in Feudal/Castle/Imperial Age",
 	"Shock Infantry and Hei Guang Cavalry +2 attack in Imperial Age",
-	"Dry Dock available one age earlier; Careening and Dry Dock cost and research time -75%",
+	"Careening and Dry Dock free and available one age earlier",
 	"Can recruit Jian Swordsmen",
 	"Gain access to Sun Jian",
 	"Receive one free Villager for each economic upgrade researched",

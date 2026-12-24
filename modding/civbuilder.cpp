@@ -4927,7 +4927,7 @@ void Civbuilder::createCivBonuses() {
     // Jian Swordsmen and Hei Guang Cavalry +2 attack in Imperial Age
     this->civBonuses[CIV_BONUS_341_JIAN_SWORDSMEN_AND_HEI_GUANG_CAVALRY_2] = {TECH_C_BONUS_JIAN_HEI_KUANG_ATTACK};
 
-    // Careening, Dry Dock available one age earlier, cost and research time -75%
+    // Careening, Dry Dock free and available one age earlier
     // The game no longer has requirement techs for this, so create our own
     this->civBonuses[CIV_BONUS_342_CAREENING_DRY_DOCK_AVAILABLE_ONE_AGE_EARLIER] = {TECH_C_BONUS_EARLY_CAREENING_DRY_DOCK};
     e.EffectCommands.clear();
@@ -6325,13 +6325,6 @@ void Civbuilder::reconfigureEffects() {
     }
     this->df->Effects[1076].EffectCommands.push_back(createEC(4, 1944, -1, 9, amountTypetoD(2, 4)));
     this->df->Effects[1076].EffectCommands.push_back(createEC(4, 1946, -1, 9, amountTypetoD(2, 4)));
-
-    // Make Wu research bonus actually use the new dat feature
-    this->df->Effects[1079].EffectCommands.clear();
-    this->df->Effects[1079].EffectCommands.push_back(createEC(8, 374, 17, -1, 0.25));
-    this->df->Effects[1079].EffectCommands.push_back(createEC(8, 374, -3, -1, 0.25));
-    this->df->Effects[1079].EffectCommands.push_back(createEC(8, 375, 17, -1, 0.25));
-    this->df->Effects[1079].EffectCommands.push_back(createEC(8, 375, -3, -1, 0.25));
 
     // Make Khitan bonuses actually use the new dat feature
     this->df->Effects[1004].EffectCommands.clear();

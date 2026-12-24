@@ -454,7 +454,7 @@ const card_descriptions = [
 		["Military production buildings and Docks provide +55 food", 1, -50, 0],
 		["Infantry regenerates 10/15/30 HP per minute in Feudal/Castle/Imperial Age", 2, -50, 0],
 		["Shock Infantry and Hei Guang Cavalry +2 attack in Imperial Age", 1, -50, 0],
-		["Dry Dock available one age earlier; Careening and Dry Dock cost and research time -75%", 2, -50, 0],
+		["Careening and Dry Dock free and available one age earlier", 2, -50, 0],
 		["Can recruit Jian Swordsmen", 2, -50, 0],
 		["Gain access to Sun Jian", 3, -50, 0],
 		["Receive one free Villager for each economic upgrade researched", 3, -51, 0],
