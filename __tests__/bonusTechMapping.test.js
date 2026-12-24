@@ -9,12 +9,9 @@ const { getConnections, getDefaultTree } = require('../src/frontend/app/composab
 const { IMPERIAL_PALADIN } = require('../src/frontend/app/composables/useTechtreeData.ts');
 
 const IMPERIAL_PALADIN_IN_DAT = 9999;
-// The tree that the website starts with
-const START = {
-  Unit: [13, 17, 21, 74, 545, 539, 331, 125, 83, 128, 440],
-  Building: [12, 45, 49, 50, 68, 70, 72, 79, 82, 84, 87, 101, 103, 104, 109, 199, 209, 276, 562, 584, 598, 621, 792],
-  Tech: [22, 101, 102, 103, 408],
-};
+const { createDefaultTree } = require('../src/shared/civTree.js');
+const [Unit, Building, Tech] = createDefaultTree();
+const START = { Unit, Building, Tech };
 const TYPES = ['Unit', 'Building', 'Tech'];
 
 describe('Bonuses that give units or techs', () => {
@@ -43,14 +40,12 @@ describe('Bonuses that give units or techs', () => {
     const [type, number] = id.split('_');
     return `${type[0].toUpperCase()}${type.slice(1)}:${Number(number) === IMPERIAL_PALADIN ? IMPERIAL_PALADIN_IN_DAT : number}`;
   };
-  const PASTURE_TECHS = ['Tech:1014', 'Tech:1013', 'Tech:1012'];
-  const isPastureTech = (key) => PASTURE_TECHS.includes(key);
   const select = (ids) => {
     const selected = { Unit: [...START.Unit], Building: [...START.Building], Tech: [...START.Tech] };
     ids.map(keyOf).forEach((key) => selected[key.split(':')[0]].push(Number(key.split(':')[1])));
     return selected;
   };
-  const newNodes = (before, after) => [...after].filter(([key, available]) => available && !before.get(key) && !isPastureTech(key)).map(([key]) => key);
+  const newNodes = (before, after) => [...after].filter(([key, available]) => available && !before.get(key)).map(([key]) => key);
   const cases = BONUS_TECH_MAPPINGS.map((mapping) => [`${mapping.bonusType} ${mapping.bonusId}`, mapping]);
 
   test.each(cases)('%s gives the same as in the mod', (_, mapping) => {
@@ -58,7 +53,9 @@ describe('Bonuses that give units or techs', () => {
     const before = modTree(undefined, select(needs));
     const after = modTree(mapping, select(needs));
 
-    expect(newNodes(before, after).sort()).toEqual(gives.map(({ id }) => keyOf(id)).sort());
+    // Heavy Warships are picked, but without a ship to upgrade the mod only has them if the Dragon Ship needs them
+    const added = newNodes(before, after).filter((key) => !needs.map(keyOf).includes(key));
+    expect(added.sort()).toEqual(gives.map(({ id }) => keyOf(id)).sort());
     expect(replaces.filter((id) => after.get(keyOf(id)))).toEqual([]);
   });
 

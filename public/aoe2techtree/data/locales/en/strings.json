@@ -1024,5 +1024,15 @@
 	"207602": "Royal Battle Elephant",
 	"228602": "Create <b>Royal Battle Elephant</b> (‹cost›)<br>\nSlow but durable Cavalry. Strong vs. units at close range. Weak vs. Monks and Spearman-line.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, HP (Stable); creation speed (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
 	"207603": "Royal Lancer",
-	"228603": "Create <b>Royal Lancer</b> (‹cost›)<br>\nLight Horseman with increased attack range. Strong in groups. Weak vs. Cavalry, Camel Riders and Archery Units.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, HP (Stable); creation speed (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
+	"228603": "Create <b>Royal Lancer</b> (‹cost›)<br>\nLight Horseman with increased attack range. Strong in groups. Weak vs. Cavalry, Camel Riders and Archery Units.<br>\n<i>Upgrades: attack, armor (Blacksmith); speed, HP (Stable); creation speed (Castle); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+	"5525": "Carrack",
+	"7034": "Medium Warships",
+	"7035": "Heavy Warships",
+	"28035": "Upgrade to <b>Galleon, Fast Fire Ship and Carrack</b> (‹cost›)<br>\nUpgrades War Galleys, Fire Ships and War Hulks. Lets you build Galleons, Fast Fire Ships and Carracks which are stronger and better armored.",
+	"26523": "Build <b>Hulk</b> (‹cost›)<br>\nWarship with a close range melee attack. Strong vs. Fire Ships. Weak vs. Galleys.<br>\n<i>Upgrades: to War Hulk (Dock); attack (Blacksmith); armor, cost, speed (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+	"26524": "Build <b>War Hulk</b> (‹cost›)<br>\nWarship with a close range melee attack. Strong vs. Fire Ships. Weak vs. Galleys.<br>\n<i>Upgrades: to Carrack (Dock); attack (Blacksmith); armor, cost, speed (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+	"26525": "Build <b>Carrack</b> (‹cost›)<br>\nWarship with a close range melee attack. Strong vs. Fire Ships. Weak vs. Galleys.<br>\n<i>Upgrades: attack (Blacksmith); armor, cost, speed (University); more resistant to Monks (Monastery).</i>‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+	"26119": "Build <b>Canoe</b> (‹cost›)<br>\nFast and cheap archer ship.‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›",
+	"209103": "City Wall",
+	"230103": "Build <b>City Wall</b> (‹cost›)<br>\nStone wall that is difficult to breach without siege weapons. Slows down your enemies and warns you of their approach. Cannot be converted by enemy Monks.‹DEFAULT›<br>\n‹hp› ‹attack› ‹armor› ‹piercearmor› ‹range›"
 }

@@ -127,6 +127,10 @@ import {
   CHAMPI_WARRIOR,
   ELITE_CHAMPI_WARRIOR,
   CATAPULT_GALLEON,
+  HULK,
+  WAR_HULK,
+  CARRACK,
+  HEAVY_WARSHIPS,
   MOUNTED_CROSSBOWMAN,
   HEAVY_MOUNTED_CROSSBOWMAN,
   VARANGIAN_GUARD,
@@ -446,6 +450,10 @@ export function getConnections(bonuses: BonusEffects = getBonusEffects()): [stri
     [u(DEMOLITION_SHIP), u(HEAVY_DEMO_SHIP)],
     [b(DOCK), u(GALLEY)],
     [u(GALLEY), u(WAR_GALLEY)],
+    [b(DOCK), u(HULK)],
+    [u(HULK), u(WAR_HULK)],
+    [u(WAR_HULK), u(CARRACK)],
+    [b(DOCK), t(HEAVY_WARSHIPS)],
     [u(WAR_GALLEY), u(GALLEON)],
     [b(DOCK), t(CAREENING)],
     [t(CAREENING), t(DRY_DOCK)],
@@ -755,15 +763,19 @@ export function getDefaultTree(windowHeight: number = 600, bonuses: BonusEffects
   docklane.rows.feudal_1.push(unit(TRADE_COG))
   docklane.rows.feudal_1.push(unit(DEMOLITION_RAFT))
   docklane.rows.feudal_1.push(unit(GALLEY))
+  docklane.rows.feudal_1.push(unit(HULK))
   docklane.rows.castle_1.push(unit(FIRE_SHIP))
   docklane.rows.castle_1.push(tech(GILLNETS))
   docklane.rows.castle_1.push(unit(DEMOLITION_SHIP))
   docklane.rows.castle_1.push(unit(WAR_GALLEY))
+  docklane.rows.castle_1.push(unit(WAR_HULK))
   docklane.rows.castle_1.push(tech(CAREENING))
   docklane.rows.imperial_1.push(unit(FAST_FIRE_SHIP))
   docklane.rows.imperial_1.push(unit(CANNON_GALLEON))
   docklane.rows.imperial_1.push(unit(HEAVY_DEMO_SHIP))
   docklane.rows.imperial_1.push(unit(GALLEON))
+  docklane.rows.imperial_1.push(unit(CARRACK))
+  docklane.rows.imperial_1.push(tech(HEAVY_WARSHIPS))
   docklane.rows.imperial_2.push(unit(LOU_CHUAN))
   docklane.rows.imperial_2.push(unit(ELITE_CANNON_GALLEON))
   docklane.rows.imperial_2.push(unit(DROMON))
@@ -973,6 +985,7 @@ export function getDefaultTree(windowHeight: number = 600, bonuses: BonusEffects
     dock: docklane,
     monastery: monasterylane,
     house: houselane,
+    wall: walllane,
   }
   for (const { id, lane, row } of bonuses.gives) {
     if (!lane || !row) continue

@@ -20,6 +20,7 @@ const { normalizeDescription } = require("./process_mod/civDataUtils.js");
 const { extractBonusId, createModData, addVanillaCivs } = require("./process_mod/modData.js");
 const commonJs = require("./public/js/common.js");
 const { integrateNuxt } = require("./nuxt-integration.js");
+const { upgradeTree } = require("./src/shared/civTree.js");
 const { sanitizeButtonLayout, findSharedButton } = require("./src/shared/buttonLayout.js");
 const { previewButtonLayout } = require("./process_mod/buttonLayoutPreview.ts");
 const { generateModFilename, generateModFilenameNoExt } = require("./process_mod/modFilename.js");
@@ -1305,9 +1306,10 @@ async function createDraftMod(draft) {
 		}
 		mod_data.imptech.push(imptechs);
 		//Tech Tree
-		for (var j = 0; j < draft["players"][i]["tree"].length; j++) {
-			for (var k = 0; k < draft["players"][i]["tree"][j].length; k++) {
-				player_techtree[indexDictionary[j][draft["players"][i]["tree"][j][k].toString()]] = 1;
+		const tree = upgradeTree(draft["players"][i]["tree"], draft["players"][i]["bonuses"]?.[0]);
+		for (var j = 0; j < tree.length; j++) {
+			for (var k = 0; k < tree[j].length; k++) {
+				player_techtree[indexDictionary[j][tree[j][k].toString()]] = 1;
 			}
 		}
 		mod_data.techtree.push(player_techtree);

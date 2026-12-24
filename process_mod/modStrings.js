@@ -1,5 +1,6 @@
 const fs = require("fs");
 const { getModCivIDs } = require("./vanillaGameFiles.js");
+const { shipUpgradeStrings } = require("./shipUpgrades.js");
 
 module.exports = {
 	interperateLanguage,
@@ -1413,6 +1414,8 @@ function interperateLanguage(json_path, txt_path) {
 	stringStream.write('202401 "Research Shigeto Yumi (' + getUniqueName(53, "imptech") + ', Mounted Archers, and Towers attack 15% faster and deal +2 bonus damage vs. unique units)"\n');
 	stringStream.write('222401 "Research <b>Shigeto Yumi<b> (<cost>)\\n' + getUniqueName(53, "imptech") + ', Mounted Archers, and Towers attack 15% faster and deal +2 bonus damage vs. unique units."\n');
 	stringStream.write('211401 "Shigeto\\nYumi"\n');
+
+	stringStream.write(shipUpgradeStrings());
 
 	fs.appendFileSync(txt_path, strings.join(""));
 }

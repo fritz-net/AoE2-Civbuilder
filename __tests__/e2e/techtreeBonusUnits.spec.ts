@@ -212,7 +212,7 @@ test.describe('TechTree Bonus-Granted Units', () => {
     
     // Verify Slinger is enabled (tech count increases)
     const techsEnabledBefore = page.locator('text=/Techs Enabled: \\d+/')
-    await expect(techsEnabledBefore).toContainText(/Techs Enabled: 40/)
+    await expect(techsEnabledBefore).toContainText(/Techs Enabled: 41/)
     
     // Click Reset Tree button
     const resetButton = page.getByRole('button', { name: /Reset Tree/i })
@@ -221,7 +221,7 @@ test.describe('TechTree Bonus-Granted Units', () => {
     
     // Slinger should still be enabled after reset (bonus is still selected)
     const techsEnabledAfter = page.locator('text=/Techs Enabled: \\d+/')
-    await expect(techsEnabledAfter).toContainText(/Techs Enabled: 40/)
+    await expect(techsEnabledAfter).toContainText(/Techs Enabled: 41/)
     
     // Points should still be 0 (bonus units don't consume points)
     const pointsDisplay = page.locator('text=/Points Spent: \\d+/')
@@ -414,6 +414,23 @@ test.describe('TechTree Bonus-Granted Units', () => {
     // Everything can still be reset and filled around them
     await page.locator('.techtree-container').getByRole('button', { name: 'Reset', exact: true }).first().click();
     await expect(node('unit_283').locator('.cross')).toHaveCount(0);
+  });
+
+  test('should link Heavy Warships to the ships that need it', async ({ page }) => {
+    const cross = (id: string) => page.locator('g.node', { has: page.locator(`[data-caret-id="${id}"]`) }).locator('.cross');
+    const click = (id: string) => page.locator(`[data-caret-id="${id}"]`).click({ force: true });
+    await page.getByRole('radio', { name: /Draft Mode/i }).check();
+    await expect(cross('unit_2626')).toHaveCount(1);
+
+    // Hulk 1, War Hulk 2, Carrack 5
+    await click('unit_2628');
+    for (const id of ['unit_2626', 'unit_2627', 'unit_2628', 'tech_35']) await expect(cross(id)).toHaveCount(0);
+    await expect(page.locator('.points')).toContainText('242');
+
+    await click('tech_35');
+    await expect(cross('unit_2628')).toHaveCount(1);
+    await expect(cross('unit_2627')).toHaveCount(0);
+    await expect(page.locator('.points')).toContainText('247');
   });
 
   test('should let players pick the Pasture techs for points', async ({ page }) => {

@@ -153,6 +153,7 @@ export const TOWN_CENTER_2 = 621
 export const PALISADE_GATE = 792
 export const PASTURE = 1889
 export const SETTLEMENT = 2556
+export const CITY_WALL = 370
 
 // Unit IDs
 export const ARCHER = 4
@@ -233,6 +234,10 @@ export const CHAMPI_SCOUT = 2550
 export const CHAMPI_RUNNER = 2588
 export const CHAMPI_WARRIOR = 2552
 export const ELITE_CHAMPI_WARRIOR = 2554
+export const HULK = 2626
+export const WAR_HULK = 2627
+export const CARRACK = 2628
+export const CANOE = 778
 export const CATAPULT_GALLEON = 2633
 export const MOUNTED_CROSSBOWMAN = 2700
 export const HEAVY_MOUNTED_CROSSBOWMAN = 2701
@@ -312,6 +317,7 @@ export const MULE_CART = 1808
 export const GOLD_MINING = 55
 export const KEEP_TECH = 63
 export const BOMBARD_TOWER_TECH = 64
+export const HEAVY_WARSHIPS = 35
 export const GILLNETS = 65
 export const FORGING = 67
 export const IRON_CASTING = 68

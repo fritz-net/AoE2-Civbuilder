@@ -16,14 +16,11 @@
 </template>
 
 <script setup lang="ts">
+import { createDefaultTree } from '~/../../shared/civTree'
 const config = useRuntimeConfig()
 const techTreeRef = ref<any>(null)
 
-const initialTree = ref([
-  [13, 17, 21, 74, 545, 539, 331, 125, 83, 128, 440],
-  [12, 45, 49, 50, 68, 70, 72, 79, 82, 84, 87, 101, 103, 104, 109, 199, 209, 276, 562, 584, 598, 621, 792],
-  [22, 101, 102, 103, 408],
-])
+const initialTree = ref(createDefaultTree())
 
 const startingPoints = ref(100)
 // Derive techtree path from runtime config - use parent of /v2/ base URL
