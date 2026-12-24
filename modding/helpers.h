@@ -48,6 +48,12 @@ const int CHAMPI_SCOUT_INDEX = 169;
 const int FIRE_SHIP_INDEX = 67;
 const int WAR_GALLEY_INDEX = 73;
 const int WAR_HULK_INDEX = 180;
+const int GALLEON_INDEX = 74;
+const int FAST_FIRE_SHIP_INDEX = 68;
+const int CARRACK_INDEX = 181;
+// The ships that Warships and Heavy Warships upgrade
+const vector<vector<int>> SHIP_UPGRADE_INDICES = {{WAR_GALLEY_INDEX, FIRE_SHIP_INDEX, WAR_HULK_INDEX}, {GALLEON_INDEX, FAST_FIRE_SHIP_INDEX, CARRACK_INDEX}};
+const int SHIP_UPGRADE_STRINGS = 44419;
 const int PALISADE_WALL_INDEX = 141;
 // Every civ with Pastures gets its own copies of these techs, assignCivBonuses() disables them
 const int DOMESTICATION_INDEX = 183;

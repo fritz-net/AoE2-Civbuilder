@@ -4,6 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { createTechtreeJson } = require('../process_mod/createTechtreeJson.js');
+const { shipUpgradeStrings } = require('../process_mod/shipUpgrades.js');
 const { getModCivIDs, loadVanillaCivilizations, loadVanillaPresets } = require('../process_mod/vanillaGameFiles.js');
 const { createDefaultTree, upgradeTree } = require('../src/shared/civTree.js');
 const { Civ } = require('../mod_tests/civ.ts');
@@ -32,6 +33,7 @@ const oldTree = () => createDefaultTree().map((ids) => ids.filter((id) => id !==
 const cases = {
   'a new civ': { tree: tree(), ships: ['GALLEY', 'WAR_GALLEY'] },
   'an old civ': { tree: oldTree(), ships: ['GALLEY', 'WAR_GALLEY', 'HULK', 'WAR_HULK', 'CARRACK'], heavyWarships: true },
+  'an old civ with all ships': { tree: [[...oldTree()[0], FIRE_GALLEY, FIRE_SHIP, FAST_FIRE_SHIP, GALLEON], ...oldTree().slice(1)], ships: Object.keys(SHIPS), heavyWarships: true },
   'an old civ with Pastures': { tree: oldTree(), bonuses: [PASTURES], ships: ['GALLEY', 'WAR_GALLEY', 'HULK', 'WAR_HULK', 'CARRACK'], heavyWarships: true, pastureTechs: 3 },
   'Pastures without techs': { tree: tree(), bonuses: [PASTURES], ships: ['GALLEY', 'WAR_GALLEY'], pastureTechs: 0 },
   'Pastures with the first tech': { tree: tree({ techs: [1014] }), bonuses: [PASTURES], ships: ['GALLEY', 'WAR_GALLEY'], pastureTechs: 1 },
@@ -82,6 +84,29 @@ describe('Custom tech trees', () => {
       const shown = nodes.filter((node) => ['Domestication', 'Pastoralism', 'Transhumance'].includes(node.Name) && node['Node Status'] !== 'NotAvailable');
       expect(shown).toHaveLength(pastureTechs);
     }
+  });
+
+  test.each([
+    ['a new civ', 34, 'Upgrade to War Galley'],
+    ['an old civ', 35, 'Upgrade to Carrack'],
+    ['the Fire Galley but no Fire Ship', 34, 'Upgrade to War Galley'],
+    ['the Dragon Ship', 34, 'Upgrade to War Galley and Fire Ship'],
+    ['the Dragon Ship', 35, 'Research Heavy Warships'],
+    // The game's own text names all three ships
+    ['an old civ with all ships', 34, undefined],
+    ['an old civ with all ships', 35, undefined],
+  ])('%s: the text of tech %i names the ships it upgrades', (name, tech, text) => {
+    const id = ids[Object.keys(cases).indexOf(name)];
+    const strings = new Map([...shipUpgradeStrings().matchAll(/^(\d+) "(.*)"$/gm)].map(([, stringID, line]) => [Number(stringID), line]));
+    const DESCRIPTION = 8;
+    const stringID = dump.effects[dump.civs[id].techTreeEffect].find(([type, a, b]) => type === 8 && a === tech && b === DESCRIPTION)?.[4];
+    const json = JSON.parse(fs.readFileSync(path.join(dir, 'trees', `${civilizations[id].tech_tree_name}.json`), 'utf8'));
+    const node = [...json.civ_techs_buildings, ...json.civ_techs_units].find((other) => other['Use Type'] === 'Tech' && other['Node ID'] === tech);
+
+    expect(strings.get(stringID)).toBe(text);
+    if (text) expect(strings.get(stringID + 20000)).toContain('<cost>');
+    // The tree shows the same tooltip
+    expect(node['Help String ID']).toBe(text ? stringID + 99000 : 107000 + tech);
   });
 
   test('new trees and broken ones are not changed', () => {

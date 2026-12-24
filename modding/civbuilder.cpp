@@ -6722,6 +6722,26 @@ map<int, int> Civbuilder::separateShipUpgrades() {
     return upgradeTechs;
 }
 
+// The texts of Warships and Heavy Warships name all three ships. If a civ goes without some of them, it needs another one.
+// The texts are in process_mod/shipUpgrades.js, one for each combination.
+void Civbuilder::describeShipUpgrades(int civ) {
+    const int techs[] = {TECH_WAR_GALLEY, TECH_GALLEON};
+    const Json::Value &techtree = this->config["techtree"][civ];
+    for (int tier = 0; tier < 2; tier++) {
+        const vector<int> &ships = SHIP_UPGRADE_INDICES[tier];
+        int combination = 0;
+        for (int bit = 0; bit < (int)ships.size(); bit++) {
+            // Trees from before the Hulk could be picked don't have all entries
+            if ((int)techtree.size() <= ships[bit] || techtree[ships[bit]] == 1) {
+                combination |= 1 << bit;
+            }
+        }
+        if (combination != 7) {
+            this->df->Effects[techTreeIDs[civ]].EffectCommands.push_back(createEC(8, techs[tier], 8, -1, SHIP_UPGRADE_STRINGS + tier * 8 + combination));
+        }
+    }
+}
+
 void Civbuilder::assignBasicTechs() {
     const map<int, int> shipUpgrades = this->separateShipUpgrades();
     // Regional units (eagles, camels, battle elephants, ...) are disabled for everyone unless the tech tree enables them
@@ -6749,6 +6769,8 @@ void Civbuilder::assignBasicTechs() {
                 this->df->Effects[techTreeIDs[i]].EffectCommands.push_back(createEC(8, basicTechs[j], 12, -1, 1));
             }
         }
+
+        this->describeShipUpgrades(i);
 
         // Default: scout start
         this->df->Civs[getCivID(i)].Resources[263] = 448;

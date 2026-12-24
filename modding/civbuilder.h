@@ -122,6 +122,7 @@ class Civbuilder {
     void assignUniqueUnits();
     void sortEliteUpgrades();
     map<int, int> separateShipUpgrades();
+    void describeShipUpgrades(int civ);
     void assignBasicTechs();
     void assignUniqueTechs();
     void assignCivBonuses();

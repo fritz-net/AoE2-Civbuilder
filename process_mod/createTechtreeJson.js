@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { indexDictionary } = require("./constants.js");
 const { loadVanillaCivilizations, getModCivIDs, loadDatIds } = require("./vanillaGameFiles.js");
+const { getShipUpgradeHelp } = require("./shipUpgrades.js");
 
 module.exports = {
 	createTechtreeJson,
@@ -590,6 +591,9 @@ function createTechtreeJson(data_json, techtree_dir) {
 				nodes.forEach((key) => tree.add(key, requires === undefined || techtree[requires] == 1));
 			}
 		}
+		getShipUpgradeHelp(techtree).forEach(({ tech, helpStringID }) => {
+			tree.find(`Tech:${tech}`)["Help String ID"] = helpStringID;
+		});
 		applyTechCopies(tree, ids.techCopies ?? {});
 
 		if (ids.uniqueUnit) {
