@@ -260,13 +260,14 @@ export function isCustomUnit(value: unknown): value is CustomUUData {
   return typeof value === 'object' && value !== null && (value as CustomUUData).type === 'custom';
 }
 
-/** Copy of a loaded unit, with the base unit that was meant when it was saved */
+/** Copy of a loaded unit, with the base unit that was meant when it was saved and without negative pierce armor */
 export function upgradeCustomUnit(unit: CustomUUData): CustomUUData {
   const copy: CustomUUData = JSON.parse(JSON.stringify(unit));
   if ((copy.version ?? 1) < CUSTOM_UU_VERSION) {
     copy.baseUnit = OLD_BASE_UNITS[copy.unitType]?.[copy.baseUnit] ?? copy.baseUnit;
     copy.version = CUSTOM_UU_VERSION;
   }
+  copy.pierceArmor = Math.max(copy.pierceArmor, 0);
   return copy;
 }
 
@@ -348,10 +349,11 @@ export function useCustomUU(initialMode: EditorMode = 'demo') {
       });
     }
 
-    if (unit.pierceArmor < -3 || unit.pierceArmor > 10) {
+    // The game counts negative pierce armor as 10000
+    if (unit.pierceArmor < 0 || unit.pierceArmor > 10) {
       errors.push({
         field: 'pierceArmor',
-        message: 'Pierce armor must be between -3 and 10',
+        message: 'Pierce armor must be between 0 and 10',
         severity: 'error'
       });
     }

@@ -194,7 +194,7 @@ interface SpecialAbility {
     },
     "pierceArmor": {
       "type": "integer",
-      "minimum": -3,
+      "minimum": 0,
       "maximum": 10
     },
     "attackSpeed": {

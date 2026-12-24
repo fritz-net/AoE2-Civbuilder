@@ -250,7 +250,7 @@
                 id="pierce-armor"
                 v-model.number="customUnit.pierceArmor" 
                 type="number" 
-                min="-3"
+                min="0"
                 max="10"
                 :class="{ 'over-budget': isStatOverBudget('pierceArmor', customUnit.pierceArmor) }"
                 @input="onUnitChange"
@@ -258,7 +258,7 @@
               <div class="slider-with-value">
                 <BudgetSlider
                   v-model="customUnit.pierceArmor"
-                  :min="-3"
+                  :min="0"
                   :max="10"
                   :budget-limit="maxPoints ? getMaxValue('pierceArmor') : null"
                   @change="onUnitChange"

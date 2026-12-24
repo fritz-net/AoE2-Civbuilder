@@ -970,7 +970,8 @@ void Civbuilder::createCustomUU(int civIndex, Value customData) {
     base.health = customData.get("health", 100).asInt();
     base.attack = customData.get("attack", 10).asInt();
     base.meleeArmor = customData.get("meleeArmor", 0).asInt();
-    base.pierceArmor = customData.get("pierceArmor", 0).asInt();
+    // The game counts negative pierce armor as 10000
+    base.pierceArmor = max(0, customData.get("pierceArmor", 0).asInt());
     base.range = customData.get("range", 0).asInt();
     const CustomUnitStats elite = getEliteStats(base, customData.get("unitType", "infantry").asString());
 

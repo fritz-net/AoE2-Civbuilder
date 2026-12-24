@@ -109,7 +109,7 @@ Custom unique units must belong to one of four primary categories. Each category
 | Health | 15 | 250 | Below 20 is fragile, above 180 is very tanky |
 | Attack | 2 | 35 | Higher for siege with bonuses |
 | Melee Armor | -3 | 10 | Negative is rare, 6+ is very high |
-| Pierce Armor | -3 | 10 | Negative makes unit vulnerable to arrows |
+| Pierce Armor | 0 | 10 | The game counts negative values as 10000 |
 | Attack Speed | 0.8 | 6.0 | Lower is faster, 2.0 is typical |
 | Movement Speed | 0.50 | 1.65 | Below 0.8 is slow, above 1.5 is very fast |
 | Range | 0 | 12 | 0 = melee, 1 = Kamayuk, 4-7 typical for archers |
