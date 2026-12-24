@@ -358,10 +358,8 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 	}
 
 	switch (bonusId) {
-		case 193: // Can recruit Warrior Priests, 316 already includes them
-			if (!civBonusIds.includes(316)) {
-				tree.add("Unit:1811", techtree[146] == 1)["Building ID"] = MONASTERY;
-			}
+		case 193: // Can recruit Warrior Priests
+			tree.add("Unit:1811", techtree[146] == 1)["Building ID"] = civBonusIds.includes(316) ? FORTIFIED_CHURCH : MONASTERY;
 			break;
 		case 280: {
 			// Folwark replaces Mill, unless Pastures are active too
@@ -406,7 +404,6 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 			tree.remove(`Building:${MONASTERY}`);
 			tree.add(`Building:${FORTIFIED_CHURCH}`, techtree[146] == 1);
 			tree.moveTechs([MONASTERY], FORTIFIED_CHURCH);
-			tree.add("Unit:1811", techtree[146] == 1);
 			break;
 		case 317: // Mule Cart replaces Lumber and Mining Camp
 			tree.add(`Building:${MULE_CART}`);
