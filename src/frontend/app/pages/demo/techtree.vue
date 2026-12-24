@@ -106,6 +106,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
+import { createDefaultTree } from '~/../../shared/civTree'
 
 const config = useRuntimeConfig()
 const techTreeRef = ref<any>(null)
@@ -200,11 +201,7 @@ const testBonusesGrouped = [
 
 // State
 const currentPoints = ref(0)
-const currentTree = ref<number[][]>([
-  [13, 17, 21, 74, 545, 539, 331, 125, 83, 128, 440],
-  [12, 45, 49, 50, 68, 70, 72, 79, 82, 84, 87, 101, 103, 104, 109, 199, 209, 276, 562, 584, 598, 621, 792],
-  [22, 101, 102, 103, 408],
-])
+const currentTree = ref<number[][]>(createDefaultTree())
 
 // Computed
 const relativePath = computed(() => {
@@ -288,11 +285,7 @@ function handlePointsUpdate(points: number) {
 }
 
 function resetTree() {
-  currentTree.value = [
-    [13, 17, 21, 74, 545, 539, 331, 125, 83, 128, 440],
-    [12, 45, 49, 50, 68, 70, 72, 79, 82, 84, 87, 101, 103, 104, 109, 199, 209, 276, 562, 584, 598, 621, 792],
-    [22, 101, 102, 103, 408],
-  ]
+  currentTree.value = createDefaultTree()
   currentPoints.value = initialPoints.value
   treeKey.value++
 }

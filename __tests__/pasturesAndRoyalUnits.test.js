@@ -34,8 +34,8 @@ describe('Pastures and Royal Units Techtree Generation', () => {
   const findNode = (nodes, name) => nodes.find((node) => node.Name === name);
 
   test('should generate techtree with pastures (bonus 356)', () => {
-    // 122-124: farm techs, 139: Farm
-    const civ = generateTree([356], [122, 123, 124, 139]);
+    // 122-124: farm techs, 139: Farm, 183-184: the first two pasture techs
+    const civ = generateTree([356], [122, 123, 124, 139, 183, 184]);
 
     // Like the Khitans: the Mill stays, the Farm and its techs are greyed out
     expect(findNode(civ.civ_techs_buildings, 'Mill')['Node Status']).toBe('ResearchedCompleted');
@@ -44,8 +44,8 @@ describe('Pastures and Royal Units Techtree Generation', () => {
     for (const name of ['Horse Collar', 'Heavy Plow', 'Crop Rotation']) {
       expect(findNode(civ.civ_techs_units, name)['Node Status']).toBe('NotAvailable');
     }
-    for (const name of ['Domestication', 'Pastoralism', 'Transhumance']) {
-      expect(findNode(civ.civ_techs_units, name)['Node Status']).toBe('ResearchedCompleted');
+    for (const [name, status] of [['Domestication', 'ResearchedCompleted'], ['Pastoralism', 'ResearchedCompleted'], ['Transhumance', 'NotAvailable']]) {
+      expect(findNode(civ.civ_techs_units, name)['Node Status']).toBe(status);
     }
   });
 

@@ -19,6 +19,7 @@ const SIEGE_WORKSHOP = 49;
 const STABLE = 101;
 const CASTLE = 82;
 const KNIGHT = 38;
+const HULK = 2626;
 const HEI_GUANG = 1944;
 const EAGLE = 751;
 const FIRE_LANCER = 1901;
@@ -309,7 +310,7 @@ describe("Button layout", () => {
   test("gives a rearranged Dock one hotkey per button", () => {
     const [changed, unchanged] = layout(
       { tree: FULL_TREE, bonuses: [50, 51, 69] },
-      { tree: treeWith(KNIGHT) },
+      { tree: treeWith(KNIGHT, HULK) },
     );
     const dock = items(changed, DOCK);
     const page = (from, to) =>

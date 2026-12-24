@@ -250,6 +250,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { createDefaultTree } from '~/../../shared/civTree'
 import { useRoute, useRouter } from 'vue-router'
 import { useDraft } from '~/composables/useDraft'
 import { useBonusData, roundTypeToBonusType } from '~/composables/useBonusData'
@@ -326,11 +327,7 @@ const { getBonusCards, getBonusImageUrl, rarityNames } = useBonusData()
 const civConfig = ref<CivConfig>({
   alias: '',
   flag_palette: [3, 4, 5, 6, 7, 3, 3, 3],
-  tree: [
-    [13, 17, 21, 74, 545, 539, 331, 125, 83, 128, 440],
-    [12, 45, 49, 50, 68, 70, 72, 79, 82, 84, 87, 101, 103, 104, 109, 199, 209, 276, 562, 584, 598, 621, 792],
-    [22, 101, 102, 103, 408],
-  ],
+  tree: createDefaultTree(),
   bonuses: [[], [], [], [], []],
   architecture: 1,
   language: 0,

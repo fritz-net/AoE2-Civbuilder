@@ -260,6 +260,7 @@ import {
   imagePrefix,
   cost,
 } from '~/composables/useTechtree'
+import { createDefaultTree, upgradeTree } from '~/../../shared/civTree'
 import { bonusOnlyNodes, getBonusEffects } from '~/composables/useBonusTechMapping'
 
 interface Props {
@@ -332,11 +333,7 @@ const helptextRef = ref<HTMLDivElement | null>(null)
 // State
 const tree = ref<Tree>(getDefaultTree(typeof window !== 'undefined' ? window.innerHeight : 600))
 const data = ref<TechtreeData | null>(null)
-const localtree = ref<number[][]>([
-  [13, 17, 21, 74, 545, 539, 331, 125, 83, 128, 440],
-  [12, 45, 49, 50, 68, 70, 72, 79, 82, 84, 87, 101, 103, 104, 109, 199, 209, 276, 562, 584, 598, 621, 792],
-  [22, 101, 102, 103, 408],
-])
+const localtree = ref<number[][]>(createDefaultTree())
 const techtreePoints = ref(props.points)
 const focusedCaret = ref<Caret | null>(null)
 const helpVisible = ref(false)
@@ -353,6 +350,8 @@ const containerHeight = ref(typeof window !== 'undefined' ? window.innerHeight :
 const showConfirmDialog = ref(false)
 
 // Computed
+const HEAVY_WARSHIPS_ID = 'tech_35'
+const HEAVY_WARSHIP_UNITS = ['unit_442', 'unit_532', 'unit_2628'] // Galleon, Fast Fire Ship, Carrack
 const TYPE_NAMES = ['unit', 'building', 'tech']
 const bonusEffects = computed(() => getBonusEffects(props.selectedBonuses))
 
@@ -531,7 +530,7 @@ function handleResize() {
 // Initialize
 onMounted(async () => {
   if (props.initialTree) {
-    localtree.value = JSON.parse(JSON.stringify(props.initialTree))
+    localtree.value = loadTree(props.initialTree)
   }
   await loadData()
   
@@ -548,7 +547,7 @@ onUnmounted(() => {
 
 watch(() => props.initialTree, (newTree) => {
   if (newTree) {
-    localtree.value = JSON.parse(JSON.stringify(newTree))
+    localtree.value = loadTree(newTree)
     applyBonusEffects()
     
     // Recalculate points when tree is loaded from props
@@ -609,6 +608,10 @@ watch(() => props.selectedBonuses, () => {
     })
   }
 }, { deep: true, flush: 'post' })
+
+function loadTree(newTree: number[][]): number[][] {
+  return upgradeTree(JSON.parse(JSON.stringify(newTree)), props.selectedBonuses.civ)
+}
 
 // Switch on what the bonuses give and need, and drop the nodes of bonuses that aren't picked any more
 function applyBonusEffects() {
@@ -945,6 +948,9 @@ function getSpecialPrerequisites(caretId: string): string[] {
   if (caretId === BOMBARD_TOWER_BUILDING_ID && !isEnabled(CHEMISTRY_ID)) {
     specialPrereqs.push(CHEMISTRY_ID)
   }
+  if (HEAVY_WARSHIP_UNITS.includes(caretId) && !isEnabled(HEAVY_WARSHIPS_ID)) {
+    specialPrereqs.push(HEAVY_WARSHIPS_ID)
+  }
   return specialPrereqs
 }
 
@@ -1137,6 +1143,14 @@ function handleLinkedCarets(caretId: string, enable: boolean) {
   if (enable && (caretId === 'unit_5' || caretId === 'unit_420' || caretId === 'unit_36')) {
     enableCaret('tech_47', false)
   }
+
+  // Heavy Warships upgrades to these ships
+  if (!enable && caretId === HEAVY_WARSHIPS_ID) {
+    HEAVY_WARSHIP_UNITS.forEach(disableCaret)
+  }
+  if (enable && HEAVY_WARSHIP_UNITS.includes(caretId)) {
+    enableCaret(HEAVY_WARSHIPS_ID, false)
+  }
 }
 
 function handleFill() {
@@ -1181,11 +1195,7 @@ function handleFill() {
 }
 
 function handleReset() {
-  localtree.value = [
-    [13, 17, 21, 74, 545, 539, 331, 125, 83, 128, 440],
-    [12, 45, 49, 50, 68, 70, 72, 79, 82, 84, 87, 101, 103, 104, 109, 199, 209, 276, 562, 584, 598, 621, 792],
-    [22, 101, 102, 103, 408],
-  ]
+  localtree.value = createDefaultTree()
   
   // Re-enable bonus-granted units after reset
   applyBonusEffects()

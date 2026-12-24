@@ -121,6 +121,7 @@ class Civbuilder {
     void recordUniqueTechID(int civIndex, const string &type, int sourceTech, int allocatedTech);
     void assignUniqueUnits();
     void sortEliteUpgrades();
+    map<int, int> separateShipUpgrades();
     void assignBasicTechs();
     void assignUniqueTechs();
     void assignCivBonuses();

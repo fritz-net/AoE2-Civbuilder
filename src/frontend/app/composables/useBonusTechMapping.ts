@@ -7,10 +7,10 @@
 import {
   type LaneRows,
   // Buildings
-  ARCHERY_RANGE, BARRACKS, CARAVANSERAI, DOCK, DONJON, FARM, FEITORIA, FOLWARK, FORTIFIED_CHURCH, KREPOST, LUMBER_CAMP, MARKET, MILL,
-  MINING_CAMP, MONASTERY, MULE_CART, PASTURE, SETTLEMENT, SIEGE_WORKSHOP, STABLE,
+  ARCHERY_RANGE, BARRACKS, CARAVANSERAI, CITY_WALL, DOCK, DONJON, FARM, FEITORIA, FOLWARK, FORTIFIED_CHURCH, FORTIFIED_WALL, GATE, KREPOST, LUMBER_CAMP, MARKET, MILL,
+  MINING_CAMP, MONASTERY, MULE_CART, PASTURE, SETTLEMENT, SIEGE_WORKSHOP, STABLE, STONE_WALL,
   // Units
-  BATTLE_ELEPHANT, BOLAS_RIDER, BOMBARD_CANNON, CAMEL_RIDER, CAMEL_SCOUT, CARAVEL, CAVALIER, CHAMPION, CONDOTTIERO, DRAGON_SHIP,
+  BATTLE_ELEPHANT, BOLAS_RIDER, BOMBARD_CANNON, CAMEL_RIDER, CAMEL_SCOUT, CANOE, CARAVEL, CAVALIER, CHAMPION, CONDOTTIERO, DRAGON_SHIP,
   ELITE_BATTLE_ELEPHANT, ELITE_BOLAS_RIDER, ELITE_CARAVEL, ELITE_GENITOUR, ELITE_IBIRAPEMA_WARRIOR, ELITE_LONGBOAT, ELITE_SHRIVAMSHA_RIDER,
   ELITE_SKIRMISHER, ELITE_STEPPE_LANCER, ELITE_TEMPLE_GUARD, ELITE_TURTLE_SHIP, FAST_FIRE_SHIP, FIRE_GALLEY, FIRE_SHIP, FLAMING_CAMEL,
   GENITOUR, GRENADIER, HEAVY_CAMEL_RIDER, HEAVY_SCORPION, HOUFNICE, HUSSAR, IBIRAPEMA_WARRIOR, IMPERIAL_CAMEL_RIDER, IMPERIAL_PALADIN,
@@ -18,11 +18,11 @@ import {
   MOUNTED_TREBUCHET, PALADIN, ROYAL_BATTLE_ELEPHANT, ROYAL_LANCER, SAVAR, SCORPION, SCOUT_CAVALRY, SHRIVAMSHA_RIDER, SKIRMISHER, SLINGER,
   STEPPE_LANCER, TEMPLE_GUARD, THIRISADAI, TURTLE_SHIP, TWO_HANDED_SWORDSMAN, WAR_CHARIOT, WARRIOR_PRIEST, WINGED_HUSSAR, XIANBEI_RAIDER,
   // Techs
-  CHEMISTRY, CROP_ROTATION, DOMESTICATION, HEAVY_PLOW, HORSE_COLLAR, PASTORALISM, TRANSHUMANCE,
+  CHEMISTRY, CROP_ROTATION, DOMESTICATION, FORTIFIED_WALL_TECH, HEAVY_PLOW, HEAVY_WARSHIPS, HORSE_COLLAR, PASTORALISM, TRANSHUMANCE,
 } from './useTechtreeData'
 
 export type BonusType = 'civ' | 'uu' | 'castle' | 'imp' | 'team'
-export type BonusLane = 'archery' | 'barracks' | 'stable' | 'siege' | 'dock' | 'monastery' | 'house'
+export type BonusLane = 'archery' | 'barracks' | 'stable' | 'siege' | 'dock' | 'monastery' | 'house' | 'wall'
 /** ID of a node in the tree, such as unit_38 */
 export type CaretId = `unit_${number}` | `building_${number}` | `tech_${number}`
 
@@ -162,12 +162,13 @@ export const BONUS_TECH_MAPPINGS: BonusTechMapping[] = [
   { bonusType: 'civ', bonusId: 51, gives: line(DOCK, 'dock', LONGBOAT, ELITE_LONGBOAT) },
   { bonusType: 'civ', bonusId: 50, gives: line(DOCK, 'dock', TURTLE_SHIP, ELITE_TURTLE_SHIP) },
   { bonusType: 'civ', bonusId: 69, gives: line(DOCK, 'dock', CARAVEL, ELITE_CARAVEL) },
+  { bonusType: 'team', bonusId: 73, gives: line(DOCK, 'dock', CANOE, undefined, 'feudal_1') },
   { bonusType: 'civ', bonusId: 298, gives: line(DOCK, 'dock', THIRISADAI, undefined, 'imperial_2') },
   {
     bonusType: 'civ',
     bonusId: 362,
     gives: upgrade('dock', 'imperial_1', FIRE_SHIP, DRAGON_SHIP),
-    needs: [u(FIRE_GALLEY), u(FIRE_SHIP)],
+    needs: [u(FIRE_GALLEY), u(FIRE_SHIP), t(HEAVY_WARSHIPS)],
     replaces: [u(FAST_FIRE_SHIP)],
   },
 
@@ -179,6 +180,12 @@ export const BONUS_TECH_MAPPINGS: BonusTechMapping[] = [
   // Buildings
   { bonusType: 'civ', bonusId: 68, gives: [{ id: b(FEITORIA), lane: 'house', row: 'imperial_2', parent: b(MARKET) }] },
   { bonusType: 'civ', bonusId: 287, gives: [{ id: b(CARAVANSERAI), lane: 'house', row: 'imperial_1', parent: b(MARKET) }] },
+  {
+    bonusType: 'civ',
+    bonusId: 239,
+    gives: [{ id: b(CITY_WALL), lane: 'wall', row: 'imperial_1', parent: b(FORTIFIED_WALL) }],
+    needs: [b(STONE_WALL), b(GATE), b(FORTIFIED_WALL), t(FORTIFIED_WALL_TECH)],
+  },
   { bonusType: 'civ', bonusId: 93, gives: [{ id: b(KREPOST) }] },
   { bonusType: 'civ', bonusId: 109, gives: [{ id: b(DONJON) }] },
 

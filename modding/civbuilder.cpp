@@ -6690,7 +6690,40 @@ void Civbuilder::assignUniqueUnits() {
     }
 }
 
+// Warships upgrades the Galley, the Fire Galley and the Hulk at once. With one tech for each, civs can go without one of them.
+map<int, int> Civbuilder::separateShipUpgrades() {
+    const map<int, int> ships = {{WAR_GALLEY_INDEX, UNIT_GALLEY}, {FIRE_SHIP_INDEX, UNIT_FIRE_GALLEY}, {WAR_HULK_INDEX, UNIT_HULK}};
+    map<int, int> upgradeTechs;
+    for (const auto &[index, ship] : ships) {
+        vector<EffectCommand> &warships = this->df->Effects[this->df->Techs[TECH_WAR_GALLEY].EffectID].EffectCommands;
+        Effect effect;
+        for (const EffectCommand &ec : warships) {
+            if (ec.Type == 3 && ec.A == ship) {
+                effect.EffectCommands.push_back(ec);
+            }
+        }
+        // Older dats don't have all of these ships
+        if (effect.EffectCommands.empty()) {
+            continue;
+        }
+        warships.erase(remove_if(warships.begin(), warships.end(), [ship = ship](const EffectCommand &ec) { return ec.Type == 3 && ec.A == ship; }), warships.end());
+        effect.Name = "Warships, " + this->df->Civs[0].Units[ship].Name;
+        this->df->Effects.push_back(effect);
+
+        Tech tech;
+        tech.Name = effect.Name;
+        tech.Civ = -1;
+        tech.RequiredTechs.push_back(TECH_WAR_GALLEY);
+        tech.RequiredTechCount = 1;
+        tech.EffectID = (int)(this->df->Effects.size() - 1);
+        this->df->Techs.push_back(tech);
+        upgradeTechs[index] = (int)(this->df->Techs.size() - 1);
+    }
+    return upgradeTechs;
+}
+
 void Civbuilder::assignBasicTechs() {
+    const map<int, int> shipUpgrades = this->separateShipUpgrades();
     // Regional units (eagles, camels, battle elephants, ...) are disabled for everyone unless the tech tree enables them
     set<int> regionalTechs;
     for (const EffectCommand &ec : this->df->Effects[this->df->Techs[TECH_DISABLE_REGIONALS].EffectID].EffectCommands) {
@@ -6703,9 +6736,14 @@ void Civbuilder::assignBasicTechs() {
         for (int j = 0; j < this->config["techtree"][i].size(); j++) {
             if (this->config["techtree"][i][j] == 0) {
                 // Disable tech
-                if (basicTechs[j] != -1) {
-                    ai["civs"][i]["tt"].append(basicTechs[j]);
-                    this->df->Effects[techTreeIDs[i]].EffectCommands.push_back(createEC(102, -1, -1, -1, basicTechs[j]));
+                const int tech = shipUpgrades.count(j) ? shipUpgrades.at(j) : basicTechs[j];
+                if (tech != -1) {
+                    ai["civs"][i]["tt"].append(tech);
+                    this->disableTechs(i, {tech});
+                }
+                // The game has a second tech for the Palisade Wall
+                if (j == PALISADE_WALL_INDEX) {
+                    this->disableTechs(i, {TECH_PALISADE_WALL_MAKE_AVAIL});
                 }
             } else if (regionalTechs.count(basicTechs[j])) {
                 this->df->Effects[techTreeIDs[i]].EffectCommands.push_back(createEC(8, basicTechs[j], 12, -1, 1));
@@ -7037,6 +7075,11 @@ void Civbuilder::assignCivBonuses() {
                     this->disableTechs(i, {TECH_FARMS_MAKE_AVAIL, TECH_HORSE_COLLAR, TECH_HEAVY_PLOW, TECH_CROP_ROTATION});
                     // No other tech requires Transhumance, so it doesn't come with the requirements. Its effect must not be multiplied.
                     allocateTech(this->df, TECH_TRANSHUMANCE, getCivID(i));
+                    for (const auto &[index, tech] : map<int, int>{{DOMESTICATION_INDEX, TECH_DOMESTICATION}, {PASTORALISM_INDEX, TECH_PASTORALISM}, {TRANSHUMANCE_INDEX, TECH_TRANSHUMANCE}}) {
+                        if (this->config["techtree"][i].size() > index && this->config["techtree"][i][index] == 0) {
+                            this->disableTechs(i, {allocateTech(this->df, tech, getCivID(i))});
+                        }
+                    }
                     break;
                 }
                 // Bonuses for Settlements also make them available

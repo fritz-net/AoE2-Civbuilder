@@ -34,15 +34,25 @@ const vector<int> chroniclesCivIDs = {46, 47, 48, 54, 55, 56};
 const vector<int> techTreeIDs = {254, 258, 259, 262, 255, 257, 256, 260, 261, 263, 276, 277,  275,  446,  447, 449, 448,
                                  504, 10,  1,   3,   5,   7,   31,  48,  42,  37,  646, 648,  650,  652,  706, 708, 710,
                                  712, 782, 784, 801, 803, 838, 840, 842, 890, 925, 927, 1028, 1030, 1026, 986, 988, 1360, 1361, 1362, 1458, 1459, 1460};
-// 911 is the Galleon. Tech 35 has its price and button, but also leads to the Carrack and the Fast Fire Ship.
+// 911 is the Galleon. Tech 35 is Heavy Warships, which also leads to the Carrack and the Fast Fire Ship.
 const vector<int> basicTechs = {-1,  -1,  -1,  -1,  414, 222, 207, 217, 264, 87,  197, 429, 433, 384, 1025, 215,  602, 147, 151, 100, 237, 99,  98,  192, 218,
                                 85,  437, 436, 25,  204, 254, 428, 166, 209, 265, 235, 236, 630, 631, 714,  715,  435, 39,  149, 162, 96,  255, 358, 257, 320,
-                                94,  239, 603, 188, 211, 212, 219, 199, 200, 201, 67,  82,  80,  74,  76,   77,   604, 243, 246, 605, 242, 244, -1,  -1,  911,
+                                94,  239, 603, 188, 211, 212, 219, 199, 200, 201, 67,  82,  80,  74,  76,   77,   604, 243, 246, 605, 905, 244, 240, -1,  911,
                                 37,  376, 65,  374, 375, 373, 50,  51,  194, 93,  140, 63,  380, 322, 54,   47,   64,  377, 608, 379, 321, 315, 316, 319, 441,
                                 439, 231, 252, 45,  233, 230, 438, 8,   280, 213, 249, 55,  182, 278, 279,  202,  203, 221, 48,  23,  17,  15,  14,  13,  12,
                                 434, 189, 68,  75,  81,  339, 180, 391, 256, 157, 161, 426, 220, 410, 216,  411,  413, 127, 137, 148, 281, 210, 357, 150, 144,
-                                332, 22,  101, 102, 103, 875, 480, 481, 837, 838, 886, 46,  981, 982, 1032, 1033, 979, 980, 1034, 1350, 1402, 1351, 1352, 1450, 1451, 1452, 1453, 1454, 913};
+                                332, 22,  101, 102, 103, 875, 480, 481, 837, 838, 886, 46,  981, 982, 1032, 1033, 979, 980, 1034, 1350, 1402, 1351, 1352, 1450, 1451, 1452, 1453, 1454, 913,
+                                903, -1,  904, 35,  -1,  -1,  -1};
 const int CHAMPI_SCOUT_INDEX = 169;
+// The game upgrades these together with the research of the Warships. separateShipUpgrades() gives each one its own tech.
+const int FIRE_SHIP_INDEX = 67;
+const int WAR_GALLEY_INDEX = 73;
+const int WAR_HULK_INDEX = 180;
+const int PALISADE_WALL_INDEX = 141;
+// Every civ with Pastures gets its own copies of these techs, assignCivBonuses() disables them
+const int DOMESTICATION_INDEX = 183;
+const int PASTORALISM_INDEX = 184;
+const int TRANSHUMANCE_INDEX = 185;
 
 const vector<int> productivityRates = {47, 190, 79, 189, 216, 198, 199, 200};
 const vector<int> gatherRates = {214, 57, 354, 581, 216, 218, 220, 590, 259, 56, 120, 579, 122, 123, 124, 592, 13};
