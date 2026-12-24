@@ -29,7 +29,7 @@ function integrateNuxt(app) {
 			index: "index.html",
 			setHeaders: (res, filepath) => {
 				// Cache JS/CSS files longer
-				if (filepath.includes("/_nuxt/")) {
+				if (filepath.includes(`${path.sep}_nuxt${path.sep}`)) {
 					res.set("Cache-Control", "public, max-age=31536000, immutable");
 				}
 			},

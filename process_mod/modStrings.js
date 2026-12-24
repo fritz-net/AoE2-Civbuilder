@@ -494,7 +494,7 @@ var uniqueCastleStrings = [
 	"Nomads (lost houses do not decrease population headroom)",
 	"Kamandaran (Archer-line gold cost is replaced by additional wood cost)",
 	"Carrack (Ships +1/+1 armor)",
-	"Madrasah (Monks return 50 gold when killed)",
+	"Madrasah (Monks return 33 gold when killed)",
 	"First Crusade (Each Town Center (maxiumum 5) spawns a one-time batch of 5 of your Unique Unit; units are more resistant to conversion)",
 	"Orthodoxy (Monk units +3/+3P armor)",
 	"Inquisition (Monks and Missionaries convert faster; Missionaries +1 range)",
@@ -768,7 +768,9 @@ function customUnitStrings(unit, civIndex) {
 function interperateLanguage(json_path, txt_path) {
 	var data = fs.readFileSync(json_path);
 	var civs = JSON.parse(data);
-	var stringStream = fs.createWriteStream(txt_path, { flags: "a" });
+	// Written in one go at the end, the next steps need the finished file
+	var strings = [];
+	var stringStream = { write: (text) => strings.push(text) };
 
 	let getUniqueName = (tech, type) => {
 		let index = -1;
@@ -1342,5 +1344,5 @@ function interperateLanguage(json_path, txt_path) {
 	stringStream.write('222401 "Research <b>Shigeto Yumi<b> (<cost>)\\n' + getUniqueName(53, "imptech") + ', Mounted Archers, and Towers attack 15% faster and deal +2 bonus damage vs. unique units."\n');
 	stringStream.write('211401 "Shigeto\\nYumi"\n');
 
-	stringStream.end();
+	fs.appendFileSync(txt_path, strings.join(""));
 }

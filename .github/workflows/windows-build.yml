@@ -1,0 +1,165 @@
+name: Build Windows package
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      tag_name:
+        description: 'The tag name for the release'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  # Everything is built on Linux, the C++ dat editor is cross-compiled
+  package:
+    runs-on: ubuntu-latest
+    env:
+      VCPKG_COMMIT: 86ca3afa1af6ac43be1ecebd4245aa129a82b278
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag_name || github.ref }}
+          submodules: 'recursive'
+
+      - name: Set up Node.js
+        id: node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install MinGW
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-mingw-w64-x86-64-posix ninja-build
+
+      - name: Cache C++ libraries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/vcpkg/archives
+          key: vcpkg-mingw-${{ env.VCPKG_COMMIT }}-${{ hashFiles('modding/vcpkg.json') }}
+
+      - name: Set up vcpkg
+        run: |
+          echo "VCPKG_ROOT=$RUNNER_TEMP/vcpkg" >> $GITHUB_ENV
+          git init -q $RUNNER_TEMP/vcpkg
+          cd $RUNNER_TEMP/vcpkg
+          git fetch -q --depth 1 https://github.com/microsoft/vcpkg $VCPKG_COMMIT
+          git checkout -q FETCH_HEAD
+          ./bootstrap-vcpkg.sh -disableMetrics
+
+      - name: Build create-data-mod.exe
+        run: |
+          cd modding
+          ./scripts/build-windows.sh
+
+      - name: Install production dependencies
+        run: npm ci --omit=dev
+
+      - name: Build Nuxt frontend
+        run: npm run build:nuxt
+
+      - name: Assemble package
+        env:
+          NODE_VERSION: ${{ steps.node.outputs.node-version }}
+        run: |
+          app=package/civbuilder
+          mkdir -p $app/modding/build $app/modding/requested_mods $app/src
+          cp -r server.js nuxt-integration.js package.json CHANGELOG.md README.md .release-please-manifest.json process_mod public .output-nuxt node_modules $app
+          cp -r src/shared $app/src
+          cp modding/build-windows/create-data-mod.exe $app/modding/build
+          sed 's/$/\r/' windows/start.bat > $app/start.bat
+          # Not needed to run: links to command line tools, and old dat files that only the tests use
+          rm -r $app/node_modules/.bin $app/public/vanillaFiles/empires2_x2_p1_*.dat
+          # The new frontend has its own copy of the images. The server serves the same path from public,
+          # so remove all files that are identical there (about 240 MB).
+          (cd public/img && find . -type f -print0) | while IFS= read -r -d '' file; do
+            if cmp -s "public/img/$file" "$app/.output-nuxt/public/img/$file"; then rm "$app/.output-nuxt/public/img/$file"; fi
+          done
+
+          node=node-$NODE_VERSION-win-x64
+          curl -fsSO https://nodejs.org/dist/$NODE_VERSION/$node.zip
+          curl -fsS https://nodejs.org/dist/$NODE_VERSION/SHASUMS256.txt | grep " $node.zip$" | sha256sum -c
+          unzip -q $node.zip $node/node.exe $node/LICENSE
+          cp $node/node.exe $app
+          cp $node/LICENSE $app/node-LICENSE.txt
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: civbuilder-windows-x64
+          path: package
+          include-hidden-files: true
+
+  test:
+    needs: package
+    runs-on: windows-latest
+    steps:
+      - name: Checkout smoke test
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag_name || github.ref }}
+          sparse-checkout: windows
+
+      - name: Download package
+        uses: actions/download-artifact@v4
+        with:
+          name: civbuilder-windows-x64
+          # Space and umlaut, because user folders can contain them
+          path: "test dir ü"
+
+      - name: Start the package and create mods
+        shell: pwsh
+        env:
+          CIVBUILDER_NO_BROWSER: 1
+        run: |
+          $app = Resolve-Path "test dir ü/civbuilder"
+          # Only the package itself, no Node.js or Git tools of the runner
+          $path = $env:PATH
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          Start-Process -FilePath "$app\start.bat" -RedirectStandardOutput server.log -RedirectStandardError server-error.log -NoNewWindow
+          $env:PATH = $path
+          & "$app\node.exe" windows/smoke-test.mjs "$app" mods
+          $result = $LASTEXITCODE
+          if ($result -ne 0) { Get-Content server.log, server-error.log -Tail 100 }
+          exit $result
+
+      # Same input gives the same uncompressed DAT on Linux, so this shows if the exe behaves differently
+      - name: Print hash of the created DAT
+        shell: pwsh
+        run: |
+          C:\Windows\System32\tar.exe -xf mods/create.zip smoketest-data.zip
+          C:\Windows\System32\tar.exe -xf smoketest-data.zip resources/_common/dat/empires2_x2_p1.dat
+          & "test dir ü/civbuilder/node.exe" -p "crypto.createHash('sha256').update(zlib.inflateRawSync(fs.readFileSync('resources/_common/dat/empires2_x2_p1.dat'))).digest('hex')"
+
+      - name: Upload created mods
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-test-mods
+          path: mods
+          retention-days: 7
+
+  release:
+    if: ${{ inputs.tag_name }}
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download package
+        uses: actions/download-artifact@v4
+        with:
+          name: civbuilder-windows-x64
+          path: package
+
+      - name: Attach to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          (cd package && zip -qr ../civbuilder-windows-x64.zip .)
+          gh release upload "${{ inputs.tag_name }}" civbuilder-windows-x64.zip --clobber --repo "${{ github.repository }}"

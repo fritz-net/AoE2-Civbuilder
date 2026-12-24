@@ -1,0 +1,12 @@
+.git
+.github
+**/node_modules
+.output-nuxt
+src/frontend/.nuxt
+src/frontend/.output
+modding/build
+modding/build-windows
+modding/requested_mods
+__tests__
+test-results
+playwright-report

@@ -13,7 +13,7 @@
 
 #include "genie/dat/DatFile.h"
 #include "enums/unit_ids.h"
-#include <jsoncpp/json/json.h>
+#include <json/json.h>
 
 #define SLOBYTE(x) (*((int8_t *)&(x)))
 #define HIBYTE(x) (*((uint8_t *)&(x) + 1))

@@ -176,6 +176,7 @@ class PNGCanvas {
 async function loadImage(path) {
   return new Promise((resolve, reject) => {
     fs.createReadStream(path)
+      .on("error", reject)
       .pipe(new PNG())
       .on("parsed", function () {
         resolve({

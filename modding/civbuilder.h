@@ -1,7 +1,7 @@
 #ifndef CIVBUILDER_H
 #define CIVBUILDER_H
 
-#include <jsoncpp/json/json.h>
+#include <json/json.h>
 #include <math.h>
 #include <time.h>
 
@@ -10,6 +10,7 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <set>
 #include <string>
 #include <typeinfo>
 

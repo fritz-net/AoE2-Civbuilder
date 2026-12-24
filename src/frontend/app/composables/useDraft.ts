@@ -292,7 +292,7 @@ export const useDraft = () => {
   }
 
   // Update player civilization info
-  const updateCivInfo = (playerId: number, civName: string, flagPalette: number[], customFlag?: boolean, customFlagData?: string, architecture: number, language: number, wonder: number = 0) => {
+  const updateCivInfo = (playerId: number, civName: string, flagPalette: number[], customFlag: boolean | undefined, customFlagData: string | undefined, architecture: number, language: number, wonder: number = 0) => {
     if (!socket.value || !draft.value) return
     socket.value.emit('update civ info', draft.value.id, playerId, civName, flagPalette, customFlag, customFlagData, architecture, language, wonder)
   }

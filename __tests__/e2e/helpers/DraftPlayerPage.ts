@@ -72,8 +72,8 @@ export class DraftPlayerPage extends BasePage {
    * Select first available card
    */
   async selectFirstCard(): Promise<void> {
-    // Cards that were already picked stay on the board as hidden cards
-    const firstCard = this.page.locator('.draft-card:not(.card-hidden)').first();
+    // Cards are only selectable on the player's own turn
+    const firstCard = this.page.locator('.draft-card.card-selectable').first();
     await expect(firstCard).toBeVisible();
     const title = await this.getFirstCardTitle();
     await firstCard.click();
@@ -82,10 +82,10 @@ export class DraftPlayerPage extends BasePage {
     await expect.poll(() => this.getFirstCardTitle()).not.toBe(title);
   }
 
-  /** Title of the first card that can still be picked, null without cards */
+  /** Title of the first card that the player can pick, null if there is none or it isn't their turn */
   private async getFirstCardTitle(): Promise<string | null> {
     return await this.page.evaluate(() => {
-      const card = document.querySelector('.draft-card:not(.card-hidden)');
+      const card = document.querySelector('.draft-card.card-selectable');
       return card?.querySelector('.card-image')?.getAttribute('alt') ?? card?.querySelector('.card-placeholder')?.textContent?.trim() ?? null;
     });
   }
