@@ -6404,6 +6404,7 @@ void Civbuilder::reconfigureEffects() {
     addMissingEC(chieftains, createEC(1, 33, 0, -1, 5));
     // The game only gives gold for Villagers and Monks after that. Resource 274 is 0 without Chieftains.
     for (Civ &civ : this->df->Civs) {
+        if (civ.Units.size() <= UNIT_VARANGIAN_GUARD) continue; // Older DATs
         Task goldForTradeCarts;
         for (Task &task : civ.Units[UNIT_VARANGIAN_GUARD].Bird.TaskList) {
             if (task.ActionType == 154 && task.ClassID == 18) goldForTradeCarts = task;
