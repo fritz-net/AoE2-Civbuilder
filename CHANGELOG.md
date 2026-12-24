@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.0](https://github.com/fritz-net/AoE2-Civbuilder/compare/v1.15.0...v1.16.0) (2026-12-24)
+
+
+### Features
+
+* add The Last Chieftains and The Viking Sagas ([#378](https://github.com/fritz-net/AoE2-Civbuilder/issues/378)) ([b4d1a58](https://github.com/fritz-net/AoE2-Civbuilder/commit/b4d1a58e8de8c57ccf1bc2296e9a8d24862b06dc))
+* **modding:** keep the civs that a mod doesn't replace ([#379](https://github.com/fritz-net/AoE2-Civbuilder/issues/379)) ([c599b22](https://github.com/fritz-net/AoE2-Civbuilder/commit/c599b22c91eea7df8b4cf71dd06616eea749af41))
+
+
+### Bug Fixes
+
+* **modding:** same techs in the dat and the tech tree for the presets ([#382](https://github.com/fritz-net/AoE2-Civbuilder/issues/382)) ([ca0e92e](https://github.com/fritz-net/AoE2-Civbuilder/commit/ca0e92e3a956bc9d1c33056d1c412c57feac5568))
+
 ## [1.15.0](https://github.com/fritz-net/AoE2-Civbuilder/compare/v1.14.0...v1.15.0) (2026-12-24)
 
 
