@@ -130,6 +130,7 @@
               <div class="unit-name">{{ option.name }}</div>
             </button>
           </div>
+          <p v-if="baseUnitNote" class="help-text" data-testid="base-unit-note">{{ baseUnitNote }}</p>
           <div class="custom-id-input">
             <label for="custom-base">Or enter custom ID:</label>
             <input 
@@ -752,6 +753,8 @@ const baseUnitOptions = computed(() => {
   if (!customUnit.value) return [];
   return getBaseUnitOptions(customUnit.value.unitType);
 });
+
+const baseUnitNote = computed(() => customUnit.value && getBaseUnitOption(customUnit.value.baseUnit)?.note);
 
 const selectBaseUnit = (id: number) => {
   if (customUnit.value) {

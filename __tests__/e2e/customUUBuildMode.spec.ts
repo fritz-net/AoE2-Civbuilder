@@ -238,6 +238,7 @@ test.describe('Custom UU Editor - Civ Builder', () => {
     await page.getByTestId('type-button-cavalry').click();
     await page.getByLabel('Unit Name').fill('Iron Rider');
     await page.getByRole('button', { name: 'Cataphract' }).click();
+    await expect(page.getByTestId('base-unit-note')).toContainText('12 less bonus damage');
     await page.getByTestId('health-input').fill('130');
 
     const [unit] = await createMod(page);

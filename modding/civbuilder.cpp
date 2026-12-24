@@ -1070,6 +1070,22 @@ void Civbuilder::createCustomUU(int civIndex, Value customData) {
                 addAttack(bonus["class"].asInt(), isElite ? amount + amount / 2 : amount); // +50% for elite
             }
 
+            // A charged attack (e.g. Samurai) would come on top of the attack of the design
+            if (unit.Creatable.ChargeType == 3) { // Area damage, only for the charged attack
+                unit.Type50.BlastWidth = 0;
+            }
+            unit.Creatable.MaxCharge = 0;
+            unit.Creatable.RechargeRate = 0;
+            unit.Creatable.ChargeEvent = 0;
+            unit.Creatable.ChargeType = 0;
+            unit.Creatable.ChargeTarget = 0;
+            unit.Creatable.ChargeProjectileUnit = -1;
+            if (unit.Creatable.SpecialAbility == 3) { // Charges at its target, with task 133
+                unit.Creatable.SpecialAbility = 0;
+            }
+            auto &tasks = unit.Bird.TaskList;
+            tasks.erase(remove_if(tasks.begin(), tasks.end(), [](const Task &task) { return task.ActionType == 133; }), tasks.end());
+
             if (attackSpeed > 0) {
                 unit.Type50.ReloadTime = attackSpeed;
                 unit.Type50.DisplayedReloadTime = attackSpeed;

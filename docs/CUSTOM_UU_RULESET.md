@@ -380,6 +380,8 @@ Units must have weaknesses:
 
 The attack bonuses of the base unit are not kept, only the ones that are listed in the unit. The elite unit gets 50% more.
 
+A charged attack of the base unit (Samurai, Urumi Swordsman) is not kept either, because it adds to the attack of the unit. Other abilities, e.g. trample damage or tearing armor, are kept. They don't cost points, the editor shows them below the base units.
+
 ### Bonus Limitations
 
 **Maximum Bonuses:**
