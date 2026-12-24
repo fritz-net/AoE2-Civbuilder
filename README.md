@@ -86,6 +86,11 @@ No Docker, Node.js or compiler needed:
 
 - The files aren't signed, so Windows may warn before the first start.
 - Created mods are also kept in `modding\requested_mods`. Delete them when you don't need them anymore.
-- For drafts with other players, set `CIVBUILDER_HOSTNAME` to an address they can reach, for example `set CIVBUILDER_HOSTNAME=http://192.168.0.10:4000/civbuilder`, before running `start.bat`, and allow Node.js in the Windows firewall.
+- By default, only your PC can open the page. For drafts with other players, open a command prompt in the folder, set an address they can reach, and start it from there. Then allow Node.js when the Windows firewall asks.
+
+  ```bat
+  set CIVBUILDER_HOSTNAME=http://192.168.0.10:4000/civbuilder
+  start.bat
+  ```
 
 The package is built by `.github/workflows/windows-build.yml`. Builds of pull requests are attached to the workflow run as artifacts.

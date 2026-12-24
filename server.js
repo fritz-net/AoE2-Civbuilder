@@ -37,6 +37,8 @@ const tempdir = path.join(os.tmpdir(), "civbuilder");
 const hostname = process.env.CIVBUILDER_HOSTNAME || "https://krakenmeister.com/civbuilder";
 const routeSubdir = new URL(hostname).pathname.replace(/\/$/, "") || "/";
 const port = 4000;
+// Address to listen on, all network interfaces if not set
+const listenAddress = process.env.CIVBUILDER_LISTEN || undefined;
 
 // Environment variable flags to disable custom UU features
 const disableCustomUUBuild = process.env.DISABLE_CUSTOM_UU_BUILD === 'true';
@@ -2182,8 +2184,8 @@ module.exports = {
 	router: router,
 };
 
-server.listen(port, () => {
-	console.log(`Server listening on port ${port}`);
+server.listen(port, listenAddress, () => {
+	console.log(`Server listening on port ${port}${listenAddress ? ` of ${listenAddress}` : ""}`);
 });
 
 // Graceful shutdown on Ctrl+C

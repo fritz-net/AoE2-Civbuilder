@@ -117,6 +117,7 @@ Created mods are not deleted automatically, `modding/requested_mods` grows by at
 ```sh
 docker run -p 4000:4000 -e CIVBUILDER_HOSTNAME=http://localhost:4000/ aoe2-civbuilder:build-cpp
 ```
+- the server listens on all network interfaces. Outside of a container, `CIVBUILDER_LISTEN=127.0.0.1` limits it to the own machine.
 
 ---
 
