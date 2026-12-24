@@ -1289,39 +1289,6 @@ void Civbuilder::setupData() {
         }
     }
 
-    // Copy the attack tree task from onager
-    cout << "[C++]: Copying attack tree tasks for " << df->Civs.size() << " civs" << endl;
-    for (int k = 0; k < df->Civs.size(); k++) {
-        // Add bounds checking to prevent crashes with different dat file versions
-        if (this->df->Civs[k].Units.size() <= 280) {
-            cerr << "[C++]: WARNING - Civ " << k << " has only " << this->df->Civs[k].Units.size() 
-                 << " units (need >280). Skipping attack tree task copy." << endl;
-            continue;
-        }
-        if (this->df->Civs[k].Units.size() <= 550) {
-            cerr << "[C++]: WARNING - Civ " << k << " has only " << this->df->Civs[k].Units.size() 
-                 << " units (need >550). Skipping attack tree task copy." << endl;
-            continue;
-        }
-        
-        // Additional check for task list size
-        if (this->df->Civs[k].Units[550].Bird.TaskList.size() <= 4) {
-            cerr << "[C++]: WARNING - Civ " << k << " Unit[550] has only " 
-                 << this->df->Civs[k].Units[550].Bird.TaskList.size() 
-                 << " tasks (need >4). Skipping." << endl;
-            continue;
-        }
-        
-        this->df->Civs[k].Units[280].Bird.TaskList.push_back(this->df->Civs[k].Units[550].Bird.TaskList[4]);
-        
-        // Check if TaskList[5] exists before accessing
-        if (this->df->Civs[k].Units[280].Bird.TaskList.size() > 5) {
-            // Disable attacking trees unless it's the civ with the bonus
-            this->df->Civs[k].Units[280].Bird.TaskList[5].ClassID = -1;
-        }
-    }
-    cout << "[C++]: Attack tree task copy completed" << endl;
-
     // Give villagers their own armor class
     for (Civ &civ : df->Civs) {
         for (Unit &unit : civ.Units) {
@@ -6862,7 +6829,13 @@ void Civbuilder::assignCivBonuses() {
                 // Mangonels can cut trees
                 case 213: {
                     Civ &civ = this->df->Civs[getCivID(i)];
-                    civ.Units[280].Bird.TaskList[5].ClassID = 15;
+                    // The Onager can attack trees (class 15), the Mangonel has no task for it
+                    for (const Task &task : civ.Units[550].Bird.TaskList) {
+                        if (task.ActionType == 7 && task.ClassID == 15) {
+                            civ.Units[280].Bird.TaskList.push_back(task);
+                            break;
+                        }
+                    }
                     civ.Units[280].Type50.BlastAttackLevel = 1;
                     break;
                 }
