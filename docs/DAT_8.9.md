@@ -33,13 +33,12 @@ Either side could be right, so these are unchanged.
 | 342 | Careening one age earlier | only Dry Dock, because both moved to the University, which needs the Castle Age |
 | 346 | Hei Guang and Xianbei +15/30% HP | +20/30% |
 | 351 | attack 20% faster | 25% |
-| 359 | skirmishers, spearmen, scouts 25% faster | 25% (8.9 has 15%) |
 | Team 28 | foot archers +2 vs. buildings | +3 |
 | Team 48 | infantry +5 vs. elephants | +10 |
 
 ## Open: copied techs lose effect commands
 
-When two civs share a bonus, `allocateTech` in `modding/helpers.cpp` copies the tech, and copies the effect commands that point at it without their type. The copied commands then set a unit attribute instead of changing the tech.
+When two civs share a bonus, `allocateTech` in `modding/helpers.cpp` copies the tech, and copies the effect commands that point at it without their type. The copied commands do nothing, so for example a discount on that tech is missing for the second civ.
 
 ## Changed: tech discounts include the original techs
 
