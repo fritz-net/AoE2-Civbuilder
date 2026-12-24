@@ -5,5 +5,5 @@
 
 set -e
 mkdir -p build
-cmake -S . -B build -DSTATIC_COMPILE=TRUE
+cmake -S . -B build -DSTATIC_COMPILE=TRUE -DCMAKE_BUILD_TYPE=Release
 cmake --build build
