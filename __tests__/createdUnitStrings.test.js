@@ -111,6 +111,12 @@ describe('Strings and requirements of the units and techs in the dat', () => {
     expect(seen.size).toBeGreaterThan(30);
   });
 
+  test('no unit has negative pierce armor, the game shows 10000 for it', () => {
+    const created = [...units.values()].filter((unit) => unit.id >= 2750 && unit.pierce_armor !== undefined);
+    expect(created.length).toBeGreaterThan(70);
+    expect(created.filter((unit) => unit.pierce_armor < 0 || unit.displayed_pierce_armor < 0)).toEqual([]);
+  });
+
   test('every unique tech can be researched at its own button', () => {
     for (const civ of ids) {
       for (const [type, button] of [['castletech', 7], ['imptech', 8]]) {

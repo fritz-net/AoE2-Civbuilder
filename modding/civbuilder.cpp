@@ -1666,12 +1666,13 @@ void Civbuilder::createNewUnits() {
         civ.Units[eID].Speed = 0.9;
         civ.Units[uuID].Type50.Armours[0].Amount = -3;
         civ.Units[uuID].Type50.DisplayedMeleeArmour = -3;
-        civ.Units[uuID].Type50.Armours[2].Amount = -3;
-        civ.Units[uuID].Creatable.DisplayedPierceArmour = -3;
+        // The game shows a pierce armor of 10000 if it is negative, no unit of the game has that
+        civ.Units[uuID].Type50.Armours[2].Amount = 0;
+        civ.Units[uuID].Creatable.DisplayedPierceArmour = 0;
         civ.Units[eID].Type50.Armours[0].Amount = -3;
         civ.Units[eID].Type50.DisplayedMeleeArmour = -3;
-        civ.Units[eID].Type50.Armours[2].Amount = -3;
-        civ.Units[eID].Creatable.DisplayedPierceArmour = -3;
+        civ.Units[eID].Type50.Armours[2].Amount = 0;
+        civ.Units[eID].Creatable.DisplayedPierceArmour = 0;
         civ.Units[uuID].HitPoints = 30;
         civ.Units[eID].HitPoints = 30;
         unit::AttackOrArmor ramAttack = unit::AttackOrArmor();
@@ -1915,8 +1916,8 @@ void Civbuilder::createNewUnits() {
         civ.Units[eID].Speed = 1.1;
     }
     setUnitCosts(this->df, {uuID, eID}, {40, 0, 0, 30});
-    setCombatStats(this->df, uuID, {{29, 5}, {21, 1}, {1, 5}, {4, 6}, {8, 0}, {32, 5}}, {{4, 1}, {3, -1}, {19, 0}});
-    setCombatStats(this->df, eID, {{29, 7}, {21, 1}, {1, 5}, {4, 8}, {8, 0}, {32, 5}}, {{4, 1}, {3, -1}, {19, 0}});
+    setCombatStats(this->df, uuID, {{29, 5}, {21, 1}, {1, 5}, {4, 6}, {8, 0}, {32, 5}}, {{4, 1}, {3, 0}, {19, 0}});
+    setCombatStats(this->df, eID, {{29, 7}, {21, 1}, {1, 5}, {4, 8}, {8, 0}, {32, 5}}, {{4, 1}, {3, 0}, {19, 0}});
     // Ritterbruder
     createUU(UU_RITTERBRUDER, 1727, "Ritterbruder", {850, 0, 0, 850}, 60, {203402, 203451, 203452});
     uuID = (int)(this->df->Civs[0].Units.size() - 2);
