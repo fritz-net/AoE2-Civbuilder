@@ -3,6 +3,8 @@
  * These bonuses grant units/techs for free, so they should appear with 0 cost in the techtree
  */
 
+import { IMPERIAL_PALADIN } from './useTechtreeData'
+
 // Bonus ID Constants
 export const BONUS_ID_TURTLE_SHIP = 50
 export const BONUS_ID_LONGBOAT = 51
@@ -24,6 +26,7 @@ export const BONUS_ID_XIANBEI_RAIDER = 348
 export const BONUS_ID_GRENADIER = 355
 export const BONUS_ID_PASTURES = 356
 export const BONUS_ID_MOUNTED_TREBUCHET = 361
+export const BONUS_ID_IMPERIAL_PALADIN = 363
 export const BONUS_ID_FOLWARK = 280
 export const BONUS_ID_WINGED_HUSSAR = 282
 export const BONUS_ID_LEGIONARY = 307
@@ -194,6 +197,17 @@ export const BONUS_TECH_MAPPINGS: BonusTechMapping[] = [
     bonusId: 361,
     bonusType: 'civ',
     units: [1923],  // Mounted Trebuchet - NOT Traction Trebuchet (1942 is a different unit)
+  },
+  
+  // CIV_BONUS_363: "Can upgrade Paladins to Imperial Paladins"
+  {
+    bonusId: 363,
+    bonusType: 'civ',
+    units: [IMPERIAL_PALADIN],
+    requiresPrerequisites: true,  // Requires Paladin
+    prerequisites: {
+      units: [38, 283, 569],  // Knight, Cavalier, Paladin
+    },
   },
   
   // CIV_BONUS_142: "Missionaries can be trained in monasteries"

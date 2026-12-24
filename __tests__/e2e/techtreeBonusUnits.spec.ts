@@ -113,6 +113,30 @@ test.describe('TechTree Bonus-Granted Units', () => {
     expect(points).toBe(14);
   });
 
+  test('should add a third Imperial Age row for the Imperial Paladin', async ({ page }) => {
+    const svg = page.locator('.techtree-svg');
+    const caretY = async (id: string) => Number(await page.locator(`[data-caret-id="${id}"]`).getAttribute('y'));
+    const heightBefore = Number(await svg.getAttribute('height'));
+    const paladinBefore = await caretY('unit_569');
+
+    await page.getByRole('checkbox', { name: /Can upgrade to Imperial Paladins/i }).check();
+    const imperialPaladin = page.locator('[data-caret-id="unit_100363"]');
+    await expect(imperialPaladin).toBeVisible();
+
+    // Knight, Cavalier and Paladin are prerequisites, the Imperial Paladin is free
+    await expect(page.getByText('Points Spent: 17')).toBeVisible();
+    // The tree grows by one of 8 rows and the other rows stay in place
+    expect(Number(await svg.getAttribute('height'))).toBeCloseTo((heightBefore * 9) / 8);
+    expect(await caretY('unit_569')).toBeCloseTo(paladinBefore);
+    expect(await caretY('unit_100363')).toBeCloseTo(paladinBefore + heightBefore / 8);
+    expect(await imperialPaladin.getAttribute('x')).toBe(await page.locator('[data-caret-id="unit_569"]').getAttribute('x'));
+
+    // The Savar replaces the Paladin, so there is nothing to upgrade
+    await page.getByRole('checkbox', { name: /Savar replaces Paladin/i }).check();
+    await expect(imperialPaladin).toBeHidden();
+    expect(Number(await svg.getAttribute('height'))).toBeCloseTo(heightBefore);
+  });
+
   test('should remove bonus unit when bonus is deselected', async ({ page }) => {
     // Select "Can recruit Slingers" bonus
     const slingerCheckbox = page.getByRole('checkbox', { name: /Can recruit Slingers/i });

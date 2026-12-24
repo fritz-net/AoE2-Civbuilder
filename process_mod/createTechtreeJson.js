@@ -39,7 +39,9 @@ const FARM_NODE = "Building:50";
 const FARM_TECH_NODES = ["Tech:14", "Tech:13", "Tech:12"];
 const PASTURE_TECH_NODES = ["Tech:1014", "Tech:1013", "Tech:1012"];
 
+const BONUS_SAVAR = 314;
 const BONUS_PASTURES = 356;
+const BONUS_IMPERIAL_PALADIN = 363;
 
 // Bonuses that only add nodes. "requires" is the index in civ.techtree of the unit it upgrades/needs
 const bonusNodes = {
@@ -256,7 +258,30 @@ function applyBasicTechs(tree, techtree) {
 	}
 }
 
-function applyBonus(tree, bonusId, techtree, civBonusIds) {
+/**
+ * The mod adds this unit and its upgrade to the dat, so their IDs come from there.
+ * It links to the Cavalier, because the game draws no third Imperial Age row, only a stray line below the Paladin.
+ */
+function imperialPaladinNode({ id, tech }, available) {
+	return {
+		Name: "Imperial Paladin",
+		"Node Type": "UniqueUnit",
+		"Link Node Type": "UnitUpgrade",
+		"Draw Node Type": "UnitTech",
+		"Use Type": "Unit",
+		"Node Status": available ? AVAILABLE : NOT_AVAILABLE,
+		"Name String ID": 14115,
+		"Age ID": 4,
+		"Building ID": 101,
+		"Help String ID": 105115,
+		"Link ID": 283,
+		"Node ID": id,
+		"Picture Index": 377,
+		"Trigger Tech ID": tech,
+	};
+}
+
+function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 	if (bonusNodes[bonusId]) {
 		const { nodes, requires } = bonusNodes[bonusId];
 		nodes.forEach((key) => tree.add(key, requires === undefined || techtree[requires] == 1));
@@ -315,7 +340,7 @@ function applyBonus(tree, bonusId, techtree, civBonusIds) {
 			tree.remove("Unit:567");
 			tree.add("Unit:1793", techtree[6] == 1);
 			break;
-		case 314: // Savar replaces Paladin
+		case BONUS_SAVAR: // Savar replaces Paladin
 			tree.remove("Unit:569");
 			tree.add("Unit:1813", techtree[33] == 1);
 			break;
@@ -336,6 +361,12 @@ function applyBonus(tree, bonusId, techtree, civBonusIds) {
 			tree.add("Building:1889");
 			PASTURE_TECH_NODES.forEach((key) => tree.add(key));
 			[FARM_NODE, ...FARM_TECH_NODES].forEach((key) => tree.setAvailable(tree.find(key), false));
+			break;
+		case BONUS_IMPERIAL_PALADIN:
+			// The upgrade needs the Paladin, which civs with the Savar don't have
+			if (!civBonusIds.includes(BONUS_SAVAR)) {
+				tree.insert(imperialPaladinNode(ids.imperialPaladin, techtree[34] == 1));
+			}
 			break;
 	}
 }
@@ -419,7 +450,7 @@ function createTechtreeJson(data_json, techtree_dir) {
 		const civBonusIds = civ.civ_bonus[i].map(extractBonusId);
 		// A bonus can be picked several times
 		for (const bonusId of new Set(civBonusIds)) {
-			applyBonus(tree, bonusId, techtree, civBonusIds);
+			applyBonus(tree, bonusId, techtree, civBonusIds, ids);
 		}
 		for (const bonusId of new Set(civ.team_bonus[i].map(extractBonusId))) {
 			if (teamBonusNodes[bonusId]) {
