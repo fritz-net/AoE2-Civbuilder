@@ -4,7 +4,7 @@ const route = "/civbuilder";
 const num_cards = [395, 97, 68, 65, 86];
 const max_sizes = [395, 1, 1, 1, 86];
 
-const numCivs = 50;
+const numCivs = 56;
 
 const rarities = ["common", "uncommon", "rare", "epic", "legendary"];
 const rarityTexts = ["Ordinary", "Distinguished", "Superior", "Epic", "Legendary"];

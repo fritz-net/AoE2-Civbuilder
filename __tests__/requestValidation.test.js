@@ -1,4 +1,6 @@
 const { isValidId, isValidPlayerNumber, normalizeFlagPalette, findCivsError, findDraftSettingsError } = require("../process_mod/requestValidation.js");
+const { nameArr } = require("../process_mod/constants.js");
+const { getModCivIDs, loadVanillaCivilizations } = require("../process_mod/vanillaGameFiles.js");
 const { ModQueue } = require("../process_mod/modQueue.js");
 
 describe("Request validation", () => {
@@ -20,6 +22,12 @@ describe("Request validation", () => {
 		expect(normalizeFlagPalette([-1, 2, 3, 4, 5, 6, 7, 8], false)).toEqual(fallback);
 		expect(normalizeFlagPalette([999, 2, 3, 4, 5, 6, 7, 8], true)).toEqual(fallback);
 		expect(normalizeFlagPalette(undefined, true)).toEqual(fallback);
+	});
+
+	test("a mod can replace every civ of the game", () => {
+		const civs = loadVanillaCivilizations();
+		expect(nameArr.map((name) => `/resources/civ_techtree/menu_techtree_${name}.png`)).toEqual(getModCivIDs().map((id) => civs[id].tech_tree_image_path));
+		expect(findCivsError(Array(nameArr.length).fill({}))).toBeNull();
 	});
 
 	test("civs are limited in number and multipliers", () => {

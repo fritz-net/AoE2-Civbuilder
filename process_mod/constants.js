@@ -6,7 +6,8 @@ const numBonuses = [
 	86, //Team bonuses
 ];
 
-const numCivs = 50;
+const numCivs = 56;
+const numLanguages = 43; // folders in public/vanillaFiles/voiceFiles
 
 const numBasicTechs = 179;
 
@@ -119,6 +120,12 @@ const nameArr = [
 	"wei",
 	"jurchens",
 	"khitans",
+	"muisca",
+	"mapuche",
+	"tupi",
+	"saxons",
+	"varangians",
+	"danes",
 ];
 const colours = [
 	[0, 0, 0],
@@ -436,6 +443,7 @@ module.exports = {
 	blanks,
 	indexDictionary,
 	numCivs,
+	numLanguages,
 	techtreeNames,
 	numWonders,
 	numCastles,

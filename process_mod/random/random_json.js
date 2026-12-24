@@ -1,7 +1,7 @@
 const fs = require("fs");
 const names = require("./random_name.js");
 const techtrees = require("./random_techtree.js");
-const { numBonuses, numCivs, numWonders, numCastles } = require("../constants.js");
+const { numBonuses, numCivs, numLanguages, numWonders, numCastles } = require("../constants.js");
 
 //const writeFile = (filename, content) => {fs.writeFile(filename, content, () => {})}
 
@@ -145,7 +145,7 @@ function createJson(output_path, randomCivs, modifiers) {
 	}
 
 	for (var i = 0; i < random_data.techtree.length; i++) {
-		var rand_language = Math.floor(Math.random() * numCivs);
+		var rand_language = Math.floor(Math.random() * numLanguages);
 		random_data.language.push(rand_language);
 	}
 
