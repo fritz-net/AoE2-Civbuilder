@@ -7,6 +7,7 @@ This guide explains how to build and run AoE2-Civbuilder using Docker. For gener
 ## Prerequisites
 
 - [Docker](https://docs.docker.com/get-docker/) installed on your system, or preferably [Podman](https://podman.io/) (with optional Podman Desktop UI) since its open source.
+- About 1.1 GB of free memory for the container per mod that is being created, see [`README.md`](README.md#requirements).
 
 ---
 
