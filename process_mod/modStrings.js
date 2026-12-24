@@ -116,7 +116,7 @@ const civBonusStrings = [
 	"Mounted units +20% hit points starting in Feudal Age",
 	"Foragers work 15% faster",
 	"Loom can be researched instantly",
-	"Hunters carry +15 meat; hunt contains +20% meat",
+	"Villagers +5 attack vs. wild boar; hunters carry +15 meat; hunt contains +20% meat",
 	"+10 population in Imperial Age",
 	"Infantry +1 attack vs. buildings per age (starting from Feudal Age)",
 	"Infantry cost -15% in Dark, -20% in Feudal, -25% in Castle, -30% in Imperial Age",
@@ -125,7 +125,7 @@ const civBonusStrings = [
 	"Farms cost -40%",
 	"Barracks and Stable units +1 melee armor in Castle and Imperial Age (+2 total)",
 	"Economic drop-off buildings cost -50%",
-	"Fishing Ships 2x hit points; work rate +5% Dark, +10% Feudal, +15% Castle, +20% Imperial Age",
+	"Fishing Ships 2x hit points; +2P armor; work rate +5% Dark, +10% Feudal, +15% Castle, +20% Imperial Age",
 	"Infantry attack 33% faster starting in Feudal Age",
 	"Start with +3 villagers, -50 wood, -200 food; Town Centers support 15 population and +7 LOS",
 	"Demolition ships +50% hit points",
@@ -406,16 +406,16 @@ const civBonusStrings = [
 	"Start with 2 Forage Bushes",
 	"Can garrison Mills with livestock to produce food",
 	"Mounted units deal +20% bonus damage Feudal, +30% Castle, +40% Imperial Age",
-	"Can garrison Docks with Fishing Ships (every civilization can)",
+	"Docks +10 garrison space",
 	"Can train Thirisadai in docks",
 	"Can recruit Shrivamsha Riders",
 	"Can recruit Camel Scouts in Feudal Age",
 	"Gain 20 gold for each technology researched",
-	"War Galleys +1/+1 armor, Galleons and Dromons +2/+2 armor",
+	"Galley-line and Dromons +1/+1 armor",
 	"Battle elephants +1/+1P armor",
 	"Monk units +3/+3P armor",
 	"Infantry receives double effect from Blacksmith armor upgrades",
-	"Scorpions cost -50% gold (Imperial Scorpions -60%)",
+	"Scorpions cost -60% gold",
 	"Legionary replaces Two-Handed Swordsman / Champion",
 	"Can upgrade Heavy Scorpions to Imperial Scorpions",
 	"Can upgrade Elite Battle Elephants to Royal Battle Elephants",
@@ -543,7 +543,7 @@ var uniqueCastleStrings = [
 	"Ironclad (Siege units +4 melee armor)",
 	"Sipahi (Mounted Archers +20 HP)",
 	"Chatras (Elephant units +100 HP)",
-	"Chieftains (Infantry +5 attack vs. cavalry, +4 vs. camels)",
+	"Chieftains (Infantry +5 attack vs. cavalry, +4 vs. camels, generate gold when killing villagers, trade units, and monks)",
 	"Szlachta Privileges (Knight-line costs -60% gold)",
 	"Wagenburg Tactics (Gunpowder units and Fire Lancers move 10% faster)",
 	"Deconstruction (Siege units, except elephants, War Chariots and Mounted Trebuchets, fire 33% faster)",
@@ -565,7 +565,7 @@ var uniqueCastleStrings = [
 	"Coiled Serpent Array (Spearman-line and Unique Unit gain additional HP when near each other)",
 	"Red Cliff Tactics (Demolition Ships and Fire Archers deal fire damage to ships and buildings)",
 	"Tuntian (Soldiers passively produce food)",
-	"Fortified Bastions (Castles, Town Centers, towers, walls and gates regenerate 500 HP per minute)",
+	"Fortified Bastions (Castles, Kreposts, Town Centers, towers, walls and gates regenerate 500 HP per minute)",
 	"Lamellar Armor (Infantry and Skirmishers reflect 25% melee damage back to the attacker)",
 	"Malon (Bolas Riders, Slingers and Skirmishers deal pass through damage)",
 	"Caciques (Champi Warriors and Slingers attack +25% faster)",
@@ -586,7 +586,7 @@ var uniqueImpStrings = [
 	"Howdah (Elephant units +1/+1P armor)",
 	"Logistica (Unique Unit causes trample damage and gains +6 attack vs. infantry)",
 	"Furor Celtica (Siege Workshop units +40% HP)",
-	"Rocketry (Scorpions +4 attack, Unique Unit +2 attack)",
+	"Rocketry (Scorpions +4 attack, Unique Unit +2 attack, Rocket Carts and Lou Chuans +25% attack; Lou Chuans fire rockets)",
 	"Elite Mercenaries (team members can train 5 free elite versions of your Unique Unit per castle)",
 	"Torsion Engines (increases blast radius of Siege Workshop units)",
 	"Chivalry (Stables work 40% faster)",
@@ -869,8 +869,10 @@ function interperateLanguage(json_path, txt_path) {
 	//	stringStream.write("28296 \"Research <b>Manipur Cavalry<b> (<cost>) \\nCavalry and " + uniqueNames[civs.techtree[getIndexOf(civs.imptech, 5)][0]] + " +6 bonus attack vs buildings.\"\n")
 	stringStream.write('8318 "Research Logistica (' + getUniqueName(6, "imptech") + ' cause trample damage, +6 attack vs. infantry)"\n');
 	stringStream.write('28318 "Research <b>Logistica<b> (<cost>) \\n ' + getUniqueName(6, "imptech") + ' cause trample damage and have +6 attack vs. infantry."\n');
-	stringStream.write('8432 "Research Rocketry (+2 ' + getUniqueName(8, "imptech") + ' attack, +4P scorpion attack)"\n');
-	stringStream.write('28432 "Research <b>Rocketry<b> (<cost>) \\n ' + getUniqueName(8, "imptech") + ' have +2 attack; scorpion units have +4 piercing attack."\n');
+	stringStream.write('8432 "Research Rocketry (+2 ' + getUniqueName(8, "imptech") + ' attack, +4P scorpion attack, Rocket Carts and Lou Chuans +25% attack)"\n');
+	stringStream.write('28432 "Research <b>Rocketry<b> (<cost>) \\n ' + getUniqueName(8, "imptech") + ' have +2 attack; scorpion units have +4 piercing attack; Rocket Carts and Lou Chuans have +25% attack; Lou Chuans fire rockets."\n');
+	stringStream.write('8312 "Research Chieftains (Infantry +5 attack vs. cavalry, +4 vs. camels, generate gold when killing villagers, trade units, and monks)"\n');
+	stringStream.write('28312 "Research <b>Chieftains<b> (<cost>)\\nInfantry +5 attack vs. cavalry, +4 vs. camels, generate gold when killing villagers, trade units, and monks."\n');
 	stringStream.write('7398 "Elite Mercenaries"\n');
 	stringStream.write('3132 "%s has offered the services of elite mercenaries to their allies!"\n');
 	stringStream.write('8398 "Research Elite Mercenaries (Team receives 5 free Elite ' + getUniqueName(9, "imptech") + ' per Castle)"\n');
@@ -910,7 +912,7 @@ function interperateLanguage(json_path, txt_path) {
 	uniqueCastleStrings[55] = "Coiled Serpent Array (Spearman-line and " + getUniqueName(55, "castletech") + " gain additional HP when near each other)";
 	//	uniqueImpStrings[5] = "Manipur Cavalry (Cavalry and " + uniqueNames[civs.techtree[getIndexOf(civs.imptech, 5)][0]] + " +6 attack vs. buildings)"
 	uniqueImpStrings[6] = "Logistica (" + getUniqueName(6, "imptech") + " cause trample damage and gain +6 attack vs. infantry)";
-	uniqueImpStrings[8] = "Rocketry (" + getUniqueName(8, "imptech") + " +2, scorpion units +4 attack)";
+	uniqueImpStrings[8] = "Rocketry (" + getUniqueName(8, "imptech") + " +2, scorpion units +4 attack; Rocket Carts and Lou Chuans +25% attack; Lou Chuans fire rockets)";
 	uniqueImpStrings[9] = "Elite Mercenaries (team members can create 5 free Elite " + getUniqueName(9, "imptech") + " per Castle)";
 	uniqueImpStrings[14] = "Fabric Shields (" + getUniqueName(14, "imptech") + ", Slingers, Shock Infantry +1/+2P armor)";
 	// uniqueImpStrings[36] = "Berserkergang (" + getUniqueName(36, "imptech") + " can regenerate)";

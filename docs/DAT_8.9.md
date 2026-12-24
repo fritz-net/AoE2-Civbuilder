@@ -14,21 +14,14 @@ Notes on moving the main DAT from VER 8.8 (December 2025) to VER 8.9 (Steam buil
 - Careening and Dry Dock one age earlier: 8.9 removed the requirement techs, so the mod creates its own.
 - Extra gold from stone, food from wood and wood from berries are now a share of the gathered amount. The techs that raised them for faster workers are gone, because they would count the speed twice.
 
-## Open: bonus effects that look wrong
+## Restored: parts that the DAT no longer has
 
-The card texts say what the mod does. In these cases the effect itself looks unintended and is unchanged.
+These are in the card texts, so `reconfigureEffects()` adds them again:
 
-| Bonus | In the mod |
-|---|---|
-| 65 all units -20% gold | Conquistadors and Arambai (class 23) are missing |
-| 105 economic upgrades | Wheelbarrow and Hand Cart are missing |
-| 297 Fishing Ships in Docks | no effect, all Docks can do this in 8.9 |
-| 302 Galley-line and Dromon armor | Galleons and Dromons get +2/+2, the game's own tech (888) gives +1/+1 to all of them |
-| 327 Blacksmith upgrades affect bonus damage | also gives bonus 358 (double melee attack upgrades), because `allocateRequirements()` hands out the required techs 998 to 1000 |
-| Castle 40 Obsidian Arrows | `unitClasses["archerLine"]` has the Longbowman instead of the Crossbowman |
-| Castle 58 Fortified Bastions | Kreposts are missing |
-| Imperial 8 Rocketry | Rocket Carts and Lou Chuans get nothing, because the effect is rebuilt for Scorpions and unique units |
-| Imperial 53 Shigeto Yumi | unique units get +6 against unique units, everything else +2 |
+- Villagers +5 attack vs. boar (bonus 7, last in the 3K DAT), Fishing Ships +2 pierce armor (bonus 16, last in the December 2025 DAT).
+- Gold from kills for Chieftains (last in the December 2025 DAT). It sets resources 274 and 33, and the game may no longer react to them. Not tested in the game yet.
+- Docks can garrison Fishing Ships for every civ, so bonus 297 gives +10 garrison space.
+- Scorpions cost -50% gold in 8.9, bonus 306 keeps -60%.
 
 ## Open: copied techs lose effect commands
 
