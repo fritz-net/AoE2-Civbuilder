@@ -6694,7 +6694,28 @@ void Civbuilder::recordUniqueTechID(int civIndex, const string &type, int source
     this->techtreeIDs["civs"][civIndex][type].append(ut);
 }
 
+// The code takes the elite unit from the first upgrade, but the one of the Ratha starts with its other form
+void Civbuilder::sortEliteUpgrades() {
+    // Older dats don't have the techs of the latest unique units
+    auto commandsOf = [&](int tech) -> vector<EffectCommand> * {
+        if (tech < 0 || tech >= this->df->Techs.size()) {
+            return nullptr;
+        }
+        const int effect = this->df->Techs[tech].EffectID;
+        return effect >= 0 && effect < this->df->Effects.size() ? &this->df->Effects[effect].EffectCommands : nullptr;
+    };
+    for (const auto &[index, techs] : this->uuTechIDs) {
+        const vector<EffectCommand> *enable = commandsOf(techs.first);
+        vector<EffectCommand> *upgrades = commandsOf(techs.second);
+        if (enable && upgrades && !enable->empty()) {
+            const int base = enable->front().A;
+            stable_partition(upgrades->begin(), upgrades->end(), [&](const EffectCommand &ec) { return ec.Type == 3 && ec.A == base; });
+        }
+    }
+}
+
 void Civbuilder::assignUniqueUnits() {
+    this->sortEliteUpgrades();
     for (int i = 0; i < this->config["techtree"].size(); i++) {
         if (this->hasCustomUnit(i)) {
             createCustomUU(i, this->config["custom_units"][i]);
@@ -6940,6 +6961,12 @@ void Civbuilder::assignUniqueTechs() {
     }
 }
 
+void Civbuilder::disableTechs(int civIndex, const vector<int> &techs) {
+    for (int tech : techs) {
+        this->df->Effects[techTreeIDs[civIndex]].EffectCommands.push_back(createEC(102, -1, -1, -1, tech));
+    }
+}
+
 void Civbuilder::assignCivBonuses() {
     for (int i = 0; i < this->config["civ_bonus"].size(); i++) {
         int bonusDamageCopies = 0;
@@ -7043,6 +7070,21 @@ void Civbuilder::assignCivBonuses() {
                     duplicationUnits.push_back({uniqueUnit, dupUU, dupUUe});
                     duplicationUnits.push_back({uniqueElite, dupUUe, -1});
 
+                    break;
+                }
+                // The replaced techs are disabled in the tech tree, like the game does it for its own civs
+                case CIV_BONUS_307_LEGIONARY_REPLACES_TWO_HANDED_SWORDSMAN_CHAMPION: {
+                    this->disableTechs(i, {TECH_TWO_HANDED_SWORDSMAN, TECH_CHAMPION});
+                    break;
+                }
+                case CIV_BONUS_314_SAVAR_REPLACES_PALADIN: {
+                    this->disableTechs(i, {TECH_PALADIN});
+                    break;
+                }
+                case CIV_BONUS_356_PASTURES_REPLACE_FARMS_AND_MILL_UPGRADES: {
+                    this->disableTechs(i, {TECH_FARMS_MAKE_AVAIL, TECH_HORSE_COLLAR, TECH_HEAVY_PLOW, TECH_CROP_ROTATION});
+                    // No other tech requires Transhumance, so it doesn't come with the requirements. Its effect must not be multiplied.
+                    allocateTech(this->df, TECH_TRANSHUMANCE, getCivID(i));
                     break;
                 }
                 // Bonuses for Settlements also make them available

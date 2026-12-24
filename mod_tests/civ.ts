@@ -164,16 +164,17 @@ export class Civ {
 		let changed = true;
 		while (changed) {
 			changed = false;
+			// Techs without requirements come before the first building, for example the one of the Pastures that disables Farms
+			for (const [id, tech] of this.dump.techs.entries()) {
+				if (!later.has(id) && this.isAllowed(id) && this.isReady(id) && canResearch(tech, id)) {
+					this.research(id);
+					changed = true;
+				}
+			}
 			for (const id of [...this.available]) {
 				const { type, tech = -1 } = this.units.get(id) ?? {};
 				if (type === BUILDING_TYPE && tech >= 0 && !later.has(tech) && this.isAllowed(tech)) {
 					this.research(tech);
-					changed = true;
-				}
-			}
-			for (const [id, tech] of this.dump.techs.entries()) {
-				if (!later.has(id) && this.isAllowed(id) && this.isReady(id) && canResearch(tech, id)) {
-					this.research(id);
 					changed = true;
 				}
 			}

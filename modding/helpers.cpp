@@ -446,38 +446,55 @@ void setUnitCosts(DatFile *df, vector<int> unitIDs, vector<int> costs) {
     }
 }
 
-// If this tech has any requirements that require civ ownership, use an existing duplicate or make a duplicate
-void allocateRequirements(DatFile *df, int techID, int civID) {
-    int numRequiredTechs = 0;
-    Tech &newtech = df->Techs[techID];
-    for (int i = 0; i < newtech.RequiredTechs.size(); i++) {
-        if (newtech.RequiredTechs[i] >= 0) {
-            numRequiredTechs++;
-        }
-    }
-    for (int i = 0; i < numRequiredTechs; i++) {
-        if (newtech.RequiredTechs[i] > 0) {
-            Tech &reqtech = df->Techs[newtech.RequiredTechs[i]];
-            if (reqtech.Civ >= 0) {
-                if (reqtech.Civ == 99) {
-                    reqtech.Civ = civID;
-                } else {
-                    bool existingDuplicate = false;
-                    for (int j = 0; j < df->Techs.size(); j++) {
-                        if ((df->Techs[j].Name == reqtech.Name) && (df->Techs[j].EffectID == reqtech.EffectID) && (df->Techs[j].Civ == civID)) {
-                            newtech.RequiredTechs[i] = j;
-                            existingDuplicate = true;
-                        }
-                    }
-                    if (!existingDuplicate) {
-                        Tech s = df->Techs[df->Techs[techID].RequiredTechs[i]];
-                        s.Civ = civID;
-                        df->Techs.push_back(s);
-                        newtech.RequiredTechs[i] = (int)(df->Techs.size() - 1);
-                    }
-                }
+map<pair<int, int>, int> allocatedCopies;
+
+// If any effects change the cost or time of a tech, make them do the same to the copy of it.
+// Not if they enable or disable it (102, or 8 with attribute 12): the copy belongs to a civ that has the tech.
+void copyTechEffects(DatFile *df, int techID, int copyID) {
+    for (Effect &effect : df->Effects) {
+        const size_t size = effect.EffectCommands.size();
+        for (size_t i = 0; i < size; i++) {
+            EffectCommand copyEC = effect.EffectCommands[i];
+            const bool changesPrice = copyEC.Type == 101 || copyEC.Type == 103 || (copyEC.Type == 8 && copyEC.B != 12);
+            if (changesPrice && copyEC.A == techID) {
+                copyEC.A = copyID;
+                effect.EffectCommands.push_back(copyEC);
             }
         }
+    }
+}
+
+// If this tech has any requirements that require civ ownership, use an existing duplicate or make a duplicate
+void allocateRequirements(DatFile *df, int techID, int civID) {
+    // Always go through df->Techs, a new duplicate can move the techs in memory
+    const size_t numRequiredTechs = df->Techs[techID].RequiredTechs.size();
+    for (size_t i = 0; i < numRequiredTechs; i++) {
+        const int required = df->Techs[techID].RequiredTechs[i];
+        if (required <= 0 || df->Techs[required].Civ < 0 || df->Techs[required].Civ == civID) {
+            continue;
+        }
+        if (df->Techs[required].Civ == 99) {
+            df->Techs[required].Civ = civID;
+            continue;
+        }
+        int duplicate = -1;
+        for (int j = 0; j < df->Techs.size(); j++) {
+            const Tech &tech = df->Techs[j];
+            if (tech.Name == df->Techs[required].Name && tech.EffectID == df->Techs[required].EffectID && tech.Civ == civID) {
+                duplicate = j;
+            }
+        }
+        if (duplicate == -1) {
+            Tech copy = df->Techs[required];
+            copy.Civ = civID;
+            df->Techs.push_back(copy);
+            duplicate = (int)(df->Techs.size() - 1);
+            copyTechEffects(df, required, duplicate);
+            // The duplicate still requires the techs of the other civ
+            allocateRequirements(df, duplicate, civID);
+        }
+        allocatedCopies[{civID, required}] = duplicate;
+        df->Techs[techID].RequiredTechs[i] = duplicate;
     }
 }
 
@@ -541,8 +558,6 @@ void multiplyAllEffects(DatFile *df, vector<vector<int>> multipliedTechs) {
     }
 }
 
-map<pair<int, int>, int> allocatedCopies;
-
 // If the tech is already owned by a different civ, duplicate it and give the copy to new civ
 int allocateTech(DatFile *df, int techID, int civID /*, ofstream &logfile*/) {
     // If techID would cause error, abort!
@@ -593,26 +608,7 @@ int allocateTech(DatFile *df, int techID, int civID /*, ofstream &logfile*/) {
                     }
                 }
             }
-            // If any effects affected the old tech, make them affect the new tech as well
-            for (Effect &effect : df->Effects) {
-                for (EffectCommand &ec : effect.EffectCommands) {
-                    if ((ec.Type == 101 || ec.Type == 103) && ec.A == techID) {
-                        EffectCommand copyEC = EffectCommand();
-                        copyEC.A = newTechID;
-                        copyEC.B = ec.B;
-                        copyEC.C = ec.C;
-                        copyEC.D = ec.D;
-                        effect.EffectCommands.push_back(copyEC);
-                    } else if ((ec.Type == 102) && ec.D == techID) {
-                        EffectCommand copyEC = EffectCommand();
-                        copyEC.A = ec.A;
-                        copyEC.B = ec.B;
-                        copyEC.C = ec.C;
-                        copyEC.D = newTechID;
-                        effect.EffectCommands.push_back(copyEC);
-                    }
-                }
-            }
+            copyTechEffects(df, techID, newTechID);
         }
         allocateRequirements(df, newTechID, civID);
         allocatedCopies[{civID, techID}] = newTechID;

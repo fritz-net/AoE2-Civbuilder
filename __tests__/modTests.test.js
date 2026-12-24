@@ -29,7 +29,7 @@ const customUnit = {
 };
 
 // Faults of the generator that are not fixed yet. Remove them here when they are.
-const KNOWN_PROBLEMS = fs.readFileSync(path.join(__dirname, 'fixtures', 'knownModProblems.txt'), 'utf8').trim().split('\n');
+const KNOWN_PROBLEMS = fs.readFileSync(path.join(__dirname, 'fixtures', 'knownModProblems.txt'), 'utf8').split('\n').filter(Boolean);
 
 describe('mod_tests', () => {
   const seed = `mod-tests-${Date.now()}`;
