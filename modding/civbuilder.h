@@ -77,6 +77,7 @@ class Civbuilder {
     void setTrainLocationID(unit::Creatable& creatable, int16_t unitID);
     void setTrainButtonID(unit::Creatable& creatable, uint8_t buttonID);
     void setTrainLocation(unit::Creatable& creatable, int16_t unitID, uint8_t buttonID);
+    void addTrainLocation(unit::Creatable& creatable, int16_t unitID, uint8_t buttonID);
     void setTrainTime(unit::Creatable& creatable, int16_t trainTime);
 
     // Helper methods for ResearchLocation manipulation

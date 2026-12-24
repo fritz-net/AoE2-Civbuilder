@@ -44,6 +44,14 @@ void Civbuilder::setTrainLocation(unit::Creatable& creatable, int16_t unitID, ui
     creatable.TrainLocations[0].HotKeyID = this->hotkeys.get(unitID, buttonID);
 }
 
+void Civbuilder::addTrainLocation(unit::Creatable& creatable, int16_t unitID, uint8_t buttonID) {
+    ensureTrainLocation(creatable);
+    creatable.TrainLocations.push_back(creatable.TrainLocations[0]);
+    creatable.TrainLocations.back().LocationID = unitID;
+    creatable.TrainLocations.back().ButtonID = buttonID;
+    creatable.TrainLocations.back().HotKeyID = this->hotkeys.get(unitID, buttonID);
+}
+
 void Civbuilder::setTrainTime(unit::Creatable& creatable, int16_t trainTime) {
     ensureTrainLocation(creatable);
     creatable.TrainLocations[0].QueueTime = trainTime;
@@ -2666,6 +2674,7 @@ void Civbuilder::createNewUnits() {
         civ.Units[UNIT_MILL_COW].Name = "BABY";
         setUnitStrings(civ.Units[UNIT_MILL_COW], 209201);
         setTrainLocation(civ.Units[UNIT_MILL_COW].Creatable, 68, 2);
+        addTrainLocation(civ.Units[UNIT_MILL_COW].Creatable, UNIT_SETTLEMENT, 2);
         civ.Units[UNIT_MILL_COW].Creatable.ResourceCosts[0].Type = 3;
         civ.Units[UNIT_MILL_COW].Creatable.ResourceCosts[0].Amount = 10;
 
@@ -3659,50 +3668,6 @@ void Civbuilder::createCivBonuses() {
     // Melee cavalry +2 vs skirmishers
     this->civBonuses[CIV_BONUS_220_MELEE_CAVALRY_GAIN_2_BONUS_DAMAGE_VS_SKIRMISHERS] = {877};
 
-    // Pasture upgrades earlier - these requirement techs are added to the pasture bonus only
-    // NOT to CIV_BONUS_105 to avoid enabling pasture techs for civs that don't have the pasture bonus
-
-    t = Tech();
-    t.Name = "Domestication requirement";
-    t.Civ = 99;
-    t.RequiredTechs.push_back(TECH_DARK_AGE);
-    t.RequiredTechs.push_back(TECH_C_BONUS_PASTURES/* enable pastures c-bonus*/);
-    t.RequiredTechCount = 2;
-    setResearchLocation(t, -1, 0, 0);
-    this->df->Techs.push_back(t);
-    int domesticationReqTech = (int)(this->df->Techs.size() - 1);
-    this->df->Techs[TECH_DOMESTICATION].RequiredTechs[2] = domesticationReqTech;
-
-    t = Tech();
-    t.Name = "Pastoralism requirement";
-    t.Civ = 99;
-    t.RequiredTechs.push_back(TECH_FEUDAL_AGE);
-    t.RequiredTechs.push_back(TECH_DOMESTICATION);
-    t.RequiredTechCount = 2;
-    setResearchLocation(t, -1, 0, 0);
-    this->df->Techs.push_back(t);
-    int pastoralismReqTech = (int)(this->df->Techs.size() - 1);
-    this->df->Techs[TECH_PASTORALISM].RequiredTechs[2] = pastoralismReqTech;
-
-    t = Tech();
-    t.Name = "Transhumance requirement";
-    t.Civ = 99;
-    t.RequiredTechs.push_back(TECH_CASTLE_AGE);
-    t.RequiredTechs.push_back(1013);
-    t.RequiredTechCount = 2;
-    setResearchLocation(t, -1, 0, 0);
-    this->df->Techs.push_back(t);
-    int transhumanceReqTech = (int)(this->df->Techs.size() - 1);
-    this->df->Techs[TECH_TRANSHUMANCE].RequiredTechs[2] = transhumanceReqTech;
-
-    // Add pasture requirement techs to the pasture bonus so they get allocated when a civ has pastures
-    // This ensures pasture techs are only available to civs with the pasture bonus
-    this->civBonuses[CIV_BONUS_356_PASTURES_REPLACE_FARMS_AND_MILL_UPGRADES] = {
-        domesticationReqTech,
-        pastoralismReqTech,
-        transhumanceReqTech
-    };
-
     // Barracks upgrades earlier
     vector<int> techIDs = {950, 951, 952, 953, 954, 955, 956};
 
@@ -4338,6 +4303,12 @@ void Civbuilder::createCivBonuses() {
 
     // Livestock garrison mills
     this->civBonuses[CIV_BONUS_295_CAN_GARRISON_MILLS_WITH_LIVESTOCK_TO_PRODUCE_FOOD] = {TECH_C_BONUS_HERDABLES_GARRISON};
+    // It works in Folwarks too. In Settlements the livestock produces nothing, so their civs keep the Mill, see assignCivBonuses
+    vector<EffectCommand> &herdablesGarrison = this->df->Effects[this->df->Techs[TECH_C_BONUS_HERDABLES_GARRISON].EffectID].EffectCommands;
+    for (int folwark : folwarks) {
+        herdablesGarrison.push_back(createEC(0, folwark, -1, 30, GARRISON_LIVESTOCK));
+        herdablesGarrison.push_back(createEC(0, folwark, -1, 2, 10));
+    }
 
     // Mounted units +20/30/40% damage
     this->civBonuses[CIV_BONUS_296_MOUNTED_UNITS_DEAL_20_BONUS_DAMAGE_FEUDAL] = {
@@ -4966,10 +4937,19 @@ void Civbuilder::createCivBonuses() {
     this->df->Effects[EFFECT_C_BONUS_PASTURES].EffectCommands.push_back(createEC(102, -1, -1, -1, TECH_HORSE_COLLAR));
     this->df->Effects[EFFECT_C_BONUS_PASTURES].EffectCommands.push_back(createEC(102, -1, -1, -1, TECH_HEAVY_PLOW));
     this->df->Effects[EFFECT_C_BONUS_PASTURES].EffectCommands.push_back(createEC(102, -1, -1, -1, TECH_CROP_ROTATION));
+    // Settlements replace the Mill, so they research the pasture techs too, on the button of the farm techs
+    for (int techID : {TECH_DOMESTICATION, TECH_PASTORALISM, TECH_TRANSHUMANCE}) {
+        Tech &tech = this->df->Techs[techID];
+        tech.ResearchLocations.push_back(tech.ResearchLocations[0]);
+        tech.ResearchLocations.back().LocationID = UNIT_SETTLEMENT;
+        tech.ResearchLocations.back().ButtonID = 11;
+        tech.ResearchLocations.back().HotKeyID = this->hotkeys.get(UNIT_SETTLEMENT, 11);
+        // The Folwark collects 10% of the food of a Pasture, like the farm techs do it for Farms. Does nothing without a Folwark.
+        this->df->Effects[tech.EffectID].EffectCommands.push_back(createEC(1, RESOURCE_FOLWARK_COLLECTION, 0, RESOURCE_PASTURE_FOOD, 0.1));
+    }
     // enable pastures + its techs
-    // Note: Pasture requirement techs (domesticationReqTech, pastoralismReqTech, transhumanceReqTech) are added
-    // to this bonus earlier in createCivBonuses() (around line 3470) to ensure they're only available with pasture bonus
-    this->civBonuses[CIV_BONUS_356_PASTURES_REPLACE_FARMS_AND_MILL_UPGRADES].push_back(TECH_C_BONUS_PASTURES);
+    // Note: assignCivBonuses allocates the pasture techs, because their effects must not be multiplied
+    this->civBonuses[CIV_BONUS_356_PASTURES_REPLACE_FARMS_AND_MILL_UPGRADES] = {TECH_C_BONUS_PASTURES};
     
     // Reference for context - these are set via techtree, cause currently they are free tech points:
     //TECH_TRANSHUMANCE, 
@@ -5995,11 +5975,14 @@ void Civbuilder::reconfigureEffects() {
     this->df->Effects[563].EffectCommands.push_back(createEC(4, -1, 44, 23, 2));
     this->df->Effects[563].EffectCommands.push_back(createEC(4, -1, 44, 12, 2));
 
-    // Japanese discount affects mule carts and folwarks
+    // Japanese discount affects mule carts, folwarks and settlements
     this->df->Effects[338].EffectCommands.push_back(createEC(5, 1711, -1, 100, 0.5));
     this->df->Effects[338].EffectCommands.push_back(createEC(5, 1720, -1, 100, 0.5));
     this->df->Effects[338].EffectCommands.push_back(createEC(5, 1734, -1, 100, 0.5));
     this->df->Effects[338].EffectCommands.push_back(createEC(5, 1808, -1, 100, 0.5));
+    for (int settlement : settlements) {
+        this->df->Effects[338].EffectCommands.push_back(createEC(5, settlement, -1, 100, 0.5));
+    }
 
     // Gold miners work 20% faster
     this->df->Effects[this->df->Techs[300].EffectID].EffectCommands = {createEC(5, 579, -1, 13, 1.2), createEC(5, 581, -1, 13, 1.2)};
@@ -6996,6 +6979,10 @@ void Civbuilder::disableTechs(int civIndex, const vector<int> &techs) {
 void Civbuilder::assignCivBonuses() {
     for (int i = 0; i < this->config["civ_bonus"].size(); i++) {
         bool hasSettlements = false;
+        bool hasPastures = false;
+        bool hasEarlyEcoTechs = false;
+        bool livestockInMills = false;
+        int folwarkTech = -1;
         for (int j = 0; j < this->config["civ_bonus"][i].size(); j++) {
             int civBonusIndex = -1;
             int civBonusCopies = -1;
@@ -7011,6 +6998,9 @@ void Civbuilder::assignCivBonuses() {
             // Actually give the techs associated with that bonus
             for (int k = 0; k < this->civBonuses[civBonusIndex].size(); k++) {
                 int allocatedTech = allocateTech(df, this->civBonuses[civBonusIndex][k], getCivID(i));
+                if (this->civBonuses[civBonusIndex][k] == TECH_FOLWARK) {
+                    folwarkTech = allocatedTech;
+                }
                 // Store information so that we can multiply all effects after the effectcommands have been configured correctly
                 this->multipliedEffects.push_back({allocatedTech, civBonusCopies});
             }
@@ -7101,14 +7091,22 @@ void Civbuilder::assignCivBonuses() {
                     break;
                 }
                 case CIV_BONUS_356_PASTURES_REPLACE_FARMS_AND_MILL_UPGRADES: {
+                    hasPastures = true;
                     this->disableTechs(i, {TECH_FARMS_MAKE_AVAIL, TECH_HORSE_COLLAR, TECH_HEAVY_PLOW, TECH_CROP_ROTATION});
-                    // No other tech requires Transhumance, so it doesn't come with the requirements. Its effect must not be multiplied.
-                    allocateTech(this->df, TECH_TRANSHUMANCE, getCivID(i));
                     for (const auto &[index, tech] : map<int, int>{{DOMESTICATION_INDEX, TECH_DOMESTICATION}, {PASTORALISM_INDEX, TECH_PASTORALISM}, {TRANSHUMANCE_INDEX, TECH_TRANSHUMANCE}}) {
-                        if (this->config["techtree"][i].size() > index && this->config["techtree"][i][index] == 0) {
-                            this->disableTechs(i, {allocateTech(this->df, tech, getCivID(i))});
+                        const int allocatedTech = allocateTech(this->df, tech, getCivID(i));
+                        if ((int)this->config["techtree"][i].size() > index && this->config["techtree"][i][index] == 0) {
+                            this->disableTechs(i, {allocatedTech});
                         }
                     }
+                    break;
+                }
+                case CIV_BONUS_105_ECONOMIC_UPGRADES_COST_33_FOOD_AND_AVAILABLE: {
+                    hasEarlyEcoTechs = true;
+                    break;
+                }
+                case CIV_BONUS_295_CAN_GARRISON_MILLS_WITH_LIVESTOCK_TO_PRODUCE_FOOD: {
+                    livestockInMills = true;
                     break;
                 }
                 // Bonuses for Settlements also make them available
@@ -7122,7 +7120,7 @@ void Civbuilder::assignCivBonuses() {
                     hasSettlements = true;
                     vector<EffectCommand> &techTree = this->df->Effects[techTreeIDs[i]].EffectCommands;
                     techTree.push_back(createEC(8, TECH_SETTLEMENT_MAKE_AVAIL, 12, -1, 1));
-                    for (int camp : {UNIT_MILL, UNIT_LUMBER_CAMP, UNIT_MINING_CAMP}) {
+                    for (int camp : {UNIT_LUMBER_CAMP, UNIT_MINING_CAMP}) {
                         techTree.push_back(createEC(2, camp, 0, -1, 0));
                     }
                     break;
@@ -7188,6 +7186,55 @@ void Civbuilder::assignCivBonuses() {
                     break;
                 }
             }
+        }
+
+        // Some of these bonuses only fit together once it's known which of them the civ has
+        Civ &civ = this->df->Civs[getCivID(i)];
+        // The Folwark is an upgrade of the Mill
+        const bool needsMill = folwarkTech != -1 || livestockInMills;
+        if (hasSettlements && !needsMill) {
+            this->df->Effects[techTreeIDs[i]].EffectCommands.push_back(createEC(2, UNIT_MILL, 0, -1, 0));
+        }
+        if (hasSettlements && needsMill) {
+            // The Settlement has the button of the Mill and Folwark, but the one of the Mining Camp is free
+            for (const vector<int> &buildings : {mills, folwarks}) {
+                for (int building : buildings) {
+                    setTrainLocation(civ.Units[building].Creatable, 118, 3);
+                }
+            }
+        }
+        if (hasPastures && hasEarlyEcoTechs) {
+            // The game has these requirements only for the farm techs
+            const int domestication = allocateTech(this->df, TECH_DOMESTICATION, getCivID(i));
+            const int pastoralism = allocateTech(this->df, TECH_PASTORALISM, getCivID(i));
+            const int transhumance = allocateTech(this->df, TECH_TRANSHUMANCE, getCivID(i));
+            const vector<pair<int, vector<int>>> requirements = {
+                {domestication, {TECH_DARK_AGE}}, {pastoralism, {TECH_FEUDAL_AGE, domestication}}, {transhumance, {TECH_CASTLE_AGE, pastoralism}}};
+            for (const auto &[tech, required] : requirements) {
+                Tech requirement = Tech();
+                requirement.Name = "Pasture tech one age earlier";
+                requirement.Civ = getCivID(i);
+                requirement.RequiredTechs.assign(required.begin(), required.end());
+                requirement.RequiredTechCount = required.size();
+                setResearchLocation(requirement, -1, 0, 0);
+                this->df->Techs.push_back(requirement);
+                addRequiredTech(this->df->Techs[tech], (int)(this->df->Techs.size() - 1));
+            }
+        }
+        if (hasPastures && folwarkTech != -1) {
+            // Enabling the Folwark sets this to 10% of the food of a Farm
+            Effect folwarkPastures = Effect();
+            folwarkPastures.Name = "Folwark collects from Pastures";
+            folwarkPastures.EffectCommands.push_back(createEC(1, RESOURCE_FOLWARK_COLLECTION, 0, RESOURCE_PASTURE_FOOD, 0.1));
+            this->df->Effects.push_back(folwarkPastures);
+            Tech t = Tech();
+            t.Name = "C-Bonus, Folwark collects from Pastures";
+            t.Civ = getCivID(i);
+            t.RequiredTechs.push_back(folwarkTech);
+            t.RequiredTechCount = 1;
+            t.EffectID = (int)(this->df->Effects.size() - 1);
+            setResearchLocation(t, -1, 0, 0);
+            this->df->Techs.push_back(t);
         }
     }
 }

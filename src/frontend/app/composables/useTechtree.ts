@@ -949,7 +949,7 @@ export function getDefaultTree(windowHeight: number = 600, bonuses: BonusEffects
     // Folwark replaces Mill (bonus 280)
     if (has(b(FOLWARK))) {
       milllane.rows.dark_1.push(building(FOLWARK))
-    } else if (!hasSettlement) {
+    } else if (!bonuses.replaced.has(b(MILL))) {
       milllane.rows.dark_1.push(building(MILL))
     }
     milllane.rows.feudal_1.push(tech(DOMESTICATION))
@@ -967,7 +967,7 @@ export function getDefaultTree(windowHeight: number = 600, bonuses: BonusEffects
     // Folwark replaces Mill (bonus 280)
     if (has(b(FOLWARK))) {
       milllane.rows.dark_1.push(building(FOLWARK))
-    } else if (!hasSettlement) {
+    } else if (!bonuses.replaced.has(b(MILL))) {
       milllane.rows.dark_1.push(building(MILL))
     }
     milllane.rows.feudal_1.push(tech(HORSE_COLLAR))
