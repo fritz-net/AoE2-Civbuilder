@@ -7,6 +7,7 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { createModFolder, zipModFolder } = require('../process_mod/modFiles.ts');
 
 describe('JSON files in draft zip', () => {
   const projectRoot = path.join(__dirname, '..');
@@ -38,12 +39,9 @@ describe('JSON files in draft zip', () => {
     }
   });
 
-  test('should include data.json when present in mod folder', () => {
+  test('should include data.json when present in mod folder', async () => {
     // Create mod folder structure
-    execSync(`bash ./process_mod/createModFolder.sh ./modding/requested_mods ${testId} ${projectRoot} 1`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    await createModFolder(testId, true);
 
     // Create a sample data.json
     const modFolderPath = path.join(modsDir, testId);
@@ -58,11 +56,8 @@ describe('JSON files in draft zip', () => {
       JSON.stringify(dataJson, null, 2)
     );
 
-    // Run zipModFolder.sh
-    execSync(`bash ./process_mod/zipModFolder.sh ${testId} 1`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    // Zip the mod
+    await zipModFolder(testId, true);
 
     // Check that zip was created
     const zipPath = path.join(modsDir, `${testId}.zip`);
@@ -78,12 +73,9 @@ describe('JSON files in draft zip', () => {
     expect(zipContents).toContain('data.json');
   });
 
-  test('should include draft-config.json when present in mod folder', () => {
+  test('should include draft-config.json when present in mod folder', async () => {
     // Create mod folder structure
-    execSync(`bash ./process_mod/createModFolder.sh ./modding/requested_mods ${testId} ${projectRoot} 1`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    await createModFolder(testId, true);
 
     // Create a sample draft-config.json
     const modFolderPath = path.join(modsDir, testId);
@@ -101,11 +93,8 @@ describe('JSON files in draft zip', () => {
       JSON.stringify(draftConfig, null, 2)
     );
 
-    // Run zipModFolder.sh
-    execSync(`bash ./process_mod/zipModFolder.sh ${testId} 1`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    // Zip the mod
+    await zipModFolder(testId, true);
 
     // Check that zip was created
     const zipPath = path.join(modsDir, `${testId}.zip`);
@@ -121,12 +110,9 @@ describe('JSON files in draft zip', () => {
     expect(zipContents).toContain('draft-config.json');
   });
 
-  test('should include both JSON files when both are present', () => {
+  test('should include both JSON files when both are present', async () => {
     // Create mod folder structure
-    execSync(`bash ./process_mod/createModFolder.sh ./modding/requested_mods ${testId} ${projectRoot} 1`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    await createModFolder(testId, true);
 
     // Create both JSON files
     const modFolderPath = path.join(modsDir, testId);
@@ -149,11 +135,8 @@ describe('JSON files in draft zip', () => {
       JSON.stringify(draftConfig, null, 2)
     );
 
-    // Run zipModFolder.sh
-    execSync(`bash ./process_mod/zipModFolder.sh ${testId} 1`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    // Zip the mod
+    await zipModFolder(testId, true);
 
     // Check that zip was created
     const zipPath = path.join(modsDir, `${testId}.zip`);
@@ -175,20 +158,14 @@ describe('JSON files in draft zip', () => {
     expect(zipContents).toContain(`${testId}-ui.zip`);
   });
 
-  test('should work without JSON files (backward compatibility)', () => {
+  test('should work without JSON files (backward compatibility)', async () => {
     // Create mod folder structure
-    execSync(`bash ./process_mod/createModFolder.sh ./modding/requested_mods ${testId} ${projectRoot} 1`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    await createModFolder(testId, true);
 
     // Don't create any JSON files - just zip as-is
 
-    // Run zipModFolder.sh
-    execSync(`bash ./process_mod/zipModFolder.sh ${testId} 1`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    // Zip the mod
+    await zipModFolder(testId, true);
 
     // Check that zip was created
     const zipPath = path.join(modsDir, `${testId}.zip`);
@@ -210,12 +187,9 @@ describe('JSON files in draft zip', () => {
     expect(zipContents).not.toContain('draft-config.json');
   });
 
-  test('should work with data mod only (no UI mod) and JSON files', () => {
+  test('should work with data mod only (no UI mod) and JSON files', async () => {
     // Create mod folder structure without UI
-    execSync(`bash ./process_mod/createModFolder.sh ./modding/requested_mods ${testId} ${projectRoot} 0`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    await createModFolder(testId, false);
 
     // Create a sample data.json
     const modFolderPath = path.join(modsDir, testId);
@@ -228,11 +202,8 @@ describe('JSON files in draft zip', () => {
       JSON.stringify(dataJson, null, 2)
     );
 
-    // Run zipModFolder.sh with mode 0 (no UI)
-    execSync(`bash ./process_mod/zipModFolder.sh ${testId} 0`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    // Zip the mod with mode 0 (no UI)
+    await zipModFolder(testId, false);
 
     // Check that zip was created
     const zipPath = path.join(modsDir, `${testId}.zip`);
@@ -253,12 +224,9 @@ describe('JSON files in draft zip', () => {
     expect(zipContents).not.toContain(`${testId}-ui.zip`);
   });
 
-  test('should include individual civ JSON files along with draft-config and data.json', () => {
+  test('should include individual civ JSON files along with draft-config and data.json', async () => {
     // Create mod folder structure
-    execSync(`bash ./process_mod/createModFolder.sh ./modding/requested_mods ${testId} ${projectRoot} 1`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    await createModFolder(testId, true);
 
     // Create a sample data.json
     const modFolderPath = path.join(modsDir, testId);
@@ -312,11 +280,8 @@ describe('JSON files in draft zip', () => {
       JSON.stringify(civ2Json, null, 2)
     );
 
-    // Run zipModFolder.sh
-    execSync(`bash ./process_mod/zipModFolder.sh ${testId} 1`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    // Zip the mod
+    await zipModFolder(testId, true);
 
     // Check that zip was created
     const zipPath = path.join(modsDir, `${testId}.zip`);

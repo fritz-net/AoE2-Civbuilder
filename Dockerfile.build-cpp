@@ -1,5 +1,5 @@
 # --- Stage 1: Build C++ binaries ---
-FROM node:20-bullseye AS cpp-build
+FROM node:24-bullseye AS cpp-build
 
 # Install build tools for C++ compilation
 RUN apt-get update && \
@@ -19,10 +19,10 @@ RUN dos2unix modding/scripts/build.sh && chmod +x modding/scripts/build.sh
 RUN cd ./modding/ && ./scripts/build.sh
 
 # --- Stage 2: Build Node.js app and assemble final image ---
-FROM node:20-bullseye AS build
+FROM node:24-bullseye AS build
 
 RUN apt-get update && \
-    apt-get install -y dos2unix libjsoncpp24 zip && \
+    apt-get install -y dos2unix libjsoncpp24 && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -41,8 +41,7 @@ COPY . .
 COPY --from=cpp-build /app/modding/build /app/modding/build
 
 # Ensure Unix line endings for build.sh to avoid cross-platform issues
-RUN find ./process_mod -name "*.sh" -exec dos2unix {} \; && \
-    find ./modding/scripts -name "*.sh" -exec dos2unix {} \;
+RUN find ./modding/scripts -name "*.sh" -exec dos2unix {} \;
 
 # Build Nuxt frontend
 RUN cd src/frontend && npm ci && npm run generate

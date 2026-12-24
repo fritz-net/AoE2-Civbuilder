@@ -22,7 +22,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Cache system dependencies
         uses: actions/cache@v4
@@ -48,6 +48,9 @@ jobs:
           cd modding
           ./scripts/build.sh
 
+      - name: Check types
+        run: npm run typecheck
+
       - name: Run unit tests
         run: npm test
 
@@ -64,7 +67,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Cache system dependencies
         uses: actions/cache@v4

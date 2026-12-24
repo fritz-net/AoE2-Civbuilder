@@ -45,13 +45,9 @@ describe('Parallel Command Execution', () => {
     }
   });
 
-  test('server module should not use process.chdir in os_func.execCommand', () => {
-    // Read the server.js file and verify it uses cwd option
+  test('server module should not use process.chdir', () => {
     const fs = require('fs');
     const serverCode = fs.readFileSync(path.join(projectRoot, 'server.js'), 'utf8');
-    
-    // Check that os_func uses cwd option
-    expect(serverCode).toContain('exec(cmd, { cwd: __dirname }');
     
     // Check that process.chdir is not used in the main execution flow
     // Look for process.chdir calls that are not commented out

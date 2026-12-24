@@ -17,6 +17,9 @@ The backend is split into two main components:
    - Coordinates mod creation workflow
    - Manages draft sessions via Socket.io
    - Serves both legacy and new Vue frontends
+   - `process_mod/modFiles.ts` - File steps of the mod creation (folders, copies, running the C++ tool, zip)
+   - Must run on Linux and Windows: no shell commands, use Node APIs
+   - Node runs `.ts` files directly (type stripping), check types with `npm run typecheck`
    
 2. **C++ Backend** (`modding/create-data-mod`) - DAT file editor
    - Uses genieutils library to modify game files
