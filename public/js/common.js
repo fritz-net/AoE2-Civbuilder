@@ -1,8 +1,8 @@
 const hostname = "https://krakenmeister.com";
 const route = "/civbuilder";
 
-const num_cards = [363, 88, 60, 59, 80];
-const max_sizes = [363, 1, 1, 1, 80];
+const num_cards = [364, 88, 60, 59, 80];
+const max_sizes = [364, 1, 1, 1, 80];
 
 const numCivs = 50;
 
@@ -466,6 +466,7 @@ const card_descriptions = [
 		["Heavy Cavalry Archer upgrade available in Castle Age and costs -50%", 1, -53, 0],
 		["Can train Mounted Trebuchets", 2, -53, 0],
 		["Dragon Ships replace Fast Fire Ships", 2, -6, 0],
+		["Can upgrade Paladins to Imperial Paladins", 2, 1, 0],
 	],
 
 	[

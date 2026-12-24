@@ -1,5 +1,5 @@
 const numBonuses = [
-	363, //Civ bonuses
+	364, //Civ bonuses
 	88, //Unique units
 	60, //Castle techs
 	59, //Imp techs
