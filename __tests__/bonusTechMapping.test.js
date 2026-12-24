@@ -78,6 +78,24 @@ describe('Bonuses that give units or techs', () => {
     expect(locked.map((id) => parents.get(id)).filter((id) => id && !isSafe(id))).toEqual([]);
   });
 
+  // 295 garrisons livestock in the Mill, and livestock gives no food in a Settlement
+  test.each([
+    [[367], 'building_2556'],
+    [[367, 295], 'building_68'],
+    [[374, 295, 356], 'building_68'],
+    [[374, 295, 280], 'building_1734'],
+    [[295], 'building_68'],
+  ])('civs with the bonuses %j have their Mill techs in %s', (civ, mill) => {
+    const effects = getBonusEffects({ civ });
+    const shown = getDefaultTree(600, effects).lanes.flatMap((lane) => Object.values(lane.rows).flat()).map(({ id }) => id);
+    expect(['building_68', 'building_1734'].filter((id) => shown.includes(id))).toEqual(mill === 'building_2556' ? [] : [mill]);
+    expect(shown.includes('building_2556')).toBe(civ.some((id) => id === 367 || id === 374));
+
+    const firstTech = civ.includes(356) ? 'tech_1014' : 'tech_14';
+    const parents = getConnections(effects).filter(([, to]) => to === firstTech || to === 'building_84').map(([from]) => from);
+    expect(parents).toEqual([mill, mill]);
+  });
+
   test('no bonus that gives a unit, building or tech is missing in the table', () => {
     const missing = [];
     const everything = { Unit: Object.keys(indexDictionary[0]), Building: Object.keys(indexDictionary[1]), Tech: Object.keys(indexDictionary[2]) };

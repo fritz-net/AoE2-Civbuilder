@@ -47,6 +47,8 @@ export interface BonusTechMapping {
   needs?: CaretId[]
   /** Hidden while the bonus is picked. The first given node takes over their connections */
   replaces?: CaretId[]
+  /** Exception to `replaces`: these nodes stay if this other bonus of the same type is picked too */
+  keepsWith?: { bonusId: number; ids: CaretId[] }
   /** Points for techs that only cost something else in drafts */
   draftCosts?: Record<CaretId, number>
 }
@@ -191,6 +193,8 @@ export const BONUS_TECH_MAPPINGS: BonusTechMapping[] = [
       bonusId,
       gives: [{ id: b(SETTLEMENT) }],
       replaces: [b(MILL), b(LUMBER_CAMP), b(MINING_CAMP)],
+      // Livestock produces no food in a Settlement, so civs that garrison it keep the Mill
+      keepsWith: { bonusId: 295, ids: [b(MILL)] },
     })
   ),
   { bonusType: 'civ', bonusId: 317, gives: [{ id: b(MULE_CART) }], replaces: [b(LUMBER_CAMP), b(MINING_CAMP)] },
@@ -226,13 +230,15 @@ export interface BonusEffects {
 
 /** Combined effect of all picked bonuses on the tech tree */
 export function getBonusEffects(selected: SelectedBonuses = {}): BonusEffects {
-  const isSelected = ({ bonusType, bonusId }: BonusTechMapping) =>
+  const isSelected = ({ bonusType, bonusId }: Pick<BonusTechMapping, 'bonusType' | 'bonusId'>) =>
     (selected[bonusType] ?? []).some((entry) => (Array.isArray(entry) ? entry[0] : entry) === bonusId)
   const mappings = BONUS_TECH_MAPPINGS.filter(isSelected)
 
   const effects: BonusEffects = { gives: [], given: new Set(), offered: new Set(), needed: new Set(), replaced: new Map(), draftCosts: new Map() }
-  for (const { gives, replaces = [] } of mappings) {
+  for (const { bonusType, gives, replaces = [], keepsWith } of mappings) {
+    const kept = keepsWith && isSelected({ bonusType, bonusId: keepsWith.bonusId }) ? keepsWith.ids : []
     for (const id of replaces) {
+      if (kept.includes(id)) continue
       if (!effects.replaced.has(id)) effects.replaced.set(id, gives[0]!.id)
     }
   }
