@@ -6713,11 +6713,14 @@ map<int, int> Civbuilder::separateShipUpgrades() {
 }
 
 // The texts of Warships and Heavy Warships name all three ships. If a civ goes without some of them, it needs another one.
-// The texts are in process_mod/shipUpgrades.js, one for each combination.
+// The texts are in process_mod/shipUpgrades.js, one for each combination. A tech that upgrades nothing is taken out.
 void Civbuilder::describeShipUpgrades(int civ) {
     const int techs[] = {TECH_WAR_GALLEY, TECH_GALLEON};
     const Json::Value &techtree = this->config["techtree"][civ];
-    for (int tier = 0; tier < 2; tier++) {
+    // Heavy Warships need the Medium Warships, and Dragon Ships need the Heavy Warships
+    const Json::Value &bonuses = this->config["civ_bonus"][civ];
+    bool isNeeded = any_of(bonuses.begin(), bonuses.end(), [](const Json::Value &bonus) { return (bonus.isArray() ? bonus[0] : bonus) == CIV_BONUS_362_BONUS_362; });
+    for (int tier = 1; tier >= 0; tier--) {
         const vector<int> &ships = SHIP_UPGRADE_INDICES[tier];
         int combination = 0;
         for (int bit = 0; bit < (int)ships.size(); bit++) {
@@ -6726,7 +6729,10 @@ void Civbuilder::describeShipUpgrades(int civ) {
                 combination |= 1 << bit;
             }
         }
-        if (combination != 7) {
+        isNeeded |= combination != 0;
+        if (!isNeeded) {
+            this->disableTechs(civ, {techs[tier]});
+        } else if (combination != 7) {
             this->df->Effects[techTreeIDs[civ]].EffectCommands.push_back(createEC(8, techs[tier], 8, -1, SHIP_UPGRADE_STRINGS + tier * 8 + combination));
         }
     }

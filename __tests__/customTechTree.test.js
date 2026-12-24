@@ -19,6 +19,7 @@ const DRAGON_SHIP = 362;
 const [GALLEY, WAR_GALLEY, FIRE_GALLEY, FIRE_SHIP, HULK, WAR_HULK, CARRACK, GALLEON, FAST_FIRE_SHIP] = [539, 21, 1103, 529, 2626, 2627, 2628, 442, 532];
 const SHIPS = { GALLEY, WAR_GALLEY, FIRE_GALLEY, FIRE_SHIP, HULK, WAR_HULK, CARRACK, GALLEON, FAST_FIRE_SHIP };
 const PALISADE_WALL = 72;
+const MEDIUM_WARSHIPS = 34;
 const HEAVY_WARSHIPS = 35;
 const PASTURE_TECHS = [1014, 1013, 1012];
 
@@ -37,7 +38,9 @@ const cases = {
   'an old civ with Pastures': { tree: oldTree(), bonuses: [PASTURES], ships: ['GALLEY', 'WAR_GALLEY', 'HULK', 'WAR_HULK', 'CARRACK'], heavyWarships: true, pastureTechs: 3 },
   'Pastures without techs': { tree: tree(), bonuses: [PASTURES], ships: ['GALLEY', 'WAR_GALLEY'], pastureTechs: 0 },
   'Pastures with the first tech': { tree: tree({ techs: [1014] }), bonuses: [PASTURES], ships: ['GALLEY', 'WAR_GALLEY'], pastureTechs: 1 },
-  'only the Hulk': { tree: tree({ units: [HULK], without: [GALLEY, WAR_GALLEY] }), ships: ['HULK'] },
+  'only the Hulk': { tree: tree({ units: [HULK], without: [GALLEY, WAR_GALLEY] }), ships: ['HULK'], mediumWarships: false },
+  'only Heavy Warships': { tree: tree({ techs: [HEAVY_WARSHIPS], without: [GALLEY, WAR_GALLEY] }), ships: [], mediumWarships: false },
+  'the Dragon Ship but no upgrades': { tree: tree({ units: [FIRE_GALLEY, FIRE_SHIP], techs: [HEAVY_WARSHIPS], without: [GALLEY, WAR_GALLEY] }), bonuses: [DRAGON_SHIP], ships: ['FIRE_GALLEY', 'FIRE_SHIP'], units: [1302], heavyWarships: true },
   'the Carrack but no Galleon': { tree: tree({ units: [HULK, WAR_HULK, CARRACK], techs: [HEAVY_WARSHIPS] }), ships: ['GALLEY', 'WAR_GALLEY', 'HULK', 'WAR_HULK', 'CARRACK'], heavyWarships: true },
   'the Fire Galley but no Fire Ship': { tree: tree({ units: [FIRE_GALLEY] }), ships: ['GALLEY', 'WAR_GALLEY', 'FIRE_GALLEY'] },
   'the Dragon Ship': { tree: tree({ units: [FIRE_GALLEY, FIRE_SHIP], techs: [HEAVY_WARSHIPS] }), bonuses: [DRAGON_SHIP], ships: ['GALLEY', 'WAR_GALLEY', 'FIRE_GALLEY', 'FIRE_SHIP'], units: [1302], heavyWarships: true },
@@ -66,7 +69,7 @@ describe('Custom tech trees', () => {
 
   afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-  test.each(Object.entries(cases))('%s', (name, { ships, units = [], heavyWarships = false, pastureTechs, noPalisade = false }) => {
+  test.each(Object.entries(cases))('%s', (name, { ships, units = [], mediumWarships = true, heavyWarships = false, pastureTechs, noPalisade = false }) => {
     const id = ids[Object.keys(cases).indexOf(name)];
     const civ = new Civ(dump, id).play();
     const json = JSON.parse(fs.readFileSync(path.join(dir, 'trees', `${civilizations[id].tech_tree_name}.json`), 'utf8'));
@@ -76,6 +79,7 @@ describe('Custom tech trees', () => {
     expect(Object.keys(SHIPS).filter((ship) => civ.hasUnit(SHIPS[ship]))).toEqual(ships);
     expect(Object.keys(SHIPS).filter((ship) => isShown('Unit', SHIPS[ship]))).toEqual(ships);
     expect(units.filter((unit) => !civ.hasUnit(unit))).toEqual([]);
+    expect([civ.researched.has(MEDIUM_WARSHIPS), isShown('Tech', MEDIUM_WARSHIPS)]).toEqual([mediumWarships, mediumWarships]);
     expect([civ.researched.has(HEAVY_WARSHIPS), isShown('Tech', HEAVY_WARSHIPS)]).toEqual([heavyWarships, heavyWarships]);
     expect([civ.hasUnit(PALISADE_WALL), isShown('Building', PALISADE_WALL)]).toEqual([!noPalisade, !noPalisade]);
     if (pastureTechs !== undefined) {

@@ -54,12 +54,20 @@ function shipUpgradeStrings() {
 	).join("");
 }
 
-/** The texts that a civ needs for its tech tree: [{ tech, helpStringID }] */
-function getShipUpgradeHelp(techtree) {
-	return SHIP_UPGRADES.flatMap(({ tech, ships }, tier) => {
-		const combination = ships.reduce((sum, { id }, bit) => sum + (techtree[indexDictionary[0][id]] == 1 ? 1 << bit : 0), 0);
-		return combination === 7 ? [] : [{ tech, helpStringID: getStringID(tier, combination) + 99000 }];
+/**
+ * What differs from the game for a civ: [{ tech, helpStringID }], or [{ tech, isUnused: true }] if the tech upgrades nothing.
+ * Heavy Warships need the Medium Warships, and Dragon Ships need the Heavy Warships.
+ */
+function getShipUpgradeChanges(techtree, hasDragonShip) {
+	const combinations = SHIP_UPGRADES.map(({ ships }) =>
+		ships.reduce((sum, { id }, bit) => sum + (techtree[indexDictionary[0][id]] == 1 ? 1 << bit : 0), 0)
+	);
+	return SHIP_UPGRADES.flatMap(({ tech }, tier) => {
+		if (!hasDragonShip && combinations.slice(tier).every((combination) => combination === 0)) {
+			return [{ tech, isUnused: true }];
+		}
+		return combinations[tier] === 7 ? [] : [{ tech, helpStringID: getStringID(tier, combinations[tier]) + 99000 }];
 	});
 }
 
-module.exports = { shipUpgradeStrings, getShipUpgradeHelp };
+module.exports = { shipUpgradeStrings, getShipUpgradeChanges };
