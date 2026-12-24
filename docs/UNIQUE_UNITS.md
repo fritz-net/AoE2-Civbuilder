@@ -24,7 +24,7 @@ void Civbuilder::createUU(int civbuilderID, int baseID, string name,
 ```
 
 **Parameters:**
-- `civbuilderID`: Index in the unique unit registry (0-87)
+- `civbuilderID`: Index in the unique unit registry (0-96)
 - `baseID`: ID of the vanilla unit to use as template
 - `name`: Display name of the unique unit
 - `techCosts`: Array of [food, wood, stone, gold] costs for elite upgrade
@@ -110,7 +110,7 @@ Unique units are registered in the tech tree system:
 ```
 
 **Available Unique Units:**
-- Total of 88 pre-defined unique units (IDs 0-87)
+- Total of 97 pre-defined unique units (IDs 0-96)
 - Each civilization gets exactly one unique unit
 - Units are assigned via `assignUniqueUnits()` function
 
@@ -249,7 +249,7 @@ createUU(UU_WARRIOR_MONK, 1178, "Warrior Monk",
 ```javascript
 {
   "techtree": [
-    [uniqueUnitID, ...techs],  // Index 0 is UU ID (0-87)
+    [uniqueUnitID, ...techs],  // Index 0 is UU ID (0-96)
     ...
   ]
 }

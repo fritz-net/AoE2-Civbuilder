@@ -1720,6 +1720,20 @@ const treeMap = [
 	[0, 1948],
 ];
 
+// Units and techs of later DLCs. They have their own section at the end of a link, so that older links stay valid
+const extraTreeMap = [
+	[0, 2588],
+	[0, 2550],
+	[0, 2552],
+	[0, 2554],
+	[0, 2633],
+	[0, 2700],
+	[0, 2701],
+	[0, 2703],
+	[0, 2704],
+	[2, 1452],
+];
+
 function zeroFill(string, size) {
 	let num = string;
 	while (num.length < size) {
@@ -1827,6 +1841,10 @@ function encryptJson(civ) {
 			path += ";";
 		}
 	}
+	const extraNodes = extraTreeMap.map(([type, id]) => (civ.tree[type].includes(id) ? "1" : "0")).join("");
+	if (extraNodes.includes("1")) {
+		path += "!" + binaryToAscii(extraNodes.padEnd(Math.ceil(extraNodes.length / 6) * 6, "0"));
+	}
 	path = path.replaceAll(String.fromCharCode(92), "-");
 
 	return path;
@@ -1892,6 +1910,17 @@ function decryptPath(path) {
 
 	civ.castle = parseInt(asciiToBinary(path.substring(readIndex, readIndex + castleLength)), 2);
 	readIndex += castleLength;
+
+	const extraIndex = path.indexOf("!", readIndex + 1);
+	if (extraIndex != -1) {
+		const extraNodes = asciiToBinary(path.substring(extraIndex + 1));
+		extraTreeMap.forEach(([type, id], i) => {
+			if (extraNodes[i] == "1") {
+				civ.tree[type].push(id);
+			}
+		});
+		path = path.substring(0, extraIndex);
+	}
 
 	civ.bonuses = [[], [], [], [], []];
 	let cardType = 0;
