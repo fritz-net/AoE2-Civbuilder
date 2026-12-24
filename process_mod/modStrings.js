@@ -985,7 +985,7 @@ function interperateLanguage(json_path, txt_path) {
 	stringStream.write('26670 "Create <b>Legionary<b> (<cost>) \\nHeavy infantry unit. Very versatile, and particularly trained against ranged attacks.<i> Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed (Castle); more resistant to Monks (Monastery).<i>\\n <hp> <attack> <armor> <piercearmor> <range>"\n');
 	stringStream.write('202403 "Monkey Boy"\n');
 	stringStream.write('203403 "Create Monkey Boy"\n');
-	stringStream.write('223403 "Create <b>Monkey Boy<b> \\nWild and erratic carnivorous monkey. Strong vs. melee and siege. Weak vs. ranged and hunting units.<i> Upgrades: more resistant to Monks (Monastery)<i>\\n <hp> <attack> <armor> <piercearmor> <range>"\n');
+	stringStream.write('223403 "Create <b>Monkey Boy<b> (<cost>) \\nWild and erratic carnivorous monkey. Strong vs. melee and siege. Weak vs. ranged and hunting units.<i> Upgrades: more resistant to Monks (Monastery)<i>\\n <hp> <attack> <armor> <piercearmor> <range>"\n');
 	stringStream.write('202504 "Elite Monkey Boy"\n');
 	stringStream.write('203504 "Create Elite Monkey Boy"\n');
 	stringStream.write('223504 "Create <b>Elite Monkey Boy<b> (<cost>) \\nWild and erratic carnivorous monkey. Strong vs. melee and siege. Weak vs. ranged and hunting units.<i> Upgrades: more resistant to Monks (Monastery)<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');

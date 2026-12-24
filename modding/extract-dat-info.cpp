@@ -126,6 +126,13 @@ int main(int argc, char **argv) {
       
       // Add train locations array for creatable units (UT_Creatable=70, UT_Building=80)
       if (unit.Type == UT_Creatable || unit.Type == UT_Building) {
+        for (const auto& armor : unit.Type50.Armours) {
+          if (armor.Class == 3) {
+            unitObj["pierce_armor"] = armor.Amount;
+          }
+        }
+        unitObj["displayed_pierce_armor"] = unit.Creatable.DisplayedPierceArmour;
+
         Value trainLocationsArray(Json::arrayValue);
         
         for (const auto& trainLoc : unit.Creatable.TrainLocations) {
