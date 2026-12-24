@@ -9,6 +9,7 @@ include_directories(
 add_executable(
     create-data-mod
     create-data-mod.cpp
+    buttonlayout.cpp
     civbuilder.cpp
     helpers.cpp
 )

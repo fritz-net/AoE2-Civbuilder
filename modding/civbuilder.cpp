@@ -5,6 +5,9 @@ Civbuilder::Civbuilder(DatFile *df, Value config, string logpath, string aipath)
     this->config = config;
     this->logfile.open(logpath);
     this->aipath = aipath;
+    this->hotkeys = GridHotkeys(df);
+    this->numOriginalUnits = (int)df->Civs[0].Units.size();
+    this->numOriginalTechs = (int)df->Techs.size();
     this->initialize();
 }
 
@@ -25,19 +28,20 @@ void Civbuilder::ensureTrainLocation(unit::Creatable& creatable) {
 
 void Civbuilder::setTrainLocationID(unit::Creatable& creatable, int16_t unitID) {
     ensureTrainLocation(creatable);
-    creatable.TrainLocations[0].LocationID = unitID;
+    setTrainLocation(creatable, unitID, creatable.TrainLocations[0].ButtonID);
 }
 
 void Civbuilder::setTrainButtonID(unit::Creatable& creatable, uint8_t buttonID) {
     ensureTrainLocation(creatable);
-    creatable.TrainLocations[0].ButtonID = buttonID;
+    setTrainLocation(creatable, creatable.TrainLocations[0].LocationID, buttonID);
 }
 
-void Civbuilder::setTrainLocation(unit::Creatable& creatable, int16_t unitID, uint8_t buttonID, int32_t HotKeyID) {
+// The hotkey is stored apart from the button, so it has to be set along with it
+void Civbuilder::setTrainLocation(unit::Creatable& creatable, int16_t unitID, uint8_t buttonID) {
     ensureTrainLocation(creatable);
     creatable.TrainLocations[0].LocationID = unitID;
     creatable.TrainLocations[0].ButtonID = buttonID;
-    creatable.TrainLocations[0].HotKeyID = HotKeyID;
+    creatable.TrainLocations[0].HotKeyID = this->hotkeys.get(unitID, buttonID);
 }
 
 void Civbuilder::setTrainTime(unit::Creatable& creatable, int16_t trainTime) {
@@ -57,6 +61,7 @@ void Civbuilder::setResearchLocation(Tech& tech, int16_t locationID, int16_t res
     tech.ResearchLocations[0].LocationID = locationID;
     tech.ResearchLocations[0].QueueTime = researchTime;
     tech.ResearchLocations[0].ButtonID = buttonID;
+    tech.ResearchLocations[0].HotKeyID = this->hotkeys.get(locationID, buttonID);
 }
 
 void Civbuilder::initialize() {
@@ -792,13 +797,13 @@ void Civbuilder::createUU(int civbuilderID, int baseID, string name, vector<int>
         // base unique unit
         civ.Units.push_back(civ.Units[baseID]);
         civ.UnitPointers.push_back(1);
-        setTrainLocation(civ.Units[(int)(civ.Units.size() - 1)].Creatable, 82, 1, 16101);
+        setTrainLocation(civ.Units[(int)(civ.Units.size() - 1)].Creatable, 82, 1);
         civ.Units[(int)(civ.Units.size() - 1)].Creatable.HeroMode = 0;
 
         // elite unique unit
         civ.Units.push_back(civ.Units[baseID]);
         civ.UnitPointers.push_back(1);
-        setTrainLocation(civ.Units[(int)(civ.Units.size() - 1)].Creatable, 82, 1, 16101);
+        setTrainLocation(civ.Units[(int)(civ.Units.size() - 1)].Creatable, 82, 1);
         civ.Units[(int)(civ.Units.size() - 1)].Creatable.HeroMode = 0;
     }
     int uuID = ((int)(this->df->Civs[0].Units.size())) - 2;
@@ -1101,21 +1106,6 @@ void Civbuilder::setupData() {
             this->df->Effects[102].EffectCommands.erase(this->df->Effects[102].EffectCommands.begin() + i);
             i--;
         }
-    }
-
-    // Move shrivamsha train location
-    for (Civ &civ : this->df->Civs) {
-        setTrainButtonID(civ.Units[1751].Creatable, 10);
-        setTrainButtonID(civ.Units[1753].Creatable, 10);
-    }
-    ensureResearchLocation(this->df->Techs[843]);
-    this->df->Techs[843].ResearchLocations[0].ButtonID = 15;
-    this->df->Techs[865].EffectID = -1;
-    this->df->Techs[866].EffectID = -1;
-    // Move missionary train location
-    for (Civ &civ : this->df->Civs) {
-        setTrainButtonID(civ.Units[775].Creatable, 15);
-        setTrainButtonID(civ.Units[775].Creatable, 15);
     }
 
     // Give missionaries a 0 food cost so that it can be added with Hussite Reforms
@@ -1422,20 +1412,6 @@ void Civbuilder::setupData() {
     e.EffectCommands.push_back(createEC(1, 36, 1, -1, 17.5));
     this->df->Effects.push_back(e);
     this->df->Techs[814].EffectID = (int)(this->df->Effects.size() - 1);
-
-    // Move unit buttons around
-    for (Civ &civ : this->df->Civs) {
-        setTrainButtonID(civ.Units[1923].Creatable, 9);
-        setTrainButtonID(civ.Units[1942].Creatable, 10);
-        setTrainButtonID(civ.Units[1904].Creatable, 13);
-        setTrainButtonID(civ.Units[1907].Creatable, 13);
-        setTrainButtonID(civ.Units[1962].Creatable, 15);
-        setTrainButtonID(civ.Units[1980].Creatable, 15);
-        setTrainButtonID(civ.Units[1263].Creatable, 15);
-        setTrainButtonID(civ.Units[1966].Creatable, 10);
-        setTrainButtonID(civ.Units[1978].Creatable, 9);
-        setTrainButtonID(civ.Units[1954].Creatable, 15);
-    }
 }
 
 void Civbuilder::createNewUnits() {
@@ -5555,8 +5531,8 @@ void Civbuilder::createTeamBonuses() {
 
     // Canoes (stats need adjustment -- make it a trash boat)
     for (Civ &civ : this->df->Civs) {
-        setTrainButtonID(civ.Units[778].Creatable, 14);
-        setTrainLocationID(civ.Units[778].Creatable, 45);
+        // Button 10 is free in every civ's dock, allies get the canoe too
+        setTrainLocation(civ.Units[UNIT_CANOE].Creatable, 45, 10);
     }
 
     e.EffectCommands.clear();
@@ -6364,6 +6340,9 @@ void Civbuilder::cleanup() {
         }
     }
 
+    // Has to be last, because it needs to know everything a civ can train and research
+    this->assignButtons();
+
     // for (int i = 0; i < 83; i++) {
     // 	int basicUnit = (int) (this->df->Effects[this->df->Techs[this->uuTechIDs[i].first].EffectID].EffectCommands[0].A);
     // 	int eliteUnit = (int) (this->df->Effects[this->df->Techs[this->uuTechIDs[i].second].EffectID].EffectCommands[0].B);
@@ -6455,6 +6434,30 @@ void Civbuilder::cleanup() {
     // 		}
     // 	}
     // }
+}
+
+void Civbuilder::assignButtons() {
+    this->buttonLayouts = Value(arrayValue);
+    for (int i = 0; i < (int)this->config["techtree"].size(); i++) {
+        set<int> uniqueUnits;
+        auto uuTechs = this->uuTechIDs.find(-1000 - i);
+        if (uuTechs == this->uuTechIDs.end()) {
+            uuTechs = this->uuTechIDs.find(this->config["techtree"][i][0].asInt());
+        }
+        if (uuTechs != this->uuTechIDs.end()) {
+            const EffectCommand &upgrade = this->df->Effects[this->df->Techs[uuTechs->second.second].EffectID].EffectCommands[0];
+            uniqueUnits = {upgrade.A, upgrade.B};
+        }
+        ButtonLayout layout(this->df, this->hotkeys, i + 1, this->config["button_layout"][i], uniqueUnits, {UNIT_CONDOTTIERO_1, UNIT_GENITOUR},
+                            this->numOriginalUnits, this->numOriginalTechs);
+        layout.resolve();
+        this->buttonLayouts.append(layout.toJson());
+    }
+}
+
+void Civbuilder::writeButtonLayouts(const string &path) {
+    ofstream file(path);
+    file << this->buttonLayouts << endl;
 }
 
 void Civbuilder::assignUniqueUnits() {

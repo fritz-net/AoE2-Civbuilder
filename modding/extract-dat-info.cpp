@@ -177,6 +177,7 @@ int main(int argc, char **argv) {
       Value resLocObj;
       resLocObj["location_id"] = resLoc.LocationID;
       resLocObj["button_id"] = resLoc.ButtonID;
+      resLocObj["hotkey_id"] = resLoc.HotKeyID;
       resLocObj["research_time"] = resLoc.QueueTime;
       researchLocationsArray.append(resLocObj);
     }

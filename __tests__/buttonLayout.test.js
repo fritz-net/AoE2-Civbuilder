@@ -1,0 +1,164 @@
+const { execFileSync } = require("child_process");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { numBasicTechs, indexDictionary } = require("../process_mod/constants.js");
+
+const root = path.join(__dirname, "..");
+const build = path.join(root, "modding", "build");
+const createDataMod = path.join(build, "create-data-mod");
+const extractDatInfo = path.join(build, "extract-dat-info");
+const dat = path.join(root, "public", "vanillaFiles", "empires2_x2_p1.dat");
+
+const BARRACKS = 12;
+const DOCK = 45;
+const STABLE = 101;
+const CASTLE = 82;
+const KNIGHT = 38;
+const HEI_GUANG = 1944;
+const EAGLE = 751;
+const FIRE_LANCER = 1901;
+
+const FULL_TREE = new Array(numBasicTechs).fill(1);
+
+// All buildings and techs, but only these units
+function treeWith(...units) {
+	const tree = [...FULL_TREE];
+	Object.values(indexDictionary[0]).forEach((index) => (tree[index] = 0));
+	units.forEach((unit) => (tree[indexDictionary[0][unit]] = 1));
+	tree[0] = 1;
+	return tree;
+}
+
+// One config for several civs: [{ tree, bonuses, castletech, uu, buttons }]
+function config(civs) {
+	const each = (value) => civs.map(value);
+	return {
+		name: each((_, i) => `Civ ${i}`),
+		description: each(() => ""),
+		techtree: each(({ tree, uu = 1 }) => [uu, ...tree.slice(1)]),
+		castletech: each(({ castletech = 0 }) => [castletech]),
+		imptech: each(() => [0]),
+		civ_bonus: each(({ bonuses = [] }) => bonuses.map((id) => [id, 1])),
+		team_bonus: each(() => [0]),
+		architecture: each(() => 1),
+		language: each(() => 0),
+		wonder: each(() => 0),
+		castle: each(() => 0),
+		button_layout: each(({ buttons = [] }) => buttons),
+		modifiers: { randomCosts: false, hp: 1, speed: 1, blind: false, infinity: false, building: 1 },
+		modifyDat: true,
+	};
+}
+
+describe("Button layout", () => {
+	let dir;
+
+	beforeAll(() => {
+		dir = fs.mkdtempSync(path.join(os.tmpdir(), "civbuilder-buttons-"));
+	});
+
+	afterAll(() => {
+		fs.rmSync(dir, { recursive: true, force: true });
+	});
+
+	function run(civs, ...output) {
+		const configPath = path.join(dir, "data.json");
+		fs.writeFileSync(configPath, JSON.stringify(config(civs)));
+		execFileSync(createDataMod, [configPath, dat, path.join(dir, "out.dat"), path.join(dir, "ai.json"), ...output], { cwd: dir, stdio: "ignore" });
+	}
+
+	function layout(...civs) {
+		const output = path.join(dir, "buttons.json");
+		run(civs, output);
+		return JSON.parse(fs.readFileSync(output, "utf8"));
+	}
+
+	const items = (civ, building) => civ.find(({ id }) => id === building).items;
+	const unit = (civ, building, id) => items(civ, building).find((item) => item.type === "unit" && item.id === id);
+	const buttons = (civ, building, type) =>
+		items(civ, building)
+			.filter((item) => item.type === type)
+			.map(({ button }) => button);
+
+	test("moves nothing without a collision", () => {
+		const [civ] = layout({ tree: treeWith(KNIGHT, EAGLE) });
+		civ.forEach((building) => {
+			expect(building.conflicts).toEqual([]);
+			building.items.forEach(({ button, origin }) => expect(button).toBe(origin));
+		});
+	});
+
+	test("puts colliding units on free buttons at the top of the first page", () => {
+		const [civ] = layout({ tree: treeWith(KNIGHT, HEI_GUANG) });
+		expect(unit(civ, STABLE, KNIGHT).button).toBe(2);
+		expect(unit(civ, STABLE, HEI_GUANG).button).toBe(1);
+	});
+
+	test("gives every item its own button and keeps full buildings on one page", () => {
+		// Turtle Ship and Caravel share a Dock button with the Demolition Raft
+		const [full, ships] = layout({ tree: FULL_TREE }, { tree: FULL_TREE, bonuses: [50, 69] });
+		for (const civ of [full, ships]) {
+			civ.filter(({ conflicts }) => conflicts.length > 0).forEach((building) => {
+				const used = building.items.map(({ button }) => button);
+				expect(new Set(used).size).toBe(used.length);
+			});
+		}
+		for (const building of [BARRACKS, DOCK, STABLE]) {
+			expect(Math.max(...items(full, building).map(({ button }) => button))).toBeLessThanOrEqual(15);
+			// Units take the two upper rows before research
+			expect(Math.max(...buttons(full, STABLE, "unit"))).toBeLessThan(10);
+		}
+		expect(Math.max(...buttons(ships, DOCK, "unit"))).toBeLessThanOrEqual(14);
+		expect(Math.max(...buttons(ships, DOCK, "tech"))).toBeGreaterThan(20);
+		// The page arrow is there
+		expect(items(ships, DOCK).map(({ button }) => button)).not.toContain(15);
+	});
+
+	test("respects the buttons the player has chosen", () => {
+		const [chosen, second, twice] = layout(
+			{ tree: treeWith(EAGLE, FIRE_LANCER), buttons: [{ building: BARRACKS, unit: FIRE_LANCER, button: 4 }] },
+			{
+				tree: treeWith(EAGLE, FIRE_LANCER),
+				buttons: [
+					{ building: BARRACKS, unit: FIRE_LANCER, button: 22 },
+					{ building: CASTLE, unit: "unique", button: 4 },
+				],
+			},
+			{
+				tree: treeWith(EAGLE, FIRE_LANCER),
+				buttons: [
+					{ building: BARRACKS, unit: EAGLE, button: 6 },
+					{ building: BARRACKS, unit: FIRE_LANCER, button: 6 },
+				],
+			}
+		);
+		expect(unit(chosen, BARRACKS, FIRE_LANCER).button).toBe(4);
+		expect(unit(chosen, BARRACKS, EAGLE).button).not.toBe(4);
+
+		expect(unit(second, BARRACKS, FIRE_LANCER).button).toBe(22);
+		expect(unit(second, BARRACKS, EAGLE).button).toBe(4);
+		expect(items(second, CASTLE).find(({ key }) => key === "unique").button).toBe(4);
+
+		expect(unit(twice, BARRACKS, EAGLE).button).toBe(6);
+		expect(unit(twice, BARRACKS, FIRE_LANCER).button).toBe(4);
+	});
+
+	test("ignores broken entries", () => {
+		const [civ] = layout({ tree: treeWith(KNIGHT), buttons: [null, 5, {}, { building: 9999, unit: 1, button: 1 }, { building: STABLE, unit: KNIGHT, button: 15 }] });
+		expect(unit(civ, STABLE, KNIGHT).button).toBe(2);
+	});
+
+	test("sets hotkeys along with buttons", () => {
+		// Crusader Knight and Anarchy
+		run([{ tree: treeWith(EAGLE, FIRE_LANCER), uu: 39, castletech: 12 }]);
+		const info = path.join(dir, "info.json");
+		execFileSync(extractDatInfo, [path.join(dir, "out.dat"), info], { stdio: "ignore" });
+		const { units, techs } = JSON.parse(fs.readFileSync(info, "utf8"));
+
+		const eliteUpgrade = techs.find(({ name }) => /Elite Crusader Knight$/.test(name));
+		expect(eliteUpgrade.research_locations[0]).toMatchObject({ button_id: 6, hotkey_id: 18441 });
+		const barracksUnit = units.find(({ name }) => name === "BARRACKSUU0");
+		expect(barracksUnit.train_locations[0].hotkey_id).toBeGreaterThan(16000);
+	});
+});

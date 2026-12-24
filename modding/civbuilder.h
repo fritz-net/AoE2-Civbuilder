@@ -15,6 +15,7 @@
 #include <typeinfo>
 
 #include "genie/dat/DatFile.h"
+#include "buttonlayout.h"
 #include "helpers.h"
 #include "enums/unit_ids.h"
 #include "enums/tech_ids.h"
@@ -51,6 +52,10 @@ class Civbuilder {
 
     Value config;
     DatFile *df;
+    GridHotkeys hotkeys;
+    Value buttonLayouts;
+    int numOriginalUnits;
+    int numOriginalTechs;
     ofstream logfile;
     Value ai;
     string aipath;
@@ -59,7 +64,7 @@ class Civbuilder {
     void ensureTrainLocation(unit::Creatable& creatable);
     void setTrainLocationID(unit::Creatable& creatable, int16_t unitID);
     void setTrainButtonID(unit::Creatable& creatable, uint8_t buttonID);
-    void setTrainLocation(unit::Creatable& creatable, int16_t unitID, uint8_t buttonID, int32_t HotKeyID = 16000);
+    void setTrainLocation(unit::Creatable& creatable, int16_t unitID, uint8_t buttonID);
     void setTrainTime(unit::Creatable& creatable, int16_t trainTime);
 
     // Helper methods for ResearchLocation manipulation
@@ -94,6 +99,8 @@ class Civbuilder {
     void assignCivBonuses();
     void assignTeamBonuses();
     void duplicateUnitEffects();
+    void assignButtons();
+    void writeButtonLayouts(const string &path);
     void cleanup();
 };
 
