@@ -78,6 +78,7 @@ int16_t getResearchLocation(const Tech &tech);
 void recalculateTechDiscounts(DatFile *df);
 bool isChroniclesCiv(int civID);
 int getCivID(int civIndex);
+int getCustomUnitStringID(int civIndex, int type);
 void copyArchitecture(DatFile *df, int copyFrom, int copyTo);
 void giveClassNewBonus(DatFile *df, int classID, int bonusID);
 void giveUnitsNewBonus(DatFile *df, vector<int> unitIDs, int bonusID);

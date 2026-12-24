@@ -132,6 +132,9 @@ int main(int argc, char **argv) {
           }
         }
         unitObj["displayed_pierce_armor"] = unit.Creatable.DisplayedPierceArmour;
+        unitObj["max_charge"] = unit.Creatable.MaxCharge;
+        unitObj["special_ability"] = unit.Creatable.SpecialAbility;
+        unitObj["blast_width"] = unit.Type50.BlastWidth;
 
         Value trainLocationsArray(Json::arrayValue);
         
