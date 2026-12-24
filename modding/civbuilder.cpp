@@ -1462,8 +1462,8 @@ void Civbuilder::createNewUnits() {
         civ.Units[uuID].Type50.DisplayedAttack = 16;
         civ.Units[uuID].Type50.Armours[0].Amount = 3;
         civ.Units[uuID].Type50.Armours[2].Amount = 3;
-        civ.Units[uuID].Type50.DisplayedMeleeArmour = 2;
-        civ.Units[uuID].Creatable.DisplayedPierceArmour = 2;
+        civ.Units[uuID].Type50.DisplayedMeleeArmour = 3;
+        civ.Units[uuID].Creatable.DisplayedPierceArmour = 3;
         civ.Units[uuID].HitPoints = 90;
 
         civ.Units[eID].Name = "ECRUSADERKNIGHT";
@@ -1769,6 +1769,7 @@ void Civbuilder::createNewUnits() {
         civ.Units[uuID].Type50.Armours[2].Amount = 0;
         civ.Units[eID].Type50.Armours[2].Amount = 0;
         civ.Units[uuID].Creatable.DisplayedPierceArmour = 0;
+        civ.Units[eID].Creatable.DisplayedPierceArmour = 0;
         civ.Units[uuID].Type50.Attacks[2].Class = 10;
         civ.Units[uuID].Type50.Attacks[2].Amount = 5;
         civ.Units[uuID].Type50.Attacks.push_back(animal_bonus);
@@ -2209,8 +2210,8 @@ void Civbuilder::createNewUnits() {
         setTrainTime(civ.Units[eID].Creatable, 8);
         civ.Units[uuID].Speed = 0.9;
         civ.Units[eID].Speed = 0.9;
-        civ.Units[uuID].Type50.DisplayedReloadTime = 4;
-        civ.Units[eID].Type50.DisplayedReloadTime = 4;
+        civ.Units[uuID].Type50.DisplayedReloadTime = 2;
+        civ.Units[eID].Type50.DisplayedReloadTime = 2;
     }
     setUnitCosts(this->df, {uuID, eID}, {90, 0, 0, 10});
     setCombatStats(this->df, uuID, {{4, 20}}, {{1, 0}, {4, 0}, {3, 3}, {19, 0}});
