@@ -53,6 +53,8 @@ class Civbuilder {
     ofstream logfile;
     Value ai;
     string aipath;
+    // Unit and tech IDs per civ that the tech tree files have to refer to
+    Value techtreeIDs;
 
     // Helper methods for TrainLocation manipulation
     void ensureTrainLocation(unit::Creatable& creatable);
@@ -70,6 +72,7 @@ class Civbuilder {
     ~Civbuilder();
     void initialize();
     void configure();
+    void writeTechtreeIDs(const string &path);
     void createUT(int civbuilderID, int type, Effect utEffect, string name, vector<int> techCosts, int techTime, int techDLL);
     void createCivBonus(int civbuilderID, Effect e, string name, vector<int> requirements);
     void createTeamBonus(int civbuilderID, Effect e, string name);
@@ -87,6 +90,8 @@ class Civbuilder {
     void assignLanguages();
     void assignWonders();
     void assignCastles();
+    void recordUniqueUnitIDs(int civIndex, int eliteTech);
+    void recordUniqueTechID(int civIndex, const string &type, int sourceTech, int allocatedTech);
     void assignUniqueUnits();
     void assignBasicTechs();
     void assignUniqueTechs();

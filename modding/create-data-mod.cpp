@@ -1,5 +1,6 @@
 #include "civbuilder.h"
 #include "genie/dat/DatFile.h"
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <jsoncpp/json/json.h>
@@ -30,6 +31,8 @@ int main(int argc, char **argv) {
 
   if (cfg["modifyDat"].asBool()) {
     cb.configure();
+    // Next to the json we were given: process_mod/createTechtreeJson.js reads it
+    cb.writeTechtreeIDs((filesystem::path(argv[1]).parent_path() / "techtree-ids.json").string());
   } else {
     applyModifiers(df, cfg["modifiers"]["blind"].asBool(),
                    cfg["modifiers"]["building"].asDouble(),

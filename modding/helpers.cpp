@@ -478,6 +478,8 @@ void multiplyAllEffects(DatFile *df, vector<vector<int>> multipliedTechs) {
     }
 }
 
+map<pair<int, int>, int> allocatedCopies;
+
 // If the tech is already owned by a different civ, duplicate it and give the copy to new civ
 int allocateTech(DatFile *df, int techID, int civID /*, ofstream &logfile*/) {
     // If techID would cause error, abort!
@@ -550,6 +552,7 @@ int allocateTech(DatFile *df, int techID, int civID /*, ofstream &logfile*/) {
             }
         }
         allocateRequirements(df, newTechID, civID);
+        allocatedCopies[{civID, techID}] = newTechID;
         return newTechID;
     }
 }

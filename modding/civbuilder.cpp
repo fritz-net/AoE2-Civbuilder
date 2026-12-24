@@ -444,6 +444,16 @@ void Civbuilder::configure() {
     this->cleanup();
 }
 
+// Write the IDs collected while assigning, so the tech tree files can refer to the units and techs that are really in the dat
+void Civbuilder::writeTechtreeIDs(const string &path) {
+    for (const auto &[key, copyID] : allocatedCopies) {
+        const auto &[civID, techID] = key;
+        this->techtreeIDs["civs"][civID - 1]["techCopies"][to_string(techID)] = copyID;
+    }
+    ofstream idFile(path);
+    idFile << this->techtreeIDs << endl;
+}
+
 void Civbuilder::createData() {
     this->createNewUnits();
     this->createUniqueTechs();
@@ -6626,6 +6636,31 @@ void Civbuilder::cleanup() {
     // }
 }
 
+void Civbuilder::recordUniqueUnitIDs(int civIndex, int eliteTech) {
+    // The elite upgrade effect starts with "upgrade base unit (A) to elite unit (B)"
+    const EffectCommand &upgrade = this->df->Effects[this->df->Techs[eliteTech].EffectID].EffectCommands[0];
+    Value &uu = this->techtreeIDs["civs"][civIndex]["uniqueUnit"];
+    uu["eliteTech"] = eliteTech;
+    for (const auto &[key, unitID] : {pair<string, int>{"base", upgrade.A}, pair<string, int>{"elite", upgrade.B}}) {
+        const Unit &unit = this->df->Civs[civIndex + 1].Units[unitID];
+        uu[key]["id"] = unitID;
+        uu[key]["name"] = unit.Name;
+        uu[key]["icon"] = unit.IconID;
+        uu[key]["nameStringID"] = unit.LanguageDLLName;
+    }
+}
+
+void Civbuilder::recordUniqueTechID(int civIndex, const string &type, int sourceTech, int allocatedTech) {
+    Value ut;
+    ut["id"] = allocatedTech;
+    // Differs from id if another civ already owned the tech and this one got a copy
+    ut["source"] = sourceTech;
+    ut["name"] = this->df->Techs[allocatedTech].Name;
+    ut["icon"] = this->df->Techs[allocatedTech].IconID;
+    ut["nameStringID"] = this->df->Techs[allocatedTech].LanguageDLLName;
+    this->techtreeIDs["civs"][civIndex][type].append(ut);
+}
+
 void Civbuilder::assignUniqueUnits() {
     for (int i = 0; i < this->config["techtree"].size(); i++) {
         // Check if there's a custom unit for this civ
@@ -6647,7 +6682,8 @@ void Civbuilder::assignUniqueUnits() {
                 // Make unique unit available for this civ
                 allocateTech(this->df, this->uuTechIDs[customUUID].first, i + 1);
                 // Give them elite upgrade
-                allocateTech(this->df, this->uuTechIDs[customUUID].second, i + 1);
+                int eliteTech = allocateTech(this->df, this->uuTechIDs[customUUID].second, i + 1);
+                this->recordUniqueUnitIDs(i, eliteTech);
                 cout << "[C++]: Custom UU techs allocated for civ " << i << endl;
             } else {
                 cerr << "[C++]: ERROR - Custom UU tech IDs not found for civ " << i << endl;
@@ -6661,7 +6697,8 @@ void Civbuilder::assignUniqueUnits() {
                 // Make unique unit available
                 allocateTech(this->df, this->uuTechIDs[uniqueUnit].first, i + 1);
                 // Give them elite upgrade
-                allocateTech(this->df, this->uuTechIDs[uniqueUnit].second, i + 1);
+                int eliteTech = allocateTech(this->df, this->uuTechIDs[uniqueUnit].second, i + 1);
+                this->recordUniqueUnitIDs(i, eliteTech);
             }
         }
     }
@@ -6720,6 +6757,7 @@ void Civbuilder::assignUniqueTechs() {
 
             // Actually give the unique tech
             int allocatedTech = allocateTech(this->df, this->castleUniqueTechIDs[castleIndex], i + 1);
+            this->recordUniqueTechID(i, "castletech", this->castleUniqueTechIDs[castleIndex], allocatedTech);
 
             this->multipliedEffects.push_back({allocatedTech, castleCopies});
 
@@ -6856,6 +6894,7 @@ void Civbuilder::assignUniqueTechs() {
 
             // Actually give the unique tech
             int allocatedTech = allocateTech(this->df, this->impUniqueTechIDs[impIndex], i + 1);
+            this->recordUniqueTechID(i, "imptech", this->impUniqueTechIDs[impIndex], allocatedTech);
 
             this->multipliedEffects.push_back({allocatedTech, impCopies});
 

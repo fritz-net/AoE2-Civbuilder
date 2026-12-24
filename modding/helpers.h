@@ -82,6 +82,8 @@ void addAttacktoUnits(DatFile *df, int effectID, int attackAmount, vector<int> u
 void setUnitCosts(DatFile *df, vector<int> costs, int civID, int unitID);
 void setUnitCosts(DatFile *df, vector<int> unitIDs, vector<int> costs);
 void allocateRequirements(DatFile *df, int techID, int civID);
+// {civ, tech} -> the copy that civ got because another civ already owned the tech
+extern map<pair<int, int>, int> allocatedCopies;
 int allocateTech(DatFile *df, int techID, int civID);
 void multiplyAllEffects(DatFile *df, vector<vector<int>> multipliedEffects);
 void multiplyEffects(DatFile *df, int techID, int multiplier);
