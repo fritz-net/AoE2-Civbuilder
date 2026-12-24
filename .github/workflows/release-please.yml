@@ -32,3 +32,12 @@ jobs:
       packages: write
     with:
       tag_name: ${{ needs.release-please.outputs.tag_name }}
+
+  build-windows:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created && needs.release-please.outputs.tag_name }}
+    uses: ./.github/workflows/windows-build.yml
+    permissions:
+      contents: write
+    with:
+      tag_name: ${{ needs.release-please.outputs.tag_name }}

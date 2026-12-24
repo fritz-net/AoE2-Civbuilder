@@ -750,7 +750,9 @@ function getCivType(techtree) {
 function interperateLanguage(json_path, txt_path) {
 	var data = fs.readFileSync(json_path);
 	var civs = JSON.parse(data);
-	var stringStream = fs.createWriteStream(txt_path, { flags: "a" });
+	// Written in one go at the end, the next steps need the finished file
+	var strings = [];
+	var stringStream = { write: (text) => strings.push(text) };
 
 	let getUniqueName = (tech, type) => {
 		let index = -1;
@@ -1335,5 +1337,5 @@ function interperateLanguage(json_path, txt_path) {
 		stringStream.write(`${eliteTech + 21000} "Upgrade to <b>Elite ${name}<b> (<cost>) \\nUpgrades your ${name} to Elite ${name}."\n`);
 	});
 
-	stringStream.end();
+	fs.appendFileSync(txt_path, strings.join(""));
 }
