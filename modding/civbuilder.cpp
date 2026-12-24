@@ -6915,6 +6915,7 @@ void Civbuilder::assignCivBonuses() {
         bool hasPastures = false;
         bool hasEarlyEcoTechs = false;
         bool livestockInMills = false;
+        bool villagersInSettlements = false;
         int folwarkTech = -1;
         for (int j = 0; j < this->config["civ_bonus"][i].size(); j++) {
             int civBonusIndex = -1;
@@ -7044,6 +7045,7 @@ void Civbuilder::assignCivBonuses() {
                 case CIV_BONUS_371_SETTLEMENTS_TRAIN_SPEARMEN_AND_SKIRMISHERS:
                 case CIV_BONUS_374_VILLAGERS_CAN_GARRISON_IN_SETTLEMENTS:
                 case CIV_BONUS_379_SETTLEMENTS_REPLACE_MILLS_LUMBER_AND_MINING_CAMPS: {
+                    villagersInSettlements |= civBonusIndex == CIV_BONUS_374_VILLAGERS_CAN_GARRISON_IN_SETTLEMENTS;
                     if (hasSettlements) {
                         break;
                     }
@@ -7130,6 +7132,30 @@ void Civbuilder::assignCivBonuses() {
             for (const vector<int> &buildings : {mills, folwarks}) {
                 for (int building : buildings) {
                     setTrainLocation(civ.Units[building].Creatable, 118, 3);
+                }
+            }
+        }
+        if (villagersInSettlements && livestockInMills) {
+            // The game also lets livestock into buildings for Villagers. In a Settlement it would produce no food,
+            // so the task to garrison in any building is replaced by one for each building where it does.
+            for (Unit &unit : civ.Units) {
+                if (unit.Class != LIVESTOCK_CLASS) {
+                    continue;
+                }
+                vector<Task> &tasks = unit.Bird.TaskList;
+                auto garrison = find_if(tasks.begin(), tasks.end(), [](const Task &task) { return task.ActionType == ACTION_GARRISON && task.ClassID == BUILDING_CLASS; });
+                if (garrison == tasks.end()) {
+                    continue;
+                }
+                Task task = *garrison;
+                tasks.erase(garrison);
+                task.ClassID = -1;
+                for (const vector<int> &buildings : {mills, folwarks}) {
+                    for (int building : buildings) {
+                        task.ID = (int16_t)tasks.size();
+                        task.UnitID = building;
+                        tasks.push_back(task);
+                    }
                 }
             }
         }
