@@ -44,6 +44,29 @@ test.describe('Buttons step', () => {
     await expect(stable.getByRole('button', { name: 'Knight (W)', exact: true })).toBeVisible();
   });
 
+  test('should show upgraded units and page 2, and move units without the server', async ({ page }) => {
+    const buildPage = new BuildPage(page);
+    let requests = 0;
+    page.on('request', (request) => {
+      if (request.url().endsWith('/button-layout')) requests++;
+    });
+    const CAVALIER = 209;
+    await buildPage.openButtonsStep({ ...civ, tree: [[...civ.tree[0], 283], civ.tree[1], [...civ.tree[2], CAVALIER]] });
+
+    const stable = buildPage.building('Stable');
+    const knight = stable.getByRole('button', { name: 'Knight (W)', exact: true });
+    await expect(knight).toHaveAttribute('title', /Later on the same button: Cavalier/);
+    await expect(stable.getByRole('button', { name: /^Upgrade to Cavalier \(/ })).toBeVisible();
+
+    await expect(stable.getByText('Page 1')).toBeHidden();
+    await stable.getByRole('button', { name: 'Show page 2 (empty)' }).click();
+    await expect(stable.getByRole('button', { name: 'Free (Q, page 2)', exact: true })).toBeVisible();
+
+    await buildPage.moveToButton('Stable', 'Knight (W)', 'Free (Q, page 2)');
+    await expect(stable.getByRole('button', { name: 'Knight (Q, page 2)', exact: true })).toBeVisible({ timeout: 1000 });
+    expect(requests).toBe(1);
+  });
+
   test('should save chosen buttons in the civ', async ({ page }) => {
     const buildPage = new BuildPage(page);
     await buildPage.openButtonsStep(civ);

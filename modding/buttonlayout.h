@@ -74,12 +74,18 @@ class ButtonLayout {
     void findAvailable();
     void findItems();
     void addPins();
+    // Buttons of units that an ally can bring
+    std::set<int> reservedButtons(int buildingID, const Building &building) const;
+    // src/shared/buttonPlacement.js has the same rules for the builder
     void place(int buildingID, Building &building);
     bool tryPlace(Building &building, const std::set<int> &reserved, bool secondPage);
     bool needsHotkey(int buildingID, const Item &item) const;
     void apply();
     int originalTech(int techID) const;
     int baseUnit(const Item &item) const;
+    // The units that the first unit of a line turns into, in the order of the upgrades
+    std::vector<int> upgradesOf(const Item &item) const;
+    Json::Value unitName(int unitID) const;
 
    public:
     ButtonLayout(genie::DatFile *df, const GridHotkeys &hotkeys, int civID, const Json::Value &pins, std::set<int> uniqueUnits, std::vector<int> teamUnits,
