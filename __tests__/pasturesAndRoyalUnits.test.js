@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { createTechtreeJson } = require('../process_mod/createTechtreeJson.js');
+const { numBasicTechs } = require('../process_mod/constants.js');
 
 describe('Pastures and Royal Units Techtree Generation', () => {
   let testDir;
@@ -19,7 +20,7 @@ describe('Pastures and Royal Units Techtree Generation', () => {
     const dataPath = path.join(testDir, 'data.json');
     const outputDir = path.join(testDir, 'CivTechTrees');
     fs.writeFileSync(dataPath, JSON.stringify({
-      techtree: [Array.from({ length: 169 }, (_, i) => (selected.includes(i) ? 1 : 0))],
+      techtree: [Array.from({ length: numBasicTechs }, (_, i) => (selected.includes(i) ? 1 : 0))],
       civ_bonus: [civBonuses],
       team_bonus: [[0]],
     }));

@@ -31,7 +31,7 @@ npm run test:watch
 This test suite validates that all vanilla civilization JSON files in `public/vanillaFiles/vanillaCivs/VanillaJson/` can be successfully processed by the create-data-mod backend tool.
 
 **Test Coverage**:
-- 51 vanilla civilizations (Armenians, Aztecs, Bengalis, Berbers, Bohemians, Britons, Bulgarians, Burgundians, Burmese, Byzantines, Celts, Chinese, Cumans, Dravidians, Ethiopians, Franks, Georgians, Goths, Gurjaras, Hindustanis, Huns, Inca, Incas, Italians, Japanese, Jurchens, Khitans, Khmer, Koreans, Lithuanians, Magyars, Malay, Malians, Mayans, Mongols, Persians, Poles, Portuguese, Romans, Saracens, Shu, Sicilians, Slavs, Spanish, Tatars, Teutons, Turks, Vietnamese, Vikings, Wei, Wu)
+- 57 vanilla civilizations (Armenians, Aztecs, Bengalis, Berbers, Bohemians, Britons, Bulgarians, Burgundians, Burmese, Byzantines, Celts, Chinese, Cumans, Danes, Dravidians, Ethiopians, Franks, Georgians, Goths, Gurjaras, Hindustanis, Huns, Inca, Incas, Italians, Japanese, Jurchens, Khitans, Khmer, Koreans, Lithuanians, Magyars, Malay, Malians, Mapuche, Mayans, Mongols, Muisca, Persians, Poles, Portuguese, Romans, Saracens, Saxons, Shu, Sicilians, Slavs, Spanish, Tatars, Teutons, Tupi, Turks, Varangians, Vietnamese, Vikings, Wei, Wu)
 - Each civ is converted to internal data.json format
 - Processed through C++ create-data-mod tool
 - Validates successful DAT file generation

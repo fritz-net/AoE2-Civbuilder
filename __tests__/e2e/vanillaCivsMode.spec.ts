@@ -5,7 +5,7 @@ import * as fs from 'fs';
 
 /**
  * E2E tests for Vanilla Civs Mode on Combine Page
- * Tests the feature that allows users to load all 50 vanilla civilizations
+ * Tests the feature that allows users to load all 56 vanilla civilizations
  * and replace individual civs with custom ones.
  */
 
@@ -35,17 +35,17 @@ test.describe('Vanilla Civs Mode', () => {
     await expect(page.getByText(/No civilizations loaded yet/i)).toBeVisible();
   });
 
-  test('should load all 50 vanilla civs when "Use Vanilla Civs" button is clicked', async ({ page }) => {
+  test('should load all 56 vanilla civs when "Use Vanilla Civs" button is clicked', async ({ page }) => {
     const combinePage = new CombinePage(page);
     await combinePage.navigate();
     
     // Click "Use Vanilla Civs" button
     await combinePage.clickUseVanillaCivs();
     
-    // Check that 50 civilizations are loaded
-    await combinePage.assertCivCount(50);
+    // Check that 56 civilizations are loaded
+    await combinePage.assertCivCount(56);
     
-    // Check that NO warning message is shown at 50 civs (warning only shows at 51+)
+    // Check that NO warning message is shown at 56 civs (warning only shows at 57+)
     await expect(page.getByText(/Warning:/i)).not.toBeVisible();
     
     // Check that we're now in Vanilla Mode
@@ -62,7 +62,7 @@ test.describe('Vanilla Civs Mode', () => {
     // Get all civ cards
     const civCards = combinePage.getCivCards();
     const count = await combinePage.getCivCount();
-    expect(count).toBe(50);
+    expect(count).toBe(56);
     
     // Check first few civs are in game order
     // Expected order: Britons, Franks, Goths, Teutons, Japanese...
@@ -72,8 +72,8 @@ test.describe('Vanilla Civs Mode', () => {
     await expect(civCards.nth(3).getByRole('heading', { name: 'Teutons' })).toBeVisible();
     await expect(civCards.nth(4).getByRole('heading', { name: 'Japanese' })).toBeVisible();
     
-    // Check last civ (Khitans should be last in the list)
-    await expect(civCards.nth(49).getByRole('heading', { name: 'Khitans' })).toBeVisible();
+    // Check last civ (Danes should be last in the list)
+    await expect(civCards.nth(55).getByRole('heading', { name: 'Danes' })).toBeVisible();
   });
 
   test('should show Replace button for each civ in Vanilla Mode', async ({ page }) => {
@@ -86,7 +86,7 @@ test.describe('Vanilla Civs Mode', () => {
     // Check that Replace buttons are visible
     const replaceButtons = page.locator('.replace-btn');
     const count = await replaceButtons.count();
-    expect(count).toBe(50); // One replace button per civ
+    expect(count).toBe(56); // One replace button per civ
     
     // Check first Replace button
     await expect(replaceButtons.first()).toBeVisible();
@@ -146,8 +146,8 @@ test.describe('Vanilla Civs Mode', () => {
       await expect(firstCivCard.getByRole('heading', { name: 'CustomReplacementCiv' })).toBeVisible();
       await expect(firstCivCard.getByText('A custom civ replacing vanilla')).toBeVisible();
       
-      // Verify still 50 civs total
-      await expect(page.getByText(/Loaded Civilizations \(50\)/i)).toBeVisible();
+      // Verify still 56 civs total
+      await expect(page.getByText(/Loaded Civilizations \(56\)/i)).toBeVisible();
       
       // Verify second civ is still Franks (unchanged)
       const secondCivCard = page.locator('.civ-card').nth(1);
@@ -168,8 +168,8 @@ test.describe('Vanilla Civs Mode', () => {
     await page.getByRole('button', { name: /Use Vanilla Civs/i }).click();
     await page.waitForTimeout(3000);
     
-    // Verify 50 civs loaded
-    await expect(page.getByText(/Loaded Civilizations \(50\)/i)).toBeVisible();
+    // Verify 56 civs loaded
+    await expect(page.getByText(/Loaded Civilizations \(56\)/i)).toBeVisible();
     
     // Click remove button on first civ
     const removeButtons = page.locator('.remove-btn');
@@ -178,10 +178,10 @@ test.describe('Vanilla Civs Mode', () => {
     // Wait for removal
     await page.waitForTimeout(500);
     
-    // Verify only 49 civs remain
-    await expect(page.getByText(/Loaded Civilizations \(49\)/i)).toBeVisible();
+    // Verify only 55 civs remain
+    await expect(page.getByText(/Loaded Civilizations \(55\)/i)).toBeVisible();
     
-    // Verify NO warning message at 49 civs (warning only shows at 51+)
+    // Verify NO warning message at 55 civs (warning only shows at 57+)
     await expect(page.getByText(/Warning:/i)).not.toBeVisible();
     
     // Verify Britons is removed (second civ should now be first)
@@ -197,7 +197,7 @@ test.describe('Vanilla Civs Mode', () => {
     await page.waitForTimeout(3000);
     
     // Verify in Vanilla Mode
-    await expect(page.getByText(/Loaded Civilizations \(50\)/i)).toBeVisible();
+    await expect(page.getByText(/Loaded Civilizations \(56\)/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /Switch to Custom Mode/i })).toBeVisible();
     
     // Set up dialog handler to accept confirmation
@@ -246,7 +246,7 @@ test.describe('Vanilla Civs Mode', () => {
     expect(dialogShown).toBeTruthy();
     
     // Verify still in Vanilla Mode (switch was cancelled)
-    await expect(page.getByText(/Loaded Civilizations \(50\)/i)).toBeVisible();
+    await expect(page.getByText(/Loaded Civilizations \(56\)/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /Switch to Custom Mode/i })).toBeVisible();
   });
 
@@ -304,11 +304,11 @@ test.describe('Vanilla Civs Mode', () => {
     await page.getByRole('button', { name: /Use Vanilla Civs/i }).click();
     await page.waitForTimeout(3000);
     
-    // Verify 50 civs loaded
-    await expect(page.getByText(/Loaded Civilizations \(50\)/i)).toBeVisible();
+    // Verify 56 civs loaded
+    await expect(page.getByText(/Loaded Civilizations \(56\)/i)).toBeVisible();
     
     // Click create mod button
-    const createButton = page.getByRole('button', { name: /Create Combined Mod \(50 Civs\)/i });
+    const createButton = page.getByRole('button', { name: /Create Combined Mod \(56 Civs\)/i });
     await expect(createButton).toBeEnabled();
     await createButton.click();
     
@@ -337,8 +337,8 @@ test.describe('Vanilla Civs Mode', () => {
     await removeButtons.first().click();
     await page.waitForTimeout(500);
     
-    // Verify 49 civs
-    await expect(page.getByText(/Loaded Civilizations \(49\)/i)).toBeVisible();
+    // Verify 55 civs
+    await expect(page.getByText(/Loaded Civilizations \(55\)/i)).toBeVisible();
     
     // Replace another civ with custom one
     const testDir = path.join(__dirname, '../../__tests__/fixtures');
@@ -375,10 +375,10 @@ test.describe('Vanilla Civs Mode', () => {
       
       // Verify custom civ is in the list
       await expect(page.getByText('MixTestCiv')).toBeVisible();
-      await expect(page.getByText(/Loaded Civilizations \(49\)/i)).toBeVisible();
+      await expect(page.getByText(/Loaded Civilizations \(55\)/i)).toBeVisible();
       
       // Click create mod button
-      const createButton = page.getByRole('button', { name: /Create Combined Mod \(49 Civs\)/i });
+      const createButton = page.getByRole('button', { name: /Create Combined Mod \(55 Civs\)/i });
       await expect(createButton).toBeEnabled();
       await createButton.click();
       

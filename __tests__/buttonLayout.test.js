@@ -133,14 +133,14 @@ describe("Button layout", () => {
           expect(new Set(used).size).toBe(used.length);
         });
     }
-    for (const building of [BARRACKS, DOCK, STABLE]) {
-      expect(
-        Math.max(...items(full, building).map(({ button }) => button)),
-      ).toBeLessThanOrEqual(15);
-      // Units take the two upper rows before research
-      expect(Math.max(...buttons(full, STABLE, "unit"))).toBeLessThan(10);
-    }
-    expect(Math.max(...buttons(ships, DOCK, "unit"))).toBeLessThanOrEqual(14);
+    // All units of the Barracks or the Dock at once need a second page
+    expect(
+      Math.max(...items(full, STABLE).map(({ button }) => button)),
+    ).toBeLessThanOrEqual(15);
+    // Units take the two upper rows before research
+    expect(Math.max(...buttons(full, STABLE, "unit"))).toBeLessThan(10);
+    // The Catapult Galleon is the only ship that doesn't fit
+    expect(buttons(ships, DOCK, "unit").filter((button) => button > 14)).toHaveLength(1);
     expect(Math.max(...buttons(ships, DOCK, "tech"))).toBeGreaterThan(20);
     // The page arrow is there
     expect(items(ships, DOCK).map(({ button }) => button)).not.toContain(15);

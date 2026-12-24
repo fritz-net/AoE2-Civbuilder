@@ -326,7 +326,7 @@ function renderPhase1() {
 	iconback.className = "backbutton";
 	iconback.innerHTML = "<";
 	iconback.onclick = function () {
-		civ["architecture"] = ((civ["architecture"] - 1 + 10) % 11) + 1;
+		civ["architecture"] = ((civ["architecture"] - 1 + architectures.length - 1) % architectures.length) + 1;
 		document.getElementById("architectureicon").src = `./img/architectures/tc_${civ["architecture"]}.png`;
 		document.getElementById("architecturetext").innerHTML = `${architectures[civ["architecture"] - 1]}`;
 	};
@@ -335,7 +335,7 @@ function renderPhase1() {
 	iconforward.className = "forwardbutton";
 	iconforward.innerHTML = ">";
 	iconforward.onclick = function () {
-		civ["architecture"] = ((civ["architecture"] - 1 + 1) % 11) + 1;
+		civ["architecture"] = ((civ["architecture"] - 1 + 1) % architectures.length) + 1;
 		document.getElementById("architectureicon").src = `./img/architectures/tc_${civ["architecture"]}.png`;
 		document.getElementById("architecturetext").innerHTML = `${architectures[civ["architecture"] - 1]}`;
 	};

@@ -46,7 +46,7 @@ function createJson(output_path, randomCivs, modifiers) {
 	//Team bonuses are a single number
 	random_data.team_bonus = [];
 
-	//Icon set 1-11
+	//Icon set 1-13
 	random_data.architecture = [];
 
 	//Villager sfx file set
@@ -140,7 +140,7 @@ function createJson(output_path, randomCivs, modifiers) {
 	}
 
 	for (var i = 0; i < random_data.techtree.length; i++) {
-		var rand_architecture = Math.floor(Math.random() * 11) + 1;
+		var rand_architecture = Math.floor(Math.random() * 13) + 1;
 		random_data.architecture.push(rand_architecture);
 	}
 

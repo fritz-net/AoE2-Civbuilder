@@ -6,7 +6,8 @@ module.exports = {
 	createCivilizationsJson,
 };
 
-const hud_styles = ["CivWest", "CivWest", "CivAsia", "CivOrie", "CivMeso", "CivMedi", "CivOrie", "CivSlav", "CivAfri", "CivSeas", "CivNomad"];
+// Same order as the architectures of the website, which start at 1
+const hud_styles = ["CivWest", "CivWest", "CivAsia", "CivOrie", "CivMeso", "CivMedi", "CivOrie", "CivSlav", "CivAfri", "CivSeas", "CivNomad", "CivAnde", "CivNord"];
 
 /** Patch the civs of the mod into the game's civilizations.json. Has to run after create-data-mod. */
 function createCivilizationsJson(data_json, civilizations_json) {
@@ -20,7 +21,7 @@ function createCivilizationsJson(data_json, civilizations_json) {
 		const civilization = civilizations[civIDs[i]];
 		const { uniqueUnit, castletech, imptech } = datIds[i] ?? {};
 
-		civilization.hud_style = hud_styles[civ.architecture[i]] ?? civilization.hud_style;
+		civilization.hud_style = hud_styles[civ.architecture[i] - 1] ?? civilization.hud_style;
 
 		// A custom unique unit uses the icon of the unit it is based on
 		const icon = civ.custom_units?.[i] ? uniqueUnit && String(uniqueUnit.base.icon).padStart(3, "0") : iconids[civ.techtree[i][0]];

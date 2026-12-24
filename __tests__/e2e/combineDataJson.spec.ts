@@ -120,22 +120,22 @@ test.describe('Combine Page - data.json Multi-Civ Support', () => {
     await expect(page.getByRole('heading', { name: 'Aztecs' })).toBeVisible();
   });
 
-  test('should enforce 50 civ limit with data.json upload', async ({ page }) => {
+  test('should enforce 56 civ limit with data.json upload', async ({ page }) => {
     await page.goto('/v2/combine');
     
     const VANILLA_CIVS_DIR = path.join(__dirname, '../../public/vanillaFiles/vanillaCivs/VanillaJson');
     const vanillaCivs = fs.readdirSync(VANILLA_CIVS_DIR).filter(f => f.endsWith('.json'));
     
-    // Upload 48 single civs first
-    const first48Civs = vanillaCivs.slice(0, 48).map(f => path.join(VANILLA_CIVS_DIR, f));
+    // Upload 54 single civs first
+    const first54Civs = vanillaCivs.slice(0, 54).map(f => path.join(VANILLA_CIVS_DIR, f));
     const fileInput = page.locator('input[type="file"]');
-    await fileInput.setInputFiles(first48Civs);
+    await fileInput.setInputFiles(first54Civs);
     
     // Wait for files to be processed
     await page.waitForTimeout(2000);
     
-    // Verify 48 civs are loaded
-    await expect(page.getByText(/Loaded Civilizations \(48\)/i)).toBeVisible();
+    // Verify 54 civs are loaded
+    await expect(page.getByText(/Loaded Civilizations \(54\)/i)).toBeVisible();
     
     // Set up dialog handler to accept the alert (3 civs from data.json would exceed limit)
     page.on('dialog', async dialog => {
@@ -150,8 +150,8 @@ test.describe('Combine Page - data.json Multi-Civ Support', () => {
     // Wait for alert
     await page.waitForTimeout(500);
     
-    // Verify still only 48 civs (upload was prevented)
-    await expect(page.getByText(/Loaded Civilizations \(48\)/i)).toBeVisible();
+    // Verify still only 54 civs (upload was prevented)
+    await expect(page.getByText(/Loaded Civilizations \(54\)/i)).toBeVisible();
   });
 
   test('should display civ descriptions from data.json', async ({ page }) => {

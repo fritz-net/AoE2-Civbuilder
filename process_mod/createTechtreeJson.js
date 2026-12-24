@@ -32,16 +32,22 @@ const FORTIFIED_CHURCH = 1806;
 const MULE_CART = 1808;
 const LUMBER_CAMP = 562;
 const MINING_CAMP = 584;
+const CASTLE = 82;
+const SETTLEMENT = 2556;
 
 const MARKET_NODE = "Building:84";
 const MILL_NODE = "Building:68";
 const FARM_NODE = "Building:50";
 const FARM_TECH_NODES = ["Tech:14", "Tech:13", "Tech:12"];
+const CRANEQUINS_NODE = "Tech:1452";
 const PASTURE_TECH_NODES = ["Tech:1014", "Tech:1013", "Tech:1012"];
 
 const BONUS_SAVAR = 314;
 const BONUS_PASTURES = 356;
 const BONUS_IMPERIAL_PALADIN = 363;
+const BONUS_SETTLEMENT_UNITS = 371;
+// Can recruit Bolas Riders, Temple Guards, Ibirapema Warriors
+const uniqueUnitBonuses = { 380: ["Unit:2569", "Unit:2571"], 381: ["Unit:2586", "Unit:2587"], 382: ["Unit:2582", "Unit:2584"] };
 
 // Bonuses that only add nodes. "requires" is the index in civ.techtree of the unit it upgrades/needs
 const bonusNodes = {
@@ -220,6 +226,25 @@ class CivTree {
 		return node;
 	}
 
+	/** Add a unit to every building the game trains it at, or only to the Castle if it's one of them */
+	addAtAllBuildings(key) {
+		const variants = this.variants.get(key) ?? [];
+		const atCastle = variants.filter((variant) => variant["Building ID"] === CASTLE);
+		const byBuilding = new Map((atCastle.length ? atCastle : variants).map((variant) => [variant["Building ID"], variant]));
+		return [...byBuilding.values()]
+			.filter((variant) => this.find(`Building:${variant["Building ID"]}`))
+			.map((variant) => {
+				const existing = this.nodes().find((node) => nodeKey(node) === key && node["Building ID"] === variant["Building ID"]);
+				if (existing) {
+					return existing;
+				}
+				const node = clone(variant);
+				node["Node Status"] = AVAILABLE;
+				this.insert(node);
+				return node;
+			});
+	}
+
 	remove(key) {
 		for (const list of [this.json.civ_techs_buildings, this.json.civ_techs_units]) {
 			const index = list.findIndex((node) => nodeKey(node) === key);
@@ -249,9 +274,8 @@ function applyBasicTechs(tree, techtree) {
 	for (const node of tree.nodes()) {
 		tree.setAvailable(node, isSelected(nodeKey(node)));
 	}
-	// Regional units (elephants, camels, eagles, ...) only have a node if the civ gets them
-	for (const id of Object.keys(indexDictionary[0])) {
-		const key = `Unit:${id}`;
+	// Regional units (elephants, camels, eagles, ...) and techs only have a node if the civ gets them
+	for (const key of [...Object.keys(indexDictionary[0]).map((id) => `Unit:${id}`), CRANEQUINS_NODE]) {
 		if (!tree.find(key) && isSelected(key)) {
 			tree.add(key);
 		}
@@ -281,7 +305,37 @@ function imperialPaladinNode({ id, tech }, available) {
 	};
 }
 
+/** Settlements replace Mills, Lumber Camps and Mining Camps, which stay greyed out like in the vanilla trees */
+function addSettlement(tree) {
+	tree.add(`Building:${SETTLEMENT}`);
+	const camps = [MILL, LUMBER_CAMP, MINING_CAMP];
+	if (tree.find(MILL_NODE)) {
+		const market = tree.find(MARKET_NODE);
+		market["Link ID"] = SETTLEMENT;
+		market["Building upgraded from ID"] = SETTLEMENT;
+		tree.find(FARM_NODE)["Link ID"] = SETTLEMENT;
+	}
+	for (const camp of camps) {
+		const node = tree.find(`Building:${camp}`);
+		if (node) {
+			tree.setAvailable(node, false);
+		}
+	}
+	tree.moveTechs(camps, SETTLEMENT);
+}
+
+/** The Spearman-line and Skirmishers get a second node at the Settlement */
+function addSettlementUnits(tree) {
+	for (const id of [7, 6, 93, 358, 359]) {
+		const key = `Unit:${id}`;
+		const node = clone(tree.variants.get(key).find((variant) => variant["Building ID"] === SETTLEMENT));
+		node["Node Status"] = tree.find(key)["Node Status"];
+		tree.insert(node);
+	}
+}
+
 function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
+	(uniqueUnitBonuses[bonusId] ?? []).forEach((key) => tree.addAtAllBuildings(key));
 	if (bonusNodes[bonusId]) {
 		const { nodes, requires } = bonusNodes[bonusId];
 		nodes.forEach((key) => tree.add(key, requires === undefined || techtree[requires] == 1));
@@ -356,6 +410,15 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 			tree.setAvailable(tree.find(`Building:${MINING_CAMP}`), false);
 			tree.moveTechs([LUMBER_CAMP, MINING_CAMP], MULE_CART);
 			break;
+		case BONUS_SETTLEMENT_UNITS:
+			addSettlement(tree);
+			addSettlementUnits(tree);
+			break;
+		case 367: // Cheaper Settlements that heal
+		case 374: // Villagers can garrison in Settlements
+		case 379: // Settlements replace Mills, Lumber Camps and Mining Camps
+			addSettlement(tree);
+			break;
 		case BONUS_PASTURES:
 			// Same as the Khitans: the Mill stays and gets the pasture techs, Farms are greyed out
 			tree.add("Building:1889");
@@ -378,7 +441,7 @@ function castleNode(useType, dat, extra) {
 		"Draw Node Type": "UnitTech",
 		"Use Type": useType,
 		"Node Status": AVAILABLE,
-		"Building ID": 82,
+		"Building ID": CASTLE,
 		"Node ID": dat.id,
 		"Picture Index": dat.icon,
 		...extra,
@@ -394,14 +457,26 @@ function addUniqueUnit(tree, uniqueUnit) {
 			"Help String ID": unit.nameStringID + 100000,
 			...extra,
 		});
-	const vanillaNode = (unit) => clone((tree.variants.get(`Unit:${unit.id}`) ?? []).find((node) => node["Building ID"] === 82) ?? null);
-
-	const baseNode = vanillaNode(base) ?? fromDat(base, { "Age ID": 3 });
-	const eliteNode = vanillaNode(elite) ?? fromDat(elite, { "Age ID": 4 });
-	eliteNode["Link ID"] = base.id;
-	eliteNode["Link Node Type"] = "UniqueUnit";
-	eliteNode["Trigger Tech ID"] = eliteTech;
-	tree.json.civ_techs_units.unshift(baseNode, eliteNode);
+	// Some unique units of the game aren't trained at the Castle (e.g. Bolas Rider)
+	const nodesOf = (unit, age) => {
+		const vanilla = tree.addAtAllBuildings(`Unit:${unit.id}`);
+		if (vanilla.length) {
+			return vanilla;
+		}
+		const node = fromDat(unit, { "Age ID": age });
+		tree.insert(node);
+		return [node];
+	};
+	const baseNodes = nodesOf(base, 3);
+	const eliteNodes = nodesOf(elite, 4);
+	for (const eliteNode of eliteNodes) {
+		eliteNode["Link ID"] = base.id;
+		eliteNode["Link Node Type"] = "UniqueUnit";
+		eliteNode["Trigger Tech ID"] = eliteTech;
+	}
+	// The unique unit comes first at the Castle
+	const atCastle = [...baseNodes, ...eliteNodes].filter((node) => node["Building ID"] === CASTLE);
+	tree.json.civ_techs_units = [...atCastle, ...tree.json.civ_techs_units.filter((node) => !atCastle.includes(node))];
 }
 
 function addUniqueTech(tree, uniqueTech, age) {

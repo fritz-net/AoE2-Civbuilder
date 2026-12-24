@@ -479,6 +479,25 @@ void Civbuilder::initialize() {
     this->uuTechIDs[94] = {TECH_HEARTH_TROOP_MAKE_AVAIL, TECH_ELITE_HEARTH_TROOP};
     this->uuTechIDs[95] = {TECH_JARL_MAKE_AVAIL, TECH_ELITE_JARL};
     this->uuTechIDs[96] = {TECH_JOMSVIKING_MAKE_AVAIL, TECH_ELITE_JOMSVIKING};
+
+    this->removeMissingContent();
+}
+
+/** Dats from before a DLC don't have its units and techs, so forget those IDs */
+void Civbuilder::removeMissingContent() {
+    const int numUnits = this->df->Civs[0].Units.size();
+    const int numTechs = this->df->Techs.size();
+    for (auto &[name, units] : this->unitClasses) {
+        units.erase(remove_if(units.begin(), units.end(), [numUnits](int unit) { return unit >= numUnits; }), units.end());
+    }
+    const auto removeMissing = [numTechs](auto &techIDs, const auto &lastTech) {
+        for (auto entry = techIDs.begin(); entry != techIDs.end();) {
+            entry = lastTech(entry->second) >= numTechs ? techIDs.erase(entry) : next(entry);
+        }
+    };
+    removeMissing(this->castleUniqueTechIDs, [](int tech) { return tech; });
+    removeMissing(this->impUniqueTechIDs, [](int tech) { return tech; });
+    removeMissing(this->uuTechIDs, [](const pair<int, int> &techs) { return techs.second; });
 }
 
 void Civbuilder::configure() {
@@ -6197,7 +6216,10 @@ void Civbuilder::reconfigureEffects() {
                     logistica.end());
     this->df->Effects[571].EffectCommands.clear();
     // Butalmapu is a script function that only knows the unique units of the vanilla civs
-    this->df->Effects[1380].EffectCommands.clear();
+    const bool hasButalmapu = this->impUniqueTechIDs.count(59);
+    if (hasButalmapu) {
+        this->df->Effects[1380].EffectCommands.clear();
+    }
     for (int i = 0; i < this->unitClasses["unique"].size(); i++) {
         // Pavise
         this->df->Effects[549].EffectCommands.push_back(createEC(4, this->unitClasses["unique"][i], -1, 8, amountTypetoD(1, 3)));
@@ -6239,7 +6261,9 @@ void Civbuilder::reconfigureEffects() {
         // Paiks
         this->df->Effects[852].EffectCommands.push_back(createEC(5, this->unitClasses["unique"][i], -1, 10, 0.833333));
         // Butalmapu
-        this->df->Effects[1380].EffectCommands.push_back(createEC(15, this->unitClasses["unique"][i], -1, 100, 0.85));
+        if (hasButalmapu) {
+            this->df->Effects[1380].EffectCommands.push_back(createEC(15, this->unitClasses["unique"][i], -1, 100, 0.85));
+        }
     }
     // Coiled Serpent Array
     this->df->Effects[1070].EffectCommands.clear();

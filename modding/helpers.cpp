@@ -177,7 +177,7 @@ int getCivID(int civIndex) {
 // The game ignores strings of a mod with an ID it doesn't have itself, so these are IDs of campaign texts
 // where the ID, the ID + 1000 (button) and the ID + 21000 (tooltip) exist. Has to match customUnitStrings in process_mod/modStrings.js.
 int getCustomUnitStringID(int civIndex, int type) {
-    const vector<pair<int, int>> ranges = {{44008, 44029}, {44108, 44126}, {44208, 44231}, {44308, 44317}, {44408, 44418}, {44508, 44519}, {44708, 44727}, {44808, 44829}, {44908, 44926}};
+    const vector<pair<int, int>> ranges = {{44008, 44029}, {44108, 44126}, {44208, 44231}, {44308, 44317}, {44408, 44418}, {44508, 44519}, {44708, 44727}, {44808, 44829}, {44908, 44926}, {44608, 44616}};
     int offset = civIndex * 3 + type;
     for (const auto &[first, last] : ranges) {
         if (first + offset <= last) {

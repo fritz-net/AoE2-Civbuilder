@@ -53,7 +53,7 @@
         @dragover.prevent="handleCivsSectionDragOver"
         @dragenter.prevent="handleCivsSectionDragEnter"
         @dragleave.prevent="handleCivsSectionDragLeave"
-        :class="{ 'drag-over': isCivsSectionDragging && civs.length < 50 }"
+        :class="{ 'drag-over': isCivsSectionDragging && civs.length < MAX_CIVS }"
       >
         <div class="civs-header">
           <h2>Loaded Civilizations ({{ civs.length }})</h2>
@@ -100,7 +100,7 @@
             </div>
           </div>
         </div>
-        <p v-if="civs.length < 50" class="drop-hint">💡 Drag and drop JSON files here to add more civilizations</p>
+        <p v-if="civs.length < MAX_CIVS" class="drop-hint">💡 Drag and drop JSON files here to add more civilizations</p>
       </div>
 
       <!-- Empty State -->
@@ -110,12 +110,12 @@
       </div>
 
       <!-- Warning/Error Messages for Civ Limit -->
-      <div v-if="civs.length >= 51" class="limit-warning">
-        <div v-if="civs.length <= 50" class="warning-message">
-          <p>⚠️ <strong>Warning:</strong> You have {{ civs.length }}/50 civilizations loaded. Age of Empires II currently does not support more than 50 civilizations in a single mod.</p>
+      <div v-if="civs.length > MAX_CIVS" class="limit-warning">
+        <div v-if="civs.length <= MAX_CIVS" class="warning-message">
+          <p>⚠️ <strong>Warning:</strong> You have {{ civs.length }}/{{ MAX_CIVS }} civilizations loaded. Age of Empires II currently does not support more than {{ MAX_CIVS }} civilizations in a single mod.</p>
         </div>
         <div v-else class="error-message-limit">
-          <p>❌ <strong>Limit Exceeded:</strong> You have {{ civs.length }} civilizations loaded, but Age of Empires II does not support more than 50 civilizations in a single mod. Please remove {{ civs.length - 50 }} civilization{{ civs.length - 50 > 1 ? 's' : '' }} before creating your mod.</p>
+          <p>❌ <strong>Limit Exceeded:</strong> You have {{ civs.length }} civilizations loaded, but Age of Empires II does not support more than {{ MAX_CIVS }} civilizations in a single mod. Please remove {{ civs.length - MAX_CIVS }} civilization{{ civs.length - MAX_CIVS > 1 ? 's' : '' }} before creating your mod.</p>
         </div>
       </div>
 
@@ -124,7 +124,7 @@
         <button 
           class="action-btn primary-btn"
           @click="handleCreateMod"
-          :disabled="isCreating || civs.length === 0 || civs.length > 50"
+          :disabled="isCreating || civs.length === 0 || civs.length > MAX_CIVS"
         >
           {{ isCreating ? 'Creating Mod...' : `Create Combined Mod (${civs.length} ${civs.length === 1 ? 'Civ' : 'Civs'})` }}
         </button>
@@ -147,6 +147,7 @@
 
 <script setup lang="ts">
 import type { CivConfig } from '~/composables/useCivData'
+import { MAX_CIVS } from '~/composables/useCivConstants'
 import { useModApi } from '~/composables/useModApi'
 import { normalizeDescription, parseCivJson } from '~/utils/civDataUtils'
 
@@ -218,6 +219,12 @@ const vanillaCivNames = [
   // 'Macedonians', // 54
   // 'Thracians', // 55
   // 'Puru', // 56
+  'Muisca', // 57
+  'Mapuche', // 58
+  'Tupi', // 59
+  'Saxons', // 60
+  'Varangians', // 61
+  'Danes', // 62
 ]
 
 async function loadVanillaCivs() {
@@ -307,7 +314,7 @@ function handleDrop(event: DragEvent) {
 function handleCivsSectionDragOver(event: DragEvent) {
   event.preventDefault()
   // Only allow drop if we have space for more civs
-  if (civs.value.length < 50) {
+  if (civs.value.length < MAX_CIVS) {
     event.dataTransfer!.dropEffect = 'copy'
   } else {
     event.dataTransfer!.dropEffect = 'none'
@@ -317,7 +324,7 @@ function handleCivsSectionDragOver(event: DragEvent) {
 function handleCivsSectionDragEnter(event: DragEvent) {
   event.preventDefault()
   // Only show drag effect if we have space
-  if (civs.value.length < 50) {
+  if (civs.value.length < MAX_CIVS) {
     isCivsSectionDragging.value = true
   }
 }
@@ -336,8 +343,8 @@ function handleCivsSectionDrop(event: DragEvent) {
   isCivsSectionDragging.value = false
   
   // Only process if we have space
-  if (civs.value.length >= 50) {
-    alert('Cannot add more civilizations. Maximum of 50 civilizations reached.')
+  if (civs.value.length >= MAX_CIVS) {
+    alert(`Cannot add more civilizations. Maximum of ${MAX_CIVS} civilizations reached.`)
     return
   }
   
@@ -450,11 +457,11 @@ function processFiles(files: File[]) {
       // Flatten array of arrays into single array of civs
       const allCivs = civConfigArrays.flat()
       
-      // Check if adding these civs would exceed the 50 civ limit
+      // Check if adding these civs would exceed the civ limit
       const totalAfterAdd = civs.value.length + allCivs.length
-      if (totalAfterAdd > 50) {
-        const available = 50 - civs.value.length
-        alert(`Cannot add ${allCivs.length} civilization${allCivs.length > 1 ? 's' : ''}. You currently have ${civs.value.length} civilizations loaded. You can only add ${available} more to reach the maximum of 50 civilizations.`)
+      if (totalAfterAdd > MAX_CIVS) {
+        const available = MAX_CIVS - civs.value.length
+        alert(`Cannot add ${allCivs.length} civilization${allCivs.length > 1 ? 's' : ''}. You currently have ${civs.value.length} civilizations loaded. You can only add ${available} more to reach the maximum of ${MAX_CIVS} civilizations.`)
         return
       }
       
