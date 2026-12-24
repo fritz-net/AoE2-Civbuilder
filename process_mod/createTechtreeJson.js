@@ -1,7 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const { indexDictionary } = require("./constants.js");
-const { loadVanillaCivilizations, loadDatIds } = require("./vanillaGameFiles.js");
+const { loadVanillaCivilizations, getModCivIDs, loadDatIds } = require("./vanillaGameFiles.js");
 
 module.exports = {
 	createTechtreeJson,
@@ -403,13 +403,13 @@ function createTechtreeJson(data_json, techtree_dir) {
 	const civ = JSON.parse(fs.readFileSync(data_json, "utf8"));
 	const datIds = loadDatIds(data_json);
 	const civilizations = loadVanillaCivilizations();
+	const civIDs = getModCivIDs();
 	const vanillaNodes = loadVanillaNodes();
 
 	fs.mkdirSync(techtree_dir, { recursive: true });
 
 	for (let i = 0; i < civ.techtree.length; i++) {
-		// Civ 0 is Gaia, so the first civ of the mod replaces civ 1
-		const civId = civilizations[i + 1].tech_tree_name;
+		const civId = civilizations[civIDs[i]].tech_tree_name;
 		const techtree = civ.techtree[i];
 		const ids = datIds[i] ?? {};
 		const tree = new CivTree(civId, vanillaNodes);

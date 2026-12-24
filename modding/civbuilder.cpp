@@ -446,9 +446,13 @@ void Civbuilder::configure() {
 
 // Write the IDs collected while assigning, so the tech tree files can refer to the units and techs that are really in the dat
 void Civbuilder::writeTechtreeIDs(const string &path) {
-    for (const auto &[key, copyID] : allocatedCopies) {
-        const auto &[civID, techID] = key;
-        this->techtreeIDs["civs"][civID - 1]["techCopies"][to_string(techID)] = copyID;
+    for (int i = 0; i < this->config["techtree"].size(); i++) {
+        for (const auto &[key, copyID] : allocatedCopies) {
+            const auto &[civID, techID] = key;
+            if (civID == getCivID(i)) {
+                this->techtreeIDs["civs"][i]["techCopies"][to_string(techID)] = copyID;
+            }
+        }
     }
     ofstream idFile(path);
     idFile << this->techtreeIDs << endl;
@@ -486,31 +490,33 @@ void Civbuilder::assignWonders() {
     
     // Create wonder graphic dictionary with bounds checking
     for (int i = 0; i < numPlayerCivs; i++) {
-        if (i + 1 >= df->Civs.size()) {
-            cerr << "[C++]: WARNING - Cannot access Civ[" << (i+1) << "], only " 
+        int civID = getCivID(i);
+        if (civID >= df->Civs.size()) {
+            cerr << "[C++]: WARNING - Cannot access Civ[" << civID << "], only " 
                  << df->Civs.size() << " civs available" << endl;
             break;
         }
-        if (df->Civs[i + 1].Units.size() <= 276) {
-            cerr << "[C++]: WARNING - Civ " << (i+1) << " has only " 
-                 << df->Civs[i + 1].Units.size() << " units (need >276 for wonder)" << endl;
+        if (df->Civs[civID].Units.size() <= 276) {
+            cerr << "[C++]: WARNING - Civ " << civID << " has only " 
+                 << df->Civs[civID].Units.size() << " units (need >276 for wonder)" << endl;
             continue;
         }
-        wonderGraphics.push_back(this->df->Civs[i + 1].Units[276]);
+        wonderGraphics.push_back(this->df->Civs[civID].Units[276]);
     }
 
     for (int i = 0; i < this->config["wonder"].size(); i++) {
-        if (i + 1 >= df->Civs.size()) {
-            cerr << "[C++]: WARNING - Cannot assign wonder to Civ[" << (i+1) << "]" << endl;
+        int civID = getCivID(i);
+        if (civID >= df->Civs.size()) {
+            cerr << "[C++]: WARNING - Cannot assign wonder to Civ[" << civID << "]" << endl;
             break;
         }
-        if (df->Civs[i + 1].Units.size() <= 276) {
-            cerr << "[C++]: WARNING - Cannot assign wonder to Civ " << (i+1) << endl;
+        if (df->Civs[civID].Units.size() <= 276) {
+            cerr << "[C++]: WARNING - Cannot assign wonder to Civ " << civID << endl;
             continue;
         }
         int wonderIndex = getJsonInt(this->config["wonder"][i]);
         if (wonderIndex >= 0 && wonderIndex < wonderGraphics.size()) {
-            this->df->Civs[i + 1].Units[276] = wonderGraphics[wonderIndex];
+            this->df->Civs[civID].Units[276] = wonderGraphics[wonderIndex];
         } else {
             cerr << "[C++]: WARNING - Invalid wonder index " << wonderIndex << endl;
         }
@@ -523,32 +529,34 @@ void Civbuilder::assignCastles() {
     
     // Create castle graphic dictionary with bounds checking
     for (int i = 0; i < numPlayerCivs; i++) {
-        if (i + 1 >= df->Civs.size()) {
-            cerr << "[C++]: WARNING - Cannot access Civ[" << (i+1) << "], only " 
+        int civID = getCivID(i);
+        if (civID >= df->Civs.size()) {
+            cerr << "[C++]: WARNING - Cannot access Civ[" << civID << "], only " 
                  << df->Civs.size() << " civs available" << endl;
             break;
         }
-        if (df->Civs[i + 1].Units.size() <= 82) {
-            cerr << "[C++]: WARNING - Civ " << (i+1) << " has only " 
-                 << df->Civs[i + 1].Units.size() << " units (need >82 for castle)" << endl;
+        if (df->Civs[civID].Units.size() <= 82) {
+            cerr << "[C++]: WARNING - Civ " << civID << " has only " 
+                 << df->Civs[civID].Units.size() << " units (need >82 for castle)" << endl;
             continue;
         }
-        castleGraphics.push_back(this->df->Civs[i + 1].Units[82]);
+        castleGraphics.push_back(this->df->Civs[civID].Units[82]);
     }
 
     // Assign castles with bounds checking
     for (int i = 0; i < this->config["castle"].size(); i++) {
-        if (i + 1 >= df->Civs.size()) {
-            cerr << "[C++]: WARNING - Cannot assign castle to Civ[" << (i+1) << "]" << endl;
+        int civID = getCivID(i);
+        if (civID >= df->Civs.size()) {
+            cerr << "[C++]: WARNING - Cannot assign castle to Civ[" << civID << "]" << endl;
             break;
         }
-        if (df->Civs[i + 1].Units.size() <= 82) {
-            cerr << "[C++]: WARNING - Cannot assign castle to Civ " << (i+1) << endl;
+        if (df->Civs[civID].Units.size() <= 82) {
+            cerr << "[C++]: WARNING - Cannot assign castle to Civ " << civID << endl;
             continue;
         }
         int castleIndex = getJsonInt(this->config["castle"][i]);
         if (castleIndex >= 0 && castleIndex < castleGraphics.size()) {
-            this->df->Civs[i + 1].Units[82] = castleGraphics[castleIndex];
+            this->df->Civs[civID].Units[82] = castleGraphics[castleIndex];
         } else {
             cerr << "[C++]: WARNING - Invalid castle index " << castleIndex << endl;
         }
@@ -565,10 +573,10 @@ void Civbuilder::assignLanguages() {
         for (int j = 0; j < this->df->Sounds.size(); j++) {
             int soundSize = this->df->Sounds[j].Items.size();
             for (int k = 0; k < soundSize; k++) {
-                if (this->df->Sounds[j].Items[k].Civilization == (getJsonInt(this->config["language"][i]) + 1)) {
+                if (this->df->Sounds[j].Items[k].Civilization == getCivID(getJsonInt(this->config["language"][i]))) {
                     // Make a copy, but change its civilization so that it doesn't get re-copied
                     SoundItem copySound = this->df->Sounds[j].Items[k];
-                    copySound.Civilization = i + 1 + civOffset;
+                    copySound.Civilization = getCivID(i) + civOffset;
                     this->df->Sounds[j].Items.push_back(copySound);
                 }
             }
@@ -578,7 +586,8 @@ void Civbuilder::assignLanguages() {
     // Remove all the old sound items
     for (int i = 0; i < this->df->Sounds.size(); i++) {
         for (int j = 0; j < this->df->Sounds[i].Items.size(); j++) {
-            if (this->df->Sounds[i].Items[j].Civilization<civOffset &&this->df->Sounds[i].Items[j].Civilization> 0) {
+            int civID = this->df->Sounds[i].Items[j].Civilization;
+            if (civID < civOffset && civID > 0 && !isChroniclesCiv(civID)) {
                 this->df->Sounds[i].Items.erase(this->df->Sounds[i].Items.begin() + j);
                 j--;
             }
@@ -607,7 +616,7 @@ void Civbuilder::assignArchitectures() {
     
     cout << "[C++]: Config has " << dest.size() << " architecture entries" << endl;
     
-    while (dest.size() < this->numPlayerCivs) {
+    while (dest.size() < this->numPlayerCivs - chroniclesCivIDs.size()) {
         dest.push_back(1);
     }
     
@@ -630,12 +639,13 @@ void Civbuilder::assignArchitectures() {
                      << " out of range, skipping" << endl;
                 continue;
             }
-            if ((i + 1) >= df->Civs.size()) {
-                cerr << "[C++]: WARNING - Target civ " << (i+1) 
+            int civID = getCivID(i);
+            if (civID >= df->Civs.size()) {
+                cerr << "[C++]: WARNING - Target civ " << civID 
                      << " out of range, skipping" << endl;
                 continue;
             }
-            copyArchitecture(df, repArch[archIndex], (i + 1));
+            copyArchitecture(df, repArch[archIndex], civID);
         }
     }
     
@@ -1090,7 +1100,7 @@ void Civbuilder::createCustomUU(int civIndex, Value customData) {
 void Civbuilder::setupData() {
     // Deactivate all civ bonuses tied to techs
     for (Tech &tech : this->df->Techs) {
-        if (tech.Civ != -1) {
+        if (tech.Civ != -1 && !isChroniclesCiv(tech.Civ)) {
             tech.Civ = 99;  // Setting civ = 99 is equivalent to making so that no civ gets it
         }
     }
@@ -1144,7 +1154,7 @@ void Civbuilder::setupData() {
     // Set up AI config file
     for (int i = 0; i < this->config["name"].size(); i++) {
         this->ai["civs"][i]["nm"] = this->config["name"][i];
-        this->ai["civs"][i]["id"] = (i + 1);
+        this->ai["civs"][i]["id"] = getCivID(i);
         Value emptyArray;
         emptyArray.append(Value::null);
         emptyArray.clear();
@@ -6642,7 +6652,7 @@ void Civbuilder::recordUniqueUnitIDs(int civIndex, int eliteTech) {
     Value &uu = this->techtreeIDs["civs"][civIndex]["uniqueUnit"];
     uu["eliteTech"] = eliteTech;
     for (const auto &[key, unitID] : {pair<string, int>{"base", upgrade.A}, pair<string, int>{"elite", upgrade.B}}) {
-        const Unit &unit = this->df->Civs[civIndex + 1].Units[unitID];
+        const Unit &unit = this->df->Civs[getCivID(civIndex)].Units[unitID];
         uu[key]["id"] = unitID;
         uu[key]["name"] = unit.Name;
         uu[key]["icon"] = unit.IconID;
@@ -6680,9 +6690,9 @@ void Civbuilder::assignUniqueUnits() {
             int customUUID = -1000 - i;
             if (this->uuTechIDs.find(customUUID) != this->uuTechIDs.end()) {
                 // Make unique unit available for this civ
-                allocateTech(this->df, this->uuTechIDs[customUUID].first, i + 1);
+                allocateTech(this->df, this->uuTechIDs[customUUID].first, getCivID(i));
                 // Give them elite upgrade
-                int eliteTech = allocateTech(this->df, this->uuTechIDs[customUUID].second, i + 1);
+                int eliteTech = allocateTech(this->df, this->uuTechIDs[customUUID].second, getCivID(i));
                 this->recordUniqueUnitIDs(i, eliteTech);
                 cout << "[C++]: Custom UU techs allocated for civ " << i << endl;
             } else {
@@ -6695,9 +6705,9 @@ void Civbuilder::assignUniqueUnits() {
             int uniqueUnit = this->config["techtree"][i][0].asInt();
             if (uniqueUnit > 0) {
                 // Make unique unit available
-                allocateTech(this->df, this->uuTechIDs[uniqueUnit].first, i + 1);
+                allocateTech(this->df, this->uuTechIDs[uniqueUnit].first, getCivID(i));
                 // Give them elite upgrade
-                int eliteTech = allocateTech(this->df, this->uuTechIDs[uniqueUnit].second, i + 1);
+                int eliteTech = allocateTech(this->df, this->uuTechIDs[uniqueUnit].second, getCivID(i));
                 this->recordUniqueUnitIDs(i, eliteTech);
             }
         }
@@ -6717,18 +6727,18 @@ void Civbuilder::assignBasicTechs() {
         }
 
         // Default: scout start
-        this->df->Civs[i + 1].Resources[263] = 448;
+        this->df->Civs[getCivID(i)].Resources[263] = 448;
         // Eagle start
         for (int j = 0; j < this->config["techtree"][i].size(); j++) {
             if (this->config["techtree"][i][j] == 1 && j == 12) {
-                this->df->Civs[i + 1].Resources[263] = 751;
+                this->df->Civs[getCivID(i)].Resources[263] = 751;
                 j = this->config["techtree"][i].size();
             }
         }
         // Camel start
         for (int j = 0; j < this->config["civ_bonus"][i].size(); j++) {
             if (this->config["civ_bonus"][i][j] == 300) {
-                this->df->Civs[i + 1].Resources[263] = 1755;
+                this->df->Civs[getCivID(i)].Resources[263] = 1755;
                 j = this->config["civ_bonus"][i].size();
             }
         }
@@ -6756,7 +6766,7 @@ void Civbuilder::assignUniqueTechs() {
             Tech &castleTech = this->df->Techs[this->castleUniqueTechIDs[castleIndex]];
 
             // Actually give the unique tech
-            int allocatedTech = allocateTech(this->df, this->castleUniqueTechIDs[castleIndex], i + 1);
+            int allocatedTech = allocateTech(this->df, this->castleUniqueTechIDs[castleIndex], getCivID(i));
             this->recordUniqueTechID(i, "castletech", this->castleUniqueTechIDs[castleIndex], allocatedTech);
 
             this->multipliedEffects.push_back({allocatedTech, castleCopies});
@@ -6782,7 +6792,7 @@ void Civbuilder::assignUniqueTechs() {
                     int dupUUe = (int)(df->Civs[0].Units.size() - 1);
 
                     for (Tech &tech : this->df->Techs) {
-                        if (tech.Name.find("Gothic Anarchy") != string::npos && tech.Civ == (i + 1)) {
+                        if (tech.Name.find("Gothic Anarchy") != string::npos && tech.Civ == getCivID(i)) {
                             Effect enableUnit = Effect();
                             enableUnit.Name = "Enable barracks unit";
                             enableUnit.EffectCommands.push_back(createEC(2, dupUU, 1, -1, 0));
@@ -6825,7 +6835,7 @@ void Civbuilder::assignUniqueTechs() {
                     int dupUUe = (int)(this->df->Civs[0].Units.size() - 1);
 
                     for (Tech &tech : this->df->Techs) {
-                        if (tech.Name.find("Huns UT") != string::npos && tech.Civ == (i + 1)) {
+                        if (tech.Name.find("Huns UT") != string::npos && tech.Civ == getCivID(i)) {
                             Effect enableUnit = Effect();
                             enableUnit.Name = "Enable stable unit";
                             enableUnit.EffectCommands.push_back(createEC(2, dupUU, 1, -1, 0));
@@ -6855,7 +6865,7 @@ void Civbuilder::assignUniqueTechs() {
                 // First Crusade
                 case 29: {
                     for (Tech &tech : this->df->Techs) {
-                        if (tech.Name.find("First Crusade") != string::npos && tech.Civ == (i + 1)) {
+                        if (tech.Name.find("First Crusade") != string::npos && tech.Civ == getCivID(i)) {
                             Effect crusadeUnit = Effect();
                             crusadeUnit.Name = "Enable crusade unit";
                             crusadeUnit.EffectCommands.push_back(createEC(1, 234, 0, -1, 5));
@@ -6893,7 +6903,7 @@ void Civbuilder::assignUniqueTechs() {
             Tech &impTech = this->df->Techs[this->impUniqueTechIDs[impIndex]];
 
             // Actually give the unique tech
-            int allocatedTech = allocateTech(this->df, this->impUniqueTechIDs[impIndex], i + 1);
+            int allocatedTech = allocateTech(this->df, this->impUniqueTechIDs[impIndex], getCivID(i));
             this->recordUniqueTechID(i, "imptech", this->impUniqueTechIDs[impIndex], allocatedTech);
 
             this->multipliedEffects.push_back({allocatedTech, impCopies});
@@ -6936,7 +6946,7 @@ void Civbuilder::assignCivBonuses() {
 
             // Actually give the techs associated with that bonus
             for (int k = 0; k < this->civBonuses[civBonusIndex].size(); k++) {
-                int allocatedTech = allocateTech(df, this->civBonuses[civBonusIndex][k], i + 1);
+                int allocatedTech = allocateTech(df, this->civBonuses[civBonusIndex][k], getCivID(i));
                 // Store information so that we can multiply all effects after the effectcommands have been configured correctly
                 this->multipliedEffects.push_back({allocatedTech, civBonusCopies});
             }
@@ -6965,7 +6975,7 @@ void Civbuilder::assignCivBonuses() {
                     int dupUUe = (int)(this->df->Civs[0].Units.size() - 1);
 
                     for (Tech &tech : this->df->Techs) {
-                        if (tech.Name.find("C-Bonus, Enable Krepost") != string::npos && tech.Civ == (i + 1)) {
+                        if (tech.Name.find("C-Bonus, Enable Krepost") != string::npos && tech.Civ == getCivID(i)) {
                             Effect enableUnit = Effect();
                             enableUnit.Name = "Enable Krepost & Unit";
                             enableUnit.EffectCommands.push_back(createEC(2, 1251, 1, -1, 0));
@@ -6998,7 +7008,7 @@ void Civbuilder::assignCivBonuses() {
                     int dupUUe = (int)(this->df->Civs[0].Units.size() - 1);
 
                     for (Tech &tech : this->df->Techs) {
-                        if (tech.Name.find("Enable Donjon Unit") != string::npos && tech.Civ == (i + 1)) {
+                        if (tech.Name.find("Enable Donjon Unit") != string::npos && tech.Civ == getCivID(i)) {
                             Effect enableUnit = Effect();
                             enableUnit.Name = "Enable Donjon Unit";
                             enableUnit.EffectCommands.push_back(createEC(2, dupUU, 1, -1, 0));
@@ -7020,7 +7030,7 @@ void Civbuilder::assignCivBonuses() {
                 // Wonder provides +50 bonus pop
                 case 140: {
                     // Use the "ore storage" resource to cap at 1 wonder
-                    Civ &civ = this->df->Civs[i + 1];
+                    Civ &civ = this->df->Civs[getCivID(i)];
                     civ.Resources[56] = 1.1;
                     civ.Units[276].ResourceStorages[0].Type = 32;
                     civ.Units[276].ResourceStorages[0].Amount = 50;
@@ -7036,7 +7046,7 @@ void Civbuilder::assignCivBonuses() {
                 }
                 // Villagers give 25 food on death
                 case 211: {
-                    Civ &civ = this->df->Civs[i + 1];
+                    Civ &civ = this->df->Civs[getCivID(i)];
                     const vector<int> vil_d = {58, 60, 224, 225, 353, 227, 228, 229, 215, 217, 219, 221, 213, 226, 211, 355, 229, 591, 593};
                     for (int k = 0; k < vil_d.size(); k++) {
                         civ.Units[vil_d[k]].ResourceStorages[1].Type = 0;
@@ -7047,14 +7057,14 @@ void Civbuilder::assignCivBonuses() {
                 }
                 // Mangonels can cut trees
                 case 213: {
-                    Civ &civ = this->df->Civs[i + 1];
+                    Civ &civ = this->df->Civs[getCivID(i)];
                     civ.Units[280].Bird.TaskList[5].ClassID = 15;
                     civ.Units[280].Type50.BlastAttackLevel = 1;
                     break;
                 }
                 // Refund castle stone
                 case 218: {
-                    Civ &civ = this->df->Civs[i + 1];
+                    Civ &civ = this->df->Civs[getCivID(i)];
                     //					civ.Units[1430].ResourceStorages[1].Type = 2;
                     //					civ.Units[1430].ResourceStorages[1].Amount = 350;
                     //					civ.Units[1430].ResourceStorages[1].Flag = 1;
@@ -7065,7 +7075,7 @@ void Civbuilder::assignCivBonuses() {
                 }
                 // Rams generate stone
                 case 229: {
-                    Civ &civ = this->df->Civs[i + 1];
+                    Civ &civ = this->df->Civs[getCivID(i)];
                     for (int k = 0; k < this->unitClasses["ram"].size(); k++) {
                         civ.Units[this->unitClasses["ram"][k]].Bird.TaskList[civ.Units[this->unitClasses["ram"][k]].Bird.TaskList.size() - 1].ClassID = 3;
                     }
@@ -7098,7 +7108,7 @@ void Civbuilder::assignTeamBonuses() {
             }
             switch (teamBonusIndex) {
                 case 30: {
-                    allocateTech(this->df, 721, i + 1);
+                    allocateTech(this->df, 721, getCivID(i));
                     break;
                 }
                 case 68: {
@@ -7109,7 +7119,7 @@ void Civbuilder::assignTeamBonuses() {
             ai["civs"][i]["tb"].append(this->config["team_bonus"][i][j]);
         }
         this->df->Effects.push_back(tbEffect);
-        this->df->Civs[i + 1].TeamBonusID = (this->df->Effects.size() - 1);
+        this->df->Civs[getCivID(i)].TeamBonusID = (this->df->Effects.size() - 1);
     }
 }
 

@@ -1,6 +1,6 @@
 const fs = require("fs");
 const { iconids } = require("./constants.js");
-const { loadVanillaCivilizations, loadDatIds } = require("./vanillaGameFiles.js");
+const { loadVanillaCivilizations, getModCivIDs, loadDatIds } = require("./vanillaGameFiles.js");
 
 module.exports = {
 	createCivilizationsJson,
@@ -13,10 +13,10 @@ function createCivilizationsJson(data_json, civilizations_json) {
 	const civ = JSON.parse(fs.readFileSync(data_json, "utf8"));
 	const datIds = loadDatIds(data_json);
 	const civilizations = loadVanillaCivilizations();
+	const civIDs = getModCivIDs();
 
 	for (let i = 0; i < civ.techtree.length; i++) {
-		// Civ 0 is Gaia, so the first civ of the mod replaces civ 1
-		const civilization = civilizations[i + 1];
+		const civilization = civilizations[civIDs[i]];
 		const { uniqueUnit, castletech, imptech } = datIds[i] ?? {};
 
 		civilization.hud_style = hud_styles[civ.architecture[i]] ?? civilization.hud_style;

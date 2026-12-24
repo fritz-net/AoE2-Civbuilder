@@ -158,6 +158,21 @@ void recalculateTechDiscounts(DatFile *df) {
     }
 }
 
+bool isChroniclesCiv(int civID) {
+    return find(chroniclesCivIDs.begin(), chroniclesCivIDs.end(), civID) != chroniclesCivIDs.end();
+}
+
+// ID in the dat of the nth civ of the mod. Civ 0 is Gaia, and the Chronicles civs are skipped.
+int getCivID(int civIndex) {
+    int civID = civIndex + 1;
+    for (int chroniclesCivID : chroniclesCivIDs) {
+        if (civID >= chroniclesCivID) {
+            civID++;
+        }
+    }
+    return civID;
+}
+
 // Copy all building and unit graphics from one civilization onto another
 void copyArchitecture(DatFile *df, int copyFrom, int copyTo) {
     for (int i = 0; i < df->Civs[copyFrom].Units.size(); i++) {

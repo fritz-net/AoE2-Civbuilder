@@ -1,4 +1,5 @@
 const fs = require("fs");
+const { getModCivIDs } = require("./vanillaGameFiles.js");
 
 module.exports = {
 	interperateLanguage,
@@ -759,11 +760,12 @@ function interperateLanguage(json_path, txt_path) {
 		}
 	};
 
+	const civIDs = getModCivIDs();
 	for (var i = 0; i < civs.name.length; i++) {
-		stringStream.write(i + 10271 + ' "' + civs.name[i] + '"\n');
+		stringStream.write(civIDs[i] + 10270 + ' "' + civs.name[i] + '"\n');
 	}
 	for (var i = 0; i < civs.name.length; i++) {
-		stringStream.write(i + 90271 + ' "Click to play as ' + civs.name[i] + '."\n');
+		stringStream.write(civIDs[i] + 90270 + ' "Click to play as ' + civs.name[i] + '."\n');
 	}
 	//	stringStream.write("8296 \"Research Manipur Cavalry (Cavalry and " + uniqueNames[civs.techtree[getIndexOf(civs.imptech, 5)][0]] + " +6 attack vs buildings)\"\n")
 	//	stringStream.write("28296 \"Research <b>Manipur Cavalry<b> (<cost>) \\nCavalry and " + uniqueNames[civs.techtree[getIndexOf(civs.imptech, 5)][0]] + " +6 bonus attack vs buildings.\"\n")
@@ -818,9 +820,9 @@ function interperateLanguage(json_path, txt_path) {
 
 	for (var i = 0; i < civs.techtree.length; i++) {
 		if (civs.description[i] != "") {
-			stringStream.write(i + 120150 + ' "' + civs.description[i] + " civilization \\n\\n");
+			stringStream.write(civIDs[i] + 120149 + ' "' + civs.description[i] + " civilization \\n\\n");
 		} else {
-			stringStream.write(i + 120150 + ' "' + getCivType(civs.techtree[i]) + " civilization \\n\\n");
+			stringStream.write(civIDs[i] + 120149 + ' "' + getCivType(civs.techtree[i]) + " civilization \\n\\n");
 		}
 
 		for (var j = 0; j < civs.civ_bonus[i].length; j++) {
