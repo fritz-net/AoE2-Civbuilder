@@ -53,7 +53,9 @@ describe('Bonuses that give units or techs', () => {
     const before = modTree(undefined, select(needs));
     const after = modTree(mapping, select(needs));
 
-    expect(newNodes(before, after).sort()).toEqual(gives.map(({ id }) => keyOf(id)).sort());
+    // Heavy Warships are picked, but without a ship to upgrade the mod only has them if the Dragon Ship needs them
+    const added = newNodes(before, after).filter((key) => !needs.map(keyOf).includes(key));
+    expect(added.sort()).toEqual(gives.map(({ id }) => keyOf(id)).sort());
     expect(replaces.filter((id) => after.get(keyOf(id)))).toEqual([]);
   });
 
