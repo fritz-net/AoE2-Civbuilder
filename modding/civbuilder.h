@@ -120,9 +120,11 @@ class Civbuilder {
     void recordUniqueUnitIDs(int civIndex, int eliteTech);
     void recordUniqueTechID(int civIndex, const string &type, int sourceTech, int allocatedTech);
     void assignUniqueUnits();
+    void sortEliteUpgrades();
     void assignBasicTechs();
     void assignUniqueTechs();
     void assignCivBonuses();
+    void disableTechs(int civIndex, const vector<int> &techs);
     void assignTeamBonuses();
     void duplicateUnitEffects();
     void assignButtons();

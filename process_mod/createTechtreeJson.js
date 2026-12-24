@@ -44,6 +44,7 @@ const PASTURE_TECH_NODES = ["Tech:1014", "Tech:1013", "Tech:1012"];
 
 const BONUS_SAVAR = 314;
 const BONUS_PASTURES = 356;
+const BONUS_DRAGON_SHIP = 362;
 const BONUS_IMPERIAL_PALADIN = 363;
 const BONUS_SETTLEMENT_UNITS = 371;
 // Can recruit Bolas Riders, Temple Guards, Ibirapema Warriors
@@ -421,6 +422,10 @@ function applyBonus(tree, bonusId, techtree, civBonusIds, ids) {
 		case 379: // Settlements replace Mills, Lumber Camps and Mining Camps
 			addSettlement(tree);
 			break;
+		case BONUS_DRAGON_SHIP: // Dragon Ship replaces Fast Fire Ship
+			tree.remove("Unit:532");
+			tree.add("Unit:1302", techtree[67] == 1);
+			break;
 		case BONUS_PASTURES:
 			// Same as the Khitans: the Mill stays and gets the pasture techs, Farms are greyed out
 			tree.add("Building:1889");
@@ -494,10 +499,13 @@ function addUniqueTech(tree, uniqueTech, age) {
 	tree.insert(node);
 }
 
-/** Civs that share a unit get their own copy of its techs, so the nodes have to refer to the copy */
+/** Civs that share a unit or a bonus get their own copy of its techs, so the nodes have to refer to the copy */
 function applyTechCopies(tree, techCopies) {
 	for (const node of tree.nodes()) {
 		node["Trigger Tech ID"] = techCopies[node["Trigger Tech ID"]] ?? node["Trigger Tech ID"];
+		if (node["Use Type"] === "Tech") {
+			node["Node ID"] = techCopies[node["Node ID"]] ?? node["Node ID"];
+		}
 	}
 }
 
