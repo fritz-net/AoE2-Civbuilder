@@ -75,6 +75,11 @@ jobs:
           sed 's/$/\r/' windows/start.bat > $app/start.bat
           # Not needed to run: links to command line tools, and old dat files that only the tests use
           rm -r $app/node_modules/.bin $app/public/vanillaFiles/empires2_x2_p1_*.dat
+          # The new frontend has its own copy of the images. The server serves the same path from public,
+          # so remove all files that are identical there (about 240 MB).
+          (cd public/img && find . -type f -print0) | while IFS= read -r -d '' file; do
+            if cmp -s "public/img/$file" "$app/.output-nuxt/public/img/$file"; then rm "$app/.output-nuxt/public/img/$file"; fi
+          done
 
           node=node-$NODE_VERSION-win-x64
           curl -fsSO https://nodejs.org/dist/$NODE_VERSION/$node.zip
