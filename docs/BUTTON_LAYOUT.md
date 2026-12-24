@@ -33,6 +33,10 @@ All units of an upgrade line stay on one button, otherwise the unit is gone afte
 
 ## Choosing buttons
 
+The Buttons step of the builder saves the choices as `button_layout` in the civ's JSON file. It asks `POST /button-layout` for the preview, which runs the same code as the mod. Drafts have no such step and use the automatic layout. `/create` refuses a civ with two entries for one button.
+
+In the fifth column buttons can't be chosen.
+
 `button_layout` in `data.json` has one list per civ. Units and techs use the IDs of the dat, `"unique"` is the unique unit:
 
 ```json

@@ -15,6 +15,7 @@ using namespace genie;
 namespace {
 
 const int BUILDING_TYPE = 80;
+const int TOWN_CENTER = 109;
 
 // Effect command types
 const int EC_SET = 0;
@@ -661,6 +662,8 @@ Json::Value ButtonLayout::toJson() const {
         Json::Value building;
         building["id"] = entry.first;
         building["name"] = civ.Units[entry.first].LanguageDLLName;
+        // The civ starts with a town center, no tech enables it
+        building["available"] = entry.first == TOWN_CENTER || this->units.count(entry.first) > 0;
         building["conflicts"] = Json::arrayValue;
         building["items"] = Json::arrayValue;
         const vector<Item> &items = entry.second.items;
@@ -677,6 +680,7 @@ Json::Value ButtonLayout::toJson() const {
                 value["type"] = "unit";
                 value["id"] = id;
                 value["name"] = civ.Units[id].LanguageDLLName;
+                value["internal_name"] = civ.Units[id].Name;
                 // Units that are created for the mod have no fixed ID, so they can't be saved in a civ
                 if (item.unique) {
                     value["key"] = "unique";
@@ -688,6 +692,15 @@ Json::Value ButtonLayout::toJson() const {
                 value["type"] = "tech";
                 value["id"] = id;
                 value["name"] = this->df->Techs[id].LanguageDLLName;
+                value["internal_name"] = this->df->Techs[id].Name;
+                // Upgrades have the name and icon of the unit
+                for (const EffectCommand &ec : this->commands(this->df->Techs[id].EffectID)) {
+                    if (item.line >= 0 && ec.Type == EC_UPGRADE_UNIT && items[item.line].ids.count(ec.B)) {
+                        value["upgrades_to"] = ec.B;
+                        value["name"] = civ.Units[ec.B].LanguageDLLName;
+                        break;
+                    }
+                }
                 if (id < this->numOriginalTechs) {
                     value["key"] = id;
                 }

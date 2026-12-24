@@ -2,6 +2,8 @@
  * Composable for civilization-related data and constants
  */
 
+import type { ButtonLayoutEntry } from './useButtonLayout'
+
 export const colours = [
   [0, 0, 0],
   [255, 255, 255],
@@ -213,6 +215,7 @@ export interface CivConfig {
   customFlag: boolean
   customFlagData: string
   description: string
+  button_layout?: ButtonLayoutEntry[]
 }
 
 export function createDefaultCiv(): CivConfig {
@@ -232,6 +235,7 @@ export function createDefaultCiv(): CivConfig {
     customFlag: false,
     customFlagData: '',
     description: '',
+    button_layout: [],
   }
 }
 

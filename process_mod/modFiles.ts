@@ -115,22 +115,23 @@ export async function copyUnitIcons(id: string, icons: (number | string)[], blan
 	}
 }
 
+/** Runs create-data-mod in the app folder. Use relative paths, it can't open paths with non-ASCII characters on Windows. */
+export async function runDataModTool(args: string[], timeout: number = 120_000): Promise<string> {
+	const executable = path.join(appDir, "modding", "build", process.platform === "win32" ? "create-data-mod.exe" : "create-data-mod");
+	const { stdout } = await promisify(execFile)(executable, args, { cwd: appDir, maxBuffer: 64 * 1024 * 1024, timeout });
+	return stdout;
+}
+
 /** Runs the C++ tool that writes the modded dat file and the AI config */
 export async function createDataMod(id: string): Promise<void> {
 	modDir(id);
-	const executable = path.join(appDir, "modding", "build", process.platform === "win32" ? "create-data-mod.exe" : "create-data-mod");
-	// Relative paths, because the tool can't open paths with non-ASCII characters on Windows
 	const mod = `./modding/requested_mods/${id}`;
-	const { stdout } = await promisify(execFile)(
-		executable,
-		[
-			`${mod}/data.json`,
-			"./public/vanillaFiles/empires2_x2_p1.dat",
-			`${mod}/${id}-data/resources/_common/dat/empires2_x2_p1.dat`,
-			`${mod}/${id}-ui/resources/_common/ai/aiconfig.json`,
-		],
-		{ cwd: appDir, maxBuffer: 64 * 1024 * 1024, timeout: 120_000 }
-	);
+	const stdout = await runDataModTool([
+		`${mod}/data.json`,
+		"./public/vanillaFiles/empires2_x2_p1.dat",
+		`${mod}/${id}-data/resources/_common/dat/empires2_x2_p1.dat`,
+		`${mod}/${id}-ui/resources/_common/ai/aiconfig.json`,
+	]);
 	console.log(stdout);
 }
 

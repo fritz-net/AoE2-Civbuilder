@@ -62,7 +62,8 @@ export async function createMod(
       architecture: civ.architecture,
       language: civ.language,
       wonder: civ.wonder,
-      castle: civ.castle
+      castle: civ.castle,
+      button_layout: civ.button_layout
     }))
   }
   
@@ -99,7 +100,8 @@ export async function createMod(
     })
     
     if (!response.ok) {
-      throw new Error(`Mod creation failed: ${response.statusText}`)
+      const reason = await response.json().then(({ error }) => error).catch(() => response.statusText)
+      throw new Error(`Mod creation failed: ${reason}`)
     }
     
     // Extract filename from Content-Disposition header
