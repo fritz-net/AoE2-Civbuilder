@@ -1,7 +1,7 @@
 #ifndef BUTTONLAYOUT_H
 #define BUTTONLAYOUT_H
 
-#include <jsoncpp/json/json.h>
+#include <json/json.h>
 
 #include <map>
 #include <set>
