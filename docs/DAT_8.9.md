@@ -50,3 +50,13 @@ Units, techs and bonuses of Muisca, Mapuche, Tupi, Saxons, Varangians and Danes.
 - With Settlements and Pastures together, the Pasture techs stay at the Mill.
 - The Hulk line and the new Dock techs of the naval rework have no switches on the website, so every civ gets them.
 - The six civs use the nearest existing voices.
+
+## Chronicles cards
+
+13 cards have effects of the Chronicles civs: civ bonuses 395 to 399, castle tech 68, imperial techs 65 to 67 and team bonuses 86 to 89. The effects are written out in `modding/civbuilder.cpp`, because the Chronicles civs and their techs must stay as they are.
+
+- Sparabaras covers all unique units instead of the Immortals, and Shipyard technologies became Dock technologies.
+- Sagaris adds an attack of class 31. Every unit has an armor of 0 against it, so it ignores armor. Most buildings have that too.
+- Vedic Teachings counts the same 12 University techs as the original.
+- The team bonuses for research speed multiply the time, like the civ bonus of the Achaemenids. The original team bonuses subtract seconds, which could go below 0 together with other bonuses.
+- Bonus 399 is effect function 1002 of the game (resource 33), so the healing itself is not in the DAT.

@@ -107,6 +107,18 @@ void addRequiredTech(Tech &tech, int requiredTechID) {
 
 void recalculateTechDiscounts(DatFile *df) {
     for (Effect &effect : df->Effects) {
+        if (effect.Name.rfind("Team Bonus, ", 0) == 0) {
+            // The name contains the marker once for each copy of the bonus
+            for (const auto &[bonusID, techs] : fasterTeamTechs) {
+                for (size_t found = effect.Name.find(techs.first + ";"); found != string::npos; found = effect.Name.find(techs.first + ";", found + 1)) {
+                    for (int i = 0; i < df->Techs.size(); i++) {
+                        if (getResearchLocation(df->Techs[i]) == techs.second && df->Techs[i].ResearchLocations[0].QueueTime > 0) {
+                            effect.EffectCommands.push_back(createEC(103, i, -1, 2, 0.666667));
+                        }
+                    }
+                }
+            }
+        }
         if (effect.Name.find("Elite costs -20%") != string::npos) {
             // Check for duplicated elite techs
             for (int i = 0; i < df->Techs.size(); i++) {

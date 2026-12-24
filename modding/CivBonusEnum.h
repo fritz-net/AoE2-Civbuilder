@@ -368,6 +368,11 @@ enum CivBonusIndex {
     CIV_BONUS_392_LOOT_25_OF_DESTROYED_BUILDINGS = 392, // Loot 25% of the resource cost of each destroyed building
     CIV_BONUS_393_BARRACKS_AND_SIEGE_WORKSHOP_UPGRADES_COST_66_GOLD = 393, // Barracks and Siege Workshop upgrades cost -66% gold
     CIV_BONUS_394_VARANGIAN_GUARDS_AND_LONGSHIPS_MOVE_10_FASTER = 394, // Varangian Guards and Longships move +10% faster
+    CIV_BONUS_395_INFANTRY_ARMOR_UPGRADES_APPLY_TO_CAVALRY = 395, // Infantry armor upgrades also apply to cavalry
+    CIV_BONUS_396_SKIRMISHERS_REGENERATE = 396, // Skirmishers regenerate 5/10 HP per minute in Feudal/Castle Age
+    CIV_BONUS_397_BUILDINGS_AND_TOWERS_3_LINE_OF_SIGHT = 397, // Buildings and towers +3 line of sight
+    CIV_BONUS_398_STONE_MINERS_GENERATE_FOOD = 398, // Stone Miners generate food in addition to stone
+    CIV_BONUS_399_STABLE_UNITS_HEAL_WHEN_NO_ENEMIES_ARE_NEARBY = 399, // Stable units heal 25 HP per minute when no enemies are nearby, starting in Castle Age
 };
 
 #endif // CIV_BONUS_ENUM_H

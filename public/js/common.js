@@ -1,7 +1,7 @@
 const hostname = "https://krakenmeister.com";
 const route = "/civbuilder";
 
-const num_cards = [395, 97, 68, 65, 86];
+const num_cards = [400, 97, 69, 68, 90];
 const max_sizes = [395, 1, 1, 1, 86];
 
 const numCivs = 56;
@@ -507,6 +507,11 @@ const card_descriptions = [
 		["Loot 25% of the resource cost of each destroyed building", 2, -62, 0],
 		["Barracks and Siege Workshop upgrades cost -66% gold", 2, -62, 0],
 		["Varangian Guards and Longships move +10% faster", 1, -62, 0],
+		["Infantry armor upgrades also apply to cavalry", 3, 1, 0],
+		["Skirmishers regenerate 5/10 HP per minute in Feudal/Castle Age", 1, 1, 0],
+		["Buildings and towers +3 line of sight", 0, 1, 0],
+		["Stone Miners generate food in addition to stone", 1, 1, 0],
+		["Stable units heal 25 HP per minute when no enemies are nearby, starting in Castle Age", 2, 1, 0],
 	],
 
 	[
@@ -678,6 +683,7 @@ const card_descriptions = [
 		["Clerical Recruitment (Monks +1 conversion range; train +33% faster) [350F 200G]", 1, -60, 0],
 		["Vendel Legacy (Knight-line deals trample damage) [500F 300G]", 3, -61, 0],
 		["Hamask (Infantry deal more damage as they lose HP) [250F 450G]", 2, -62, 0],
+		["Sparabaras (Spearman-line and Unique Unit +2/+1P armor) [350F 300G]", 2, 1, 0],
 	],
 
 	[
@@ -746,6 +752,9 @@ const card_descriptions = [
 		["Shield Wall (Infantry gain additional armor when massed) [525F 475G]", 3, -60, 0],
 		["Gothikon (Varangian Guards throw axes periodically) [475F 400G]", 2, -61, 0],
 		["Northmen's Fury (Mangonel-line and Catapult Galleons +1 range; Siege Weapons and Siege Warships +40% attack vs buildings) [950W 900G]", 3, -62, 0],
+		["Sagaris (Cavalry +2 attack that ignores armor) [600F 550G]", 2, 1, 0],
+		["Peltasts (Skirmishers deal pass through damage) [800W 900G]", 2, 1, 0],
+		["Vedic Teachings (Villagers work 2% faster for each University technology, except naval ones and Bombard Tower) [1100F 700G]", 2, 1, 0],
 	],
 
 	[
@@ -835,6 +844,10 @@ const card_descriptions = [
 		["Repairers work +25% faster", 0, -60, 0],
 		["Knight-line +1 attack vs. Infantry", 1, -61, 0],
 		["Siege Weapons +2 line of sight", 0, -62, 0],
+		["Stable technologies research 50% faster", 1, 1, 0],
+		["Dock technologies research 50% faster", 1, 1, 0],
+		["Barracks technologies research 50% faster", 1, 1, 0],
+		["Trade Carts move 15% faster", 1, 1, 0],
 	],
 ];
 

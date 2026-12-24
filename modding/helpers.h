@@ -50,6 +50,12 @@ const vector<int> militaryClasses = {0, 55, 22, 35, 6, 54, 13, 51, 36, 12, 44, 2
 const vector<int> siegeClasses = {13, 51, 54, 55};
 const vector<int> buildingClasses = {3, 27, 39, 49, 52};
 const vector<int> ecoUpgrades = {213, 249, 202, 203, 221, 14, 13, 12, 55, 182, 278, 279, 65, 1012, 1013, 1014};
+// Infantry armors and the barding armors of the same level
+const vector<pair<int, int>> sharedArmorTechs = {{74, 81}, {76, 82}, {77, 80}};
+// University techs that Vedic Teachings counts, all but the naval ones and the Bombard Tower
+const vector<int> vedicTeachingsTechs = {50, 51, 194, 47, 93, 377, 140, 63, 380, 608, 322, 54};
+// Team bonuses for faster techs: what is added to the name of the effect, and the building of the techs
+const map<int, pair<string, int>> fasterTeamTechs = {{86, {", Stable techs", 101}}, {87, {", Dock techs", 45}}, {88, {", Barracks techs", 12}}};
 const vector<int> ecoBuildings = {68, 129, 130, 131, 562, 563, 564, 565, 584, 585, 586, 587, 1711, 1720, 1734, 1808, UNIT_SETTLEMENT, UNIT_SETTLEMENT_FEUDAL, UNIT_SETTLEMENT_CASTLE};
 const vector<int> galleys = {539, 21, 442};
 const vector<int> houses = {70, 191, 192, 463, 464, 465};

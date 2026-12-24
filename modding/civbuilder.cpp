@@ -2940,6 +2940,42 @@ void Civbuilder::createUniqueTechs() {
         }
     }
     createUT(53, 1, e, "Shigeto Yumi", {750, 0, 0, 350}, 75, 201401);
+
+    // Sparabaras
+    e.EffectCommands.clear();
+    e.Name = "Sparabaras";
+    for (const char *unitClass : {"spear", "unique"}) {
+        for (int unitID : this->unitClasses[unitClass]) {
+            e.EffectCommands.push_back(createEC(4, unitID, -1, 8, amountTypetoD(2, 4)));
+            e.EffectCommands.push_back(createEC(4, unitID, -1, 8, amountTypetoD(1, 3)));
+        }
+    }
+    createUT(68, 0, e, "Sparabaras", {350, 0, 0, 300}, 50, 208152);
+
+    // Sagaris (every unit has an armor of 0 against class 31, so the damage ignores armor)
+    e.EffectCommands.clear();
+    e.Name = "Sagaris";
+    e.EffectCommands.push_back(createEC(4, -1, 12, 9, amountTypetoD(2, 31)));
+    e.EffectCommands.push_back(createEC(4, -1, 47, 9, amountTypetoD(2, 31)));
+    createUT(65, 1, e, "Sagaris", {600, 0, 0, 550}, 50, 208153);
+
+    // Peltasts
+    e.EffectCommands.clear();
+    e.Name = "Peltasts";
+    for (int unitID : this->unitClasses["skirmisher"]) {
+        e.EffectCommands.push_back(createEC(0, unitID, -1, 44, 0));
+    }
+    for (int projectileID : {365, 366, 376, 377}) {
+        e.EffectCommands.push_back(createEC(0, projectileID, -1, 67, 1));
+        e.EffectCommands.push_back(createEC(0, projectileID, -1, 68, 1));
+        e.EffectCommands.push_back(createEC(5, projectileID, -1, 69, 0.33333));
+    }
+    createUT(66, 1, e, "Peltasts", {0, 800, 0, 900}, 50, 208251);
+
+    // Vedic Teachings (assignUniqueTechs adds the techs that make Villagers faster)
+    e.EffectCommands.clear();
+    e.Name = "Vedic Teachings";
+    createUT(67, 1, e, "Vedic Teachings", {1100, 0, 0, 700}, 40, 208252);
 }
 
 void Civbuilder::createCivBonuses() {
@@ -5059,6 +5095,45 @@ void Civbuilder::createCivBonuses() {
     this->civBonuses[CIV_BONUS_393_BARRACKS_AND_SIEGE_WORKSHOP_UPGRADES_COST_66_GOLD] = {TECH_C_BONUS_BARRACKS_SIEGE_WORKSHOP_UPGRADES_CHEAPER_GOLD};
     this->civBonuses[CIV_BONUS_394_VARANGIAN_GUARDS_AND_LONGSHIPS_MOVE_10_FASTER] = {TECH_C_BONUS_LONGSHIPS_AND_VARANGIAN_GUARD_SPEED};
 
+    // Bonuses of the Chronicles civs. They are written out here instead of using the techs of the Chronicles civs, because those must stay untouched
+
+    // Infantry armor upgrades also apply to cavalry (reconfigureEffects fills the effects with those of the barding armors)
+    e.EffectCommands.clear();
+    for (const auto &[infantryArmor, bardingArmor] : sharedArmorTechs) {
+        this->createCivBonus(CIV_BONUS_395_INFANTRY_ARMOR_UPGRADES_APPLY_TO_CAVALRY, e, "C-Bonus, Cavalry shares infantry armor " + to_string(infantryArmor),
+                             {infantryArmor});
+    }
+
+    // Skirmishers regenerate 5/10 HP per minute in Feudal/Castle Age
+    e.EffectCommands.clear();
+    for (int unitID : this->unitClasses["skirmisher"]) {
+        e.EffectCommands.push_back(createEC(4, unitID, -1, 109, 5));
+    }
+    this->createCivBonus(CIV_BONUS_396_SKIRMISHERS_REGENERATE, e, "C-Bonus, Skirmishers regenerate in Feudal Age", {101});
+    this->createCivBonus(CIV_BONUS_396_SKIRMISHERS_REGENERATE, e, "C-Bonus, Skirmishers regenerate in Castle Age", {102});
+
+    // Buildings and towers +3 line of sight
+    e.EffectCommands.clear();
+    for (int buildingClass : {3, 52}) {
+        e.EffectCommands.push_back(createEC(4, -1, buildingClass, 1, 3));
+        e.EffectCommands.push_back(createEC(4, -1, buildingClass, 23, 3));
+    }
+    this->createCivBonus(CIV_BONUS_397_BUILDINGS_AND_TOWERS_3_LINE_OF_SIGHT, e, "C-Bonus, Buildings +3 line of sight");
+
+    // Stone Miners generate food (their task already produces it, scaled with resource 512, which is 0 without the bonus)
+    e.EffectCommands.clear();
+    e.EffectCommands.push_back(createEC(1, 512, 1, -1, 1));
+    this->createCivBonus(CIV_BONUS_398_STONE_MINERS_GENERATE_FOOD, e, "C-Bonus, Stone Miners generate food");
+    e.EffectCommands.clear();
+    e.EffectCommands.push_back(createEC(6, 512, -1, -1, 1.15));
+    this->createCivBonus(CIV_BONUS_398_STONE_MINERS_GENERATE_FOOD, e, "C-Bonus, Stone Mining food", {TECH_STONE_MINING});
+    this->createCivBonus(CIV_BONUS_398_STONE_MINERS_GENERATE_FOOD, e, "C-Bonus, Stone Shaft Mining food", {TECH_STONE_SHAFT_MINING});
+
+    // Stable units heal when no enemies are nearby (effect function 1002 of the game)
+    e.EffectCommands.clear();
+    e.EffectCommands.push_back(createEC(1, 33, 0, -1, 1002));
+    this->createCivBonus(CIV_BONUS_399_STABLE_UNITS_HEAL_WHEN_NO_ENEMIES_ARE_NEARBY, e, "C-Bonus, Stable units heal when no enemies are nearby", {102});
+
     // Make the trickle bonuses that are a fixed rate work with each other
     // (stone to gold, wood to food and berries to wood are a share of what is gathered, so faster workers are already included)
     // Wood to gold + Roman workers
@@ -5727,6 +5802,17 @@ void Civbuilder::createTeamBonuses() {
 
     // Danes TB
     this->teamBonuses[85] = 1457;
+
+    // Stable, Dock and Barracks technologies research 50% faster (assignTeamBonuses and recalculateTechDiscounts add the techs)
+    e.EffectCommands.clear();
+    this->createTeamBonus(86, e, "Team Bonus, Stable techs 50% faster");
+    this->createTeamBonus(87, e, "Team Bonus, Dock techs 50% faster");
+    this->createTeamBonus(88, e, "Team Bonus, Barracks techs 50% faster");
+
+    // Trade Carts move 15% faster
+    e.EffectCommands.clear();
+    e.EffectCommands.push_back(createEC(5, -1, 19, 5, 1.15));
+    this->createTeamBonus(89, e, "Team Bonus, Trade Carts 15% faster");
 }
 
 void Civbuilder::reconfigureEffects() {
@@ -5760,6 +5846,8 @@ void Civbuilder::reconfigureEffects() {
     giveUnitsNewBonus(this->df, this->unitClasses["unique"], 19);
     giveClassNewBonus(this->df, 52, 19);
     giveClassNewBonus(this->df, 36, 19);
+    giveClassNewBonus(this->df, 12, 31);
+    giveClassNewBonus(this->df, 47, 31);
 
     cout << "[C++]: Recompiling units lists..." << endl;
     // Recompile units list
@@ -6491,6 +6579,13 @@ void Civbuilder::reconfigureEffects() {
     // Siege tower attack + bonus damage vs cav
     // Siege tower attack + stronghold
 
+    // Cavalry shares the infantry armor upgrades, copied here so that the changes to the barding armors above are included
+    for (int i = 0; i < sharedArmorTechs.size(); i++) {
+        const int sharedTech = this->civBonuses[CIV_BONUS_395_INFANTRY_ARMOR_UPGRADES_APPLY_TO_CAVALRY][i];
+        const int bardingArmor = sharedArmorTechs[i].second;
+        this->df->Effects[this->df->Techs[sharedTech].EffectID].EffectCommands = this->df->Effects[this->df->Techs[bardingArmor].EffectID].EffectCommands;
+    }
+
     // This has to happen after effects are reconfigured because it uses effects directly
     this->assignTeamBonuses();
 }
@@ -6919,6 +7014,26 @@ void Civbuilder::assignUniqueTechs() {
             this->multipliedEffects.push_back({allocatedTech, impCopies});
 
             switch (impIndex) {
+                // Vedic Teachings, Villagers work 2% faster for each of these University techs
+                case 67: {
+                    Effect fasterVillagers = Effect();
+                    fasterVillagers.Name = "Vedic Teachings, Villagers 2% faster";
+                    fasterVillagers.EffectCommands.push_back(createEC(5, -1, 4, 13, 1.02));
+                    this->df->Effects.push_back(fasterVillagers);
+                    int effectID = (int)(this->df->Effects.size() - 1);
+                    for (int universityTech : vedicTeachingsTechs) {
+                        Tech t = Tech();
+                        t.Name = "Vedic Teachings, " + this->df->Techs[universityTech].Name;
+                        t.RequiredTechs = {(int16_t)universityTech, (int16_t)allocatedTech};
+                        t.RequiredTechCount = 2;
+                        t.Civ = getCivID(i);
+                        t.EffectID = effectID;
+                        setResearchLocation(t, -1, 0, 0);
+                        this->df->Techs.push_back(t);
+                        this->multipliedEffects.push_back({(int)(this->df->Techs.size() - 1), impCopies});
+                    }
+                    break;
+                }
                 // Allow teammates to train ten of your unique unit for free
                 // Turn the free-kipchak into free-uniqueunit
                 case 9: {
@@ -7163,6 +7278,14 @@ void Civbuilder::assignTeamBonuses() {
                 }
                 case 68: {
                     tbEffect.Name += ", Elite costs -20%.";
+                    break;
+                }
+                case 86:
+                case 87:
+                case 88: {
+                    for (int l = 0; l < teamBonusCopies; l++) {
+                        tbEffect.Name += fasterTeamTechs.at(teamBonusIndex).first + ";";
+                    }
                     break;
                 }
             }
