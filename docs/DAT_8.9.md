@@ -14,27 +14,21 @@ Notes on moving the main DAT from VER 8.8 (December 2025) to VER 8.9 (Steam buil
 - Careening and Dry Dock one age earlier: 8.9 removed the requirement techs, so the mod creates its own.
 - Extra gold from stone, food from wood and wood from berries are now a share of the gathered amount. The techs that raised them for faster workers are gone, because they would count the speed twice.
 
-## Open: card text and game disagree
+## Open: bonus effects that look wrong
 
-Either side could be right, so these are unchanged.
+The card texts say what the mod does. In these cases the effect itself looks unintended and is unchanged.
 
-| Bonus | Card | In the mod |
-|---|---|---|
-| 5 | foragers 10% faster | 15% |
-| 7 | villagers +5 attack vs. boar | missing in the 8.9 tech |
-| 16 | fishing ships +2 pierce armor | missing in the 8.9 tech |
-| 34 | warships -15/-15/-20% | -10/-15/-20% |
-| 180 | cavalry archers train 33% faster | 25% |
-| 250 | Forging, Iron Casting, Blast Furnace +1 vs. buildings | +1/+1/+2, given on reaching each age |
-| 297 | docks can garrison fishing ships | no effect, all docks can do this in 8.9 |
-| 306 | scorpions -60% gold, benefit from Ballistics | -50% (Imperial Scorpion -60%), and Ballistics covers scorpions for every civ in 8.9 |
-| 339 | military buildings +65 food | +55 |
-| 340 | infantry regenerates 10/20/30 HP | 10/15/30 |
-| 342 | Careening one age earlier | only Dry Dock, because both moved to the University, which needs the Castle Age |
-| 346 | Hei Guang and Xianbei +15/30% HP | +20/30% |
-| 351 | attack 20% faster | 25% |
-| Team 28 | foot archers +2 vs. buildings | +3 |
-| Team 48 | infantry +5 vs. elephants | +10 |
+| Bonus | In the mod |
+|---|---|
+| 65 all units -20% gold | Conquistadors and Arambai (class 23) are missing |
+| 105 economic upgrades | Wheelbarrow and Hand Cart are missing |
+| 297 Fishing Ships in Docks | no effect, all Docks can do this in 8.9 |
+| 302 Galley-line and Dromon armor | Galleons and Dromons get +2/+2, the game's own tech (888) gives +1/+1 to all of them |
+| 327 Blacksmith upgrades affect bonus damage | also gives bonus 358 (double melee attack upgrades), because `allocateRequirements()` hands out the required techs 998 to 1000 |
+| Castle 40 Obsidian Arrows | `unitClasses["archerLine"]` has the Longbowman instead of the Crossbowman |
+| Castle 58 Fortified Bastions | Kreposts are missing |
+| Imperial 8 Rocketry | Rocket Carts and Lou Chuans get nothing, because the effect is rebuilt for Scorpions and unique units |
+| Imperial 53 Shigeto Yumi | unique units get +6 against unique units, everything else +2 |
 
 ## Open: copied techs lose effect commands
 
