@@ -1,0 +1,19 @@
+Aztecs: tree: Tech Heavy Warships (35) is in the tech tree, but the civ can't get it
+Aztecs: tree: Unit Carrack (2628) is in the tech tree, but the civ can't get it
+Aztecs: tree: Unit Fast Fire Ship (532) is in the tech tree, but the civ can't get it
+Bengalis: tree: Unit ERATHA (1740) is in the tech tree, but the civ can't get it
+Bengalis: tree: Unit RATHA (1738) is in the tech tree, but the civ can't get it
+Chinese: tree: Unit Fast Fire Ship (532) is in the tech tree, but the civ can't get it
+Huns: tree: Building House (70) is in the tech tree, but the civ can't get it
+Incas: tree: Tech Faith (45) is in the tech tree, but the civ can't get it
+Khitans: tree: Building Farm (50) is greyed out in the tech tree, but the civ has it
+Khitans: tree: Tech Heavy Warships (35) is in the tech tree, but the civ can't get it
+Khitans: tree: Tech Transhumance (1012) is in the tech tree, but the civ can't get it
+Khitans: tree: Unit Carrack (2628) is in the tech tree, but the civ can't get it
+Khitans: tree: Unit Fast Fire Ship (532) is in the tech tree, but the civ can't get it
+Malians: tree: Tech Heavy Warships (35) is in the tech tree, but the civ can't get it
+Malians: tree: Unit Carrack (2628) is in the tech tree, but the civ can't get it
+Malians: tree: Unit Fast Fire Ship (532) is in the tech tree, but the civ can't get it
+Persians: button: STBL4 (101), button 7: tech 265 Paladin (265) and tech 526 Savar (526)
+Romans: button: Barracks Age4 (12), button 6: tech 217 Two-Handed Swordsman (217) and tech 885 Legionary (885)
+Romans: tree: Unit Demolition Ship (527) is greyed out in the tech tree, but the civ has it

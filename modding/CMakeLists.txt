@@ -35,6 +35,13 @@ set_property(TARGET extract-dat-info PROPERTY CXX_STANDARD 17)
 target_link_libraries(extract-dat-info genieutils ${JSONCPP_LIBRARY})
 
 add_executable(
+    dump-civs
+    dump-civs.cpp
+)
+set_property(TARGET dump-civs PROPERTY CXX_STANDARD 17)
+target_link_libraries(dump-civs genieutils ${JSONCPP_LIBRARY})
+
+add_executable(
     generate-enums
     generate-enums.cpp
 )

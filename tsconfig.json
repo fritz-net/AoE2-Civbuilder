@@ -11,5 +11,5 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["process_mod/**/*.ts"]
+  "include": ["process_mod/**/*.ts", "mod_tests/**/*.ts"]
 }

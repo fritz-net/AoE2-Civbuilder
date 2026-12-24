@@ -1,0 +1,295 @@
+// Plays through the ages for all players, creates and trains everything they have, and writes what the game says to
+// an .xsdat file with the name of the scenario. makeScenario.ts puts the lists of IDs where the DATA line is, and
+// compareResult.ts reads the file.
+//
+// Every line of the file is one string: the kind of the line, then its values with | in between. A name is always last.
+// The comments are removed for the scenario, because its editor can't parse them in a script call.
+//
+// XS has no negative numbers in expressions, no "!" and no "+=", and an operation has the type of its first value.
+// Variables are declared at the top of the functions, because their scope isn't documented for blocks.
+
+/*DATA*/
+
+// 0 Dark, 1 Feudal, 2 Castle, 3 Imperial Age
+int age = 0;
+int step = 0;
+int ticks = 0;
+int idle = 0;
+
+// One entry per player and object in createIDs
+int createdUnits = 0;
+int createdObjects = 0;
+
+void put(string line = "") {
+	xsWriteString(line);
+}
+
+int ageTech(int index = 0) {
+	if (index == 1) return (101);
+	if (index == 2) return (102);
+	if (index == 3) return (103);
+	return (104);
+}
+
+int slot(int player = 1, int index = 0) {
+	return ((player - 1) * numCreate + index);
+}
+
+// The game crashes if a tech is researched twice, so always look at its state first
+int research(int player = 1, int tech = 0, bool force = false) {
+	int state = xsGetTechState(tech, player);
+	bool possible = state == cTechStateReady;
+	if (force && state == cTechStateNotReady) possible = true;
+	if (possible) {
+		if (xsResearchTechnology(tech, force, true, player)) return (1);
+	}
+	return (0);
+}
+
+int researchAll() {
+	int count = 0;
+	for (player = 1; <= numPlayers) {
+		for (i = 0; < numTechs) {
+			count = count + research(player, xsArrayGetInt(techIDs, i), false);
+		}
+		// These are normally researched when the building is finished
+		for (i = 0; < numBuildingTechs) {
+			if (xsIsObjectAvailable(xsArrayGetInt(buildingTechBuildings, i), player)) {
+				count = count + research(player, xsArrayGetInt(buildingTechs, i), true);
+			}
+		}
+	}
+	return (count);
+}
+
+string attributes(int player = 1, int object = 0) {
+	string line = "" + xsGetObjectAttribute(player, object, cHitpoints, 0);
+	line = line + "|" + xsGetObjectAttribute(player, object, cLineOfSight, 0);
+	line = line + "|" + xsGetObjectAttribute(player, object, cMovementSpeed, 0);
+	line = line + "|" + xsGetObjectAttribute(player, object, cAttack, 4);
+	line = line + "|" + xsGetObjectAttribute(player, object, cAttack, 3);
+	line = line + "|" + xsGetObjectAttribute(player, object, cArmor, 4);
+	line = line + "|" + xsGetObjectAttribute(player, object, cArmor, 3);
+	line = line + "|" + xsGetObjectAttribute(player, object, cAttackReloadTime, 0);
+	line = line + "|" + xsGetObjectAttribute(player, object, cMaxRange, 0);
+	line = line + "|" + xsGetObjectAttribute(player, object, cFoodCost, 0);
+	line = line + "|" + xsGetObjectAttribute(player, object, cWoodCost, 0);
+	line = line + "|" + xsGetObjectAttribute(player, object, cGoldCost, 0);
+	line = line + "|" + xsGetObjectAttribute(player, object, cStoneCost, 0);
+	return (line);
+}
+
+void writeAge() {
+	int object = 0;
+	int tech = 0;
+	int state = 0;
+	for (player = 1; <= numPlayers) {
+		for (i = 0; < numUnits) {
+			object = xsArrayGetInt(unitIDs, i);
+			if (xsIsObjectAvailable(object, player)) {
+				put("unit|" + player + "|" + age + "|" + object + "|" + attributes(player, object));
+				if (age == 3) put("unitName|" + player + "|" + object + "|" + xsGetObjectName(object, player, false));
+			}
+		}
+		for (i = 0; < numTechs) {
+			tech = xsArrayGetInt(techIDs, i);
+			state = xsGetTechState(tech, player);
+			put("tech|" + player + "|" + age + "|" + tech + "|" + state);
+			if (age == 3 && state == cTechStateDone) put("techName|" + player + "|" + tech + "|" + xsGetTechName(tech, player, false));
+		}
+	}
+}
+
+// Every player has 50x100 tiles: units, then buildings, then water with docks and ships
+vector place(int player = 1, int kind = 0, int index = 0) {
+	int left = ((player - 1) % 4) * 50;
+	int top = ((player - 1) / 4) * 100;
+	int x = left + 3 + (index % 15) * 3;
+	int y = top + 3 + (index / 15) * 3;
+	if (kind == 1) {
+		x = left + 5 + (index % 6) * 8;
+		y = top + 28 + ((index / 6) % 6) * 7;
+	}
+	if (kind == 2) {
+		x = left + 5 + (index % 8) * 6;
+		y = top + 75 + ((index / 8) % 5) * 5;
+	}
+	return (xsVectorSet(0.5 + x, 0.5 + y, 0.0));
+}
+
+void createAll(int player = 1) {
+	int object = 0;
+	int kind = 0;
+	int index = 0;
+	int unit = 0;
+	int createdAs = 0;
+	int land = 0;
+	int buildings = 0;
+	int water = 0;
+	for (i = 0; < numCreate) {
+		object = xsArrayGetInt(createIDs, i);
+		kind = xsArrayGetInt(createKinds, i);
+		if (xsIsObjectAvailable(object, player)) {
+			index = land;
+			if (kind == 1) index = buildings;
+			if (kind == 2) index = water;
+			unit = xsCreateUnit(object, player, place(player, kind, index), false, false, false);
+			if (kind == 0) land = land + 1;
+			if (kind == 1) buildings = buildings + 1;
+			if (kind == 2) water = water + 1;
+			xsArraySetInt(createdUnits, slot(player, i), unit);
+			createdAs = object;
+			if (unit >= 0) createdAs = xsGetUnitObjectId(unit);
+			xsArraySetInt(createdObjects, slot(player, i), createdAs);
+			put("created|" + player + "|" + object + "|" + unit + "|" + createdAs);
+		}
+	}
+}
+
+void checkCreated() {
+	int unit = 0;
+	int exists = 0;
+	for (player = 1; <= numPlayers) {
+		for (i = 0; < numCreate) {
+			unit = xsArrayGetInt(createdUnits, slot(player, i));
+			if (unit >= 0) {
+				exists = 0;
+				if (xsDoesUnitExist(unit)) exists = 1;
+				put("exists|" + player + "|" + xsArrayGetInt(createIDs, i) + "|" + exists);
+				// Make room for the trained units, but keep the buildings
+				if (exists == 1 && xsArrayGetInt(createIsBuilding, i) == 0) xsRemoveUnit(unit);
+			}
+		}
+	}
+}
+
+void prepareTraining() {
+	int object = 0;
+	for (player = 1; <= numPlayers) {
+		for (resource = 0; <= 3) {
+			xsSetPlayerAttribute(player, resource, 900000.0);
+		}
+		// Room for population and the limit of the game
+		xsSetPlayerAttribute(player, 4, 500.0);
+		xsSetPlayerAttribute(player, 32, 500.0);
+		for (i = 0; < numTrain) {
+			object = xsArrayGetInt(trainUnits, i);
+			if (xsIsObjectAvailable(object, player)) {
+				xsEffectAmount(cSetAttribute, object, cTrainTime, 1.0, player);
+			}
+		}
+	}
+}
+
+// The unit of a train entry has the ID that it had before its upgrades, but it is counted by its new one
+int countTrained(int player = 1, int index = 0) {
+	int object = xsArrayGetInt(createdObjects, slot(player, xsArrayGetInt(trainUnitIndexes, index)));
+	return (xsGetObjectCount(player, object));
+}
+
+void trainAll() {
+	int object = 0;
+	int building = 0;
+	int before = 0;
+	int queued = 0;
+	for (player = 1; <= numPlayers) {
+		for (i = 0; < numTrain) {
+			object = xsArrayGetInt(trainUnits, i);
+			building = xsArrayGetInt(createdUnits, slot(player, xsArrayGetInt(trainBuildingIndexes, i)));
+			if (building >= 0 && xsIsObjectAvailable(object, player)) {
+				before = countTrained(player, i);
+				queued = 0;
+				if (xsTrainObject(building, object, 1)) queued = 1;
+				put("queued|" + player + "|" + i + "|" + queued + "|" + before);
+			}
+		}
+	}
+}
+
+void countAll(int pass = 0) {
+	for (player = 1; <= numPlayers) {
+		for (i = 0; < numTrain) {
+			if (xsIsObjectAvailable(xsArrayGetInt(trainUnits, i), player)) {
+				put("count|" + player + "|" + i + "|" + pass + "|" + countTrained(player, i));
+			}
+		}
+	}
+}
+
+void next() {
+	step = step + 1;
+	ticks = 0;
+	idle = 0;
+}
+
+// Runs once per second. Closing the file every time keeps what is there if the game crashes.
+rule civbuilderUnitTest
+	active
+	minInterval 1
+	maxInterval 1
+{
+	int count = 0;
+	ticks = ticks + 1;
+	if (step == 0) {
+		fillData();
+		createdUnits = xsArrayCreateInt(numPlayers * numCreate, 0 - 1, "civbuilderUnits");
+		createdObjects = xsArrayCreateInt(numPlayers * numCreate, 0 - 1, "civbuilderObjects");
+		xsCreateFile(false);
+		put("test|" + testID());
+		for (player = 1; <= numPlayers) {
+			put("civ|" + player + "|" + xsGetPlayerCivilization(player) + "|" + xsGetPlayerCivName(player, true));
+		}
+		next();
+	} else {
+		xsCreateFile(true);
+		if (step == 1) {
+			if (age > 0 && ticks == 1) {
+				for (player = 1; <= numPlayers) {
+					count = count + research(player, ageTech(age), true);
+				}
+				put("ageUp|" + age + "|" + count);
+			} else {
+				count = researchAll();
+				put("researched|" + age + "|" + count);
+				idle = idle + 1;
+				if (count > 0) idle = 0;
+				// Researching a tech can make others ready a moment later
+				if (idle == 3 || ticks > 30) next();
+			}
+		} else if (step == 2) {
+			writeAge();
+			if (age < 3) {
+				age = age + 1;
+				step = 1;
+				ticks = 0;
+			} else {
+				xsSendChat("Civbuilder test: all techs done, creating units");
+				next();
+			}
+		} else if (step == 3) {
+			createAll(ticks);
+			if (ticks == numPlayers) next();
+		} else if (step == 4) {
+			if (ticks == 10) {
+				checkCreated();
+				prepareTraining();
+				next();
+			}
+		} else if (step == 5) {
+			if (ticks == 3) {
+				trainAll();
+				next();
+			}
+		} else if (step == 6) {
+			if (ticks == 30) countAll(1);
+			if (ticks == 50) {
+				countAll(2);
+				put("done");
+				xsSendChat("Civbuilder test: finished");
+				next();
+			}
+		}
+	}
+	xsCloseFile();
+	if (step == 7) xsDisableSelf();
+}
