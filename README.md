@@ -28,7 +28,7 @@ server.js handles any and all client requests to the server. For randomized civi
 5. Use information in the data.json file to give all civilizations the right unique unit icon in the civilization selection screen.
 6. Use information in the data.json file to create the right tech trees for each civilization in-game. Unfortunately DE is bugged at the moment and this file won't do anything unless you copy it and overwrite your own game files. Executes './mod_civTechTree.js'.
 7. Edit a vanilla game file according to specifications in the data.json file so as to create a data mod with all of the custom civilizations. Executes C++ files in './modding'.
-8. Zip up the mod directory, and clear it. The requested .zip file should remain in './modding/requested_mods' for later users to retrieve (or me to download and look at to debug certain issues). I regularly clear out the directory manually, but will eventually task a cronjob for this once I feel like I'm done adding updates.
+8. Zip up the mod directory, and clear it. The requested .zip file should remain in './modding/requested_mods' for later users to retrieve (or me to download and look at to debug certain issues). The server deletes finished mods after 24 hours, see `MOD_RETENTION_HOURS` in [README.docker.md](README.docker.md#data-persistence-and-volumes).
 
 For pre-constructed civilizations to be combined into a mod, the steps are the same except for 2. and 3. which use requested information rather than random generation.
 

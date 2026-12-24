@@ -95,7 +95,7 @@ The server runs as user `node` (uid 1000), not as root. If the directory or volu
 sudo chown -R 1000:1000 modding/requested_mods
 ```
 
-Created mods are not deleted automatically, `modding/requested_mods` grows by at least 13 MB per mod. Drafts are stored in `/tmp/civbuilder` in the container.
+Finished mods are deleted after 24 hours, because they are only needed for the download. Set `MOD_RETENTION_HOURS` to another number of hours, or to `0` to keep them forever. Each mod needs at least 13 MB. Drafts are not deleted, they are stored in `/tmp/civbuilder` in the container.
 
 ---
 

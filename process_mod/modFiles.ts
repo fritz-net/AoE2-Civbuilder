@@ -177,3 +177,31 @@ export async function zipModFolder(id: string, withUi: boolean, zipName: string 
 	await writeZip(path.join(modsDir, `${safeName}.zip`), root, [`${id}-data.zip`, ...(withUi ? [`${id}-ui.zip`] : []), "thumbnail.jpg", ...jsonFiles]);
 	await fs.rm(root, { recursive: true });
 }
+
+// Names from modFilename.js. Other files in the folder are never deleted.
+const finishedMod = /^\d{4}-\d\d-\d\dT\d\d-\d\d-\d\dZ_[0-9a-f]{4}_v[\w.-]+\.zip$/;
+
+/** Deletes finished mods that are older than the given time. Running downloads can still finish. */
+export async function deleteOldMods(maxAgeHours: number, dir: string = modsDir): Promise<string[]> {
+	const deleted: string[] = [];
+	for (const name of (await fs.readdir(dir)).filter((file) => finishedMod.test(file))) {
+		const file = path.join(dir, name);
+		try {
+			if (Date.now() - (await fs.stat(file)).mtimeMs <= maxAgeHours * 3_600_000) continue;
+			await fs.rm(file);
+			deleted.push(name);
+		} catch (error) {
+			console.error(`Could not delete old mod ${name}:`, error);
+		}
+	}
+	return deleted;
+}
+
+/** Hours to keep finished mods, 0 keeps them forever. Also used for unreadable values, to not delete too much. */
+export function parseRetentionHours(value: string | undefined): number {
+	if (!value?.trim()) return 24;
+	const hours = Number(value);
+	if (hours >= 0 && Number.isFinite(hours)) return hours;
+	console.error(`MOD_RETENTION_HOURS must be a number of hours, not "${value}". Mods are not deleted.`);
+	return 0;
+}
