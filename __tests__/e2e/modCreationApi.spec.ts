@@ -67,7 +67,7 @@ test.describe('Mod Creation API - Pure API E2E Tests', () => {
     test.setTimeout(90000); // API mod creation can take time
     
     const projectRoot = path.join(__dirname, '../..');
-    const extractDir = path.join(projectRoot, 'test-downloads', `extract-api-single-${Date.now()}`);
+    const extractDir = path.join(projectRoot, 'test-downloads', 'api-single', `extract-api-single-${Date.now()}`);
     
     try {
       // Load Britons as test civilization
@@ -93,7 +93,7 @@ test.describe('Mod Creation API - Pure API E2E Tests', () => {
       expect(zipBuffer.length).toBeGreaterThan(0);
       
       // Save zip to temp location
-      const downloadsDir = path.join(projectRoot, 'test-downloads');
+      const downloadsDir = path.join(projectRoot, 'test-downloads', 'api-single');
       fs.mkdirSync(downloadsDir, { recursive: true });
       
       const zipPath = path.join(downloadsDir, 'api-test-single.zip');
@@ -140,7 +140,7 @@ test.describe('Mod Creation API - Pure API E2E Tests', () => {
     } finally {
       // Cleanup
       try {
-        const downloadsDir = path.join(projectRoot, 'test-downloads');
+        const downloadsDir = path.join(projectRoot, 'test-downloads', 'api-single');
         if (fs.existsSync(downloadsDir)) {
           fs.rmSync(downloadsDir, { recursive: true, force: true });
         }
@@ -154,7 +154,7 @@ test.describe('Mod Creation API - Pure API E2E Tests', () => {
     test.setTimeout(90000);
     
     const projectRoot = path.join(__dirname, '../..');
-    const extractDir = path.join(projectRoot, 'test-downloads', `extract-api-multi-${Date.now()}`);
+    const extractDir = path.join(projectRoot, 'test-downloads', 'api-multi', `extract-api-multi-${Date.now()}`);
     
     try {
       // Load multiple civs for combining
@@ -180,7 +180,7 @@ test.describe('Mod Creation API - Pure API E2E Tests', () => {
       const zipBuffer = await response.body();
       expect(zipBuffer.length).toBeGreaterThan(0);
       
-      const downloadsDir = path.join(projectRoot, 'test-downloads');
+      const downloadsDir = path.join(projectRoot, 'test-downloads', 'api-multi');
       fs.mkdirSync(downloadsDir, { recursive: true });
       
       const zipPath = path.join(downloadsDir, 'api-test-multi.zip');
@@ -221,7 +221,7 @@ test.describe('Mod Creation API - Pure API E2E Tests', () => {
     } finally {
       // Cleanup
       try {
-        const downloadsDir = path.join(projectRoot, 'test-downloads');
+        const downloadsDir = path.join(projectRoot, 'test-downloads', 'api-multi');
         if (fs.existsSync(downloadsDir)) {
           fs.rmSync(downloadsDir, { recursive: true, force: true });
         }
