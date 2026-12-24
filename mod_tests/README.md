@@ -55,6 +55,11 @@ If units are still killed by others, the comparison says so.
 
 Not covered: units of the Town Center, walls and gates, techs that are a setting (like the wood share of the Market), Spies, effects of bonuses on gathering or research time.
 
-CI only plays the script in a simulated game (`__tests__/helpers/fakeGame.js`). In the real game, the first version read units,
-names and values correctly in all ages. Training only worked for the human player there, because computer players lose what waits
-in a queue. **The version that trains one unit per building at a time hasn't run there yet.**
+CI only plays the script in a simulated game (`__tests__/helpers/fakeGame.js`). In the real game it was used for seven civs.
+All ages, techs, stats and names came out as expected there. What to know about its answers:
+
+- **"was trained, but never appeared" is only certain for the first civ of a scenario**, which is the human player. The others are
+  computer players, and they lost units that waited in a queue. Training one unit per building at a time fixed that for all but one unit, the Bolas Rider
+  of the Mapuche, for an unknown reason. It can be trained by hand. Check such a unit by hand, or make a mod with its civ first.
+- The game calls the Knight unavailable after Cavalier if the civ has no Feudal Knights. The button still works, so this isn't reported.
+  Knights and Cavaliers of such a civ are therefore not created or trained in the Imperial Age.

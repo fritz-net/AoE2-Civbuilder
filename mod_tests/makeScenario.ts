@@ -129,7 +129,7 @@ export function makeTest({ dump }: Mod, civs: ModCiv[], file: string, template: 
 				civ: id,
 				name,
 				ages: ages.map((age) => ({
-					units: Object.fromEntries(units.filter((unit) => age.available.has(unit)).map((unit) => [unit, getAttributes(age.units.get(unit)!)])),
+					units: Object.fromEntries(units.filter((unit) => age.available.has(unit) && !age.isHiddenFromScripts(unit)).map((unit) => [unit, getAttributes(age.units.get(unit)!)])),
 					techs: [...age.researched].filter((tech) => listed.has(tech)),
 				})),
 			})),

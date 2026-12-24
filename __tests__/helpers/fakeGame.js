@@ -103,7 +103,7 @@ function playScenario(script, dump, civIDs, faults = {}) {
       autoResearch(civ);
       return true;
     },
-    xsIsObjectAvailable: (object, player) => civs[player - 1].available.has(object) && !faults.hidden?.includes(object),
+    xsIsObjectAvailable: (object, player) => civs[player - 1].available.has(object) && !civs[player - 1].isHiddenFromScripts(object) && !faults.hidden?.includes(object),
     xsGetObjectAttribute: (player, object, id, type) => {
       const unit = master(player, object);
       const value = id in cost ? (unit.costs.find(({ resource, paid }) => paid && resource === cost[id])?.amount ?? 0) : attribute[id](unit, type);
@@ -131,7 +131,8 @@ function playScenario(script, dump, civIDs, faults = {}) {
     xsTrainObject: (building, object, count) => {
       const { player, type } = units[building];
       if (type !== BUILDING_TYPE) throw new Error(`Unit ${building} is not a building`);
-      if (!civs[player - 1].available.has(object)) return false;
+      // The real game returns true here too
+      if (!civs[player - 1].available.has(object)) return true;
       // Computer players lost what had to wait in the queue
       const isWaiting = queue.some((entry) => entry.building === building && entry.time > time);
       if (player === 1 || !isWaiting) queue.push({ player, building, id: master(player, object).id, time: time + count });

@@ -189,6 +189,14 @@ export class Civ {
 		return [...(this.upgradedFrom.get(id) ?? [])].some((from) => this.hasUnit(from, seen));
 	}
 
+	/**
+	 * The scripts of the game don't call a unit available any more after another one, that the civ doesn't have, was upgraded to it.
+	 * Its button still works. This happens to the Knight, because the mod upgrades the Feudal Knight to it together with Cavalier.
+	 */
+	isHiddenFromScripts(id: number): boolean {
+		return [...(this.upgradedFrom.get(id) ?? [])].some((from) => !this.available.has(from));
+	}
+
 	/** If the requirements of a tech are met */
 	isReady(id: number): boolean {
 		const tech = this.dump.techs[id];

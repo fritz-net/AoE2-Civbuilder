@@ -259,7 +259,7 @@ int countTrained(int player = 1, int index = 0) {
 }
 
 // One unit per building at a time, because computer players lose what waits in a queue.
-// It is also tried for units that are not available, in case the game says that wrongly.
+// It is also tried for units that are not available.
 void trainRound(int turn = 0) {
 	int object = 0;
 	int building = 0;
