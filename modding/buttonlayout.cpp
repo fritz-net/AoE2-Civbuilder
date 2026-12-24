@@ -56,6 +56,11 @@ int firstPageButton(int buttonID) {
     return buttonID > 20 ? buttonID - 20 : buttonID;
 }
 
+// Most techs enable a unit with 1. Flemish Revolution and the Flaming Camel do it with -1 and nothing in C
+bool enablesUnit(const EffectCommand &ec) {
+    return ec.B == 1 || (ec.B == -1 && ec.C == -1);
+}
+
 bool isFullTechTreeOnly(const Tech &tech) {
     // The game rearranges units with these if a civ has certain pairs of units
     return tech.Name.find("[FTT]") != string::npos;
@@ -181,7 +186,7 @@ void ButtonLayout::findAvailable() {
 
     auto applyCommands = [&](const vector<EffectCommand> &ecs) {
         for (const EffectCommand &ec : ecs) {
-            if (ec.Type == EC_ENABLE_UNIT && ec.B == 1) {
+            if (ec.Type == EC_ENABLE_UNIT && enablesUnit(ec)) {
                 this->units.insert(ec.A);
             } else if (ec.Type == EC_UPGRADE_UNIT) {
                 this->upgrades[ec.A].insert(ec.B);
@@ -672,7 +677,7 @@ void ButtonLayout::hideUnits(const set<int> &unitIDs) {
             continue;
         }
         for (const EffectCommand &ec : this->commands(this->df->Techs[techID].EffectID)) {
-            if (ec.Type == EC_ENABLE_UNIT && ec.B == 1) {
+            if (ec.Type == EC_ENABLE_UNIT && enablesUnit(ec)) {
                 needed.insert(ec.A);
             }
         }
@@ -686,7 +691,7 @@ void ButtonLayout::hideUnits(const set<int> &unitIDs) {
             if (ec.Type % 10 == EC_UPGRADE_UNIT) {
                 links[ec.A].insert(ec.B);
                 links[ec.B].insert(ec.A);
-            } else if (ec.Type > 10 && ec.Type % 10 == EC_ENABLE_UNIT && ec.B == 1) {
+            } else if (ec.Type > 10 && ec.Type % 10 == EC_ENABLE_UNIT && enablesUnit(ec)) {
                 // An ally can bring this unit
                 needed.insert(ec.A);
             }
