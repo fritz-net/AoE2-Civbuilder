@@ -114,6 +114,8 @@
       </span>
     </div>
     
+    <p v-if="emptyHint && selectedCount === 0" class="empty-hint">{{ emptyHint }}</p>
+    
     <!-- Card Grid -->
     <div class="cards-container">
       <!-- Selected cards section -->
@@ -334,6 +336,7 @@ import {
 const props = withDefaults(defineProps<{
   title: string
   subtitle?: string
+  emptyHint?: string // Shown while nothing is selected
   bonusType: BonusType
   bonuses: BonusCard[]
   modelValue: (number | [number, number])[]
@@ -940,6 +943,13 @@ function getAttackIcon(stats: UnitStats): string {
   font-size: 0.95rem;
   margin-bottom: 0.75rem;
   font-weight: bold;
+}
+
+.empty-hint {
+  text-align: center;
+  color: hsl(52, 100%, 50%);
+  font-size: 0.95rem;
+  margin-bottom: 0.75rem;
 }
 
 .cards-container {

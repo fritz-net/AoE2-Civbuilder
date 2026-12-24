@@ -104,6 +104,7 @@
         bonus-type="uu"
         :bonuses="uniqueUnits"
         v-model="selectedUniqueUnit"
+        :empty-hint="emptyHint('uu')"
         mode="single"
         :max-unique-selections="bonusMaxSelections.uu.maxUniqueSelections"
         :max-total-selections="bonusMaxSelections.uu.maxTotalSelections"
@@ -133,6 +134,7 @@
         bonus-type="castle"
         :bonuses="castleTechs"
         v-model="selectedCastleTech"
+        :empty-hint="emptyHint('castle')"
         mode="single"
         :max-unique-selections="bonusMaxSelections.castle.maxUniqueSelections"
         :max-total-selections="bonusMaxSelections.castle.maxTotalSelections"
@@ -149,6 +151,7 @@
         bonus-type="imp"
         :bonuses="impTechs"
         v-model="selectedImpTech"
+        :empty-hint="emptyHint('imp')"
         mode="single"
         :max-unique-selections="bonusMaxSelections.imp.maxUniqueSelections"
         :max-total-selections="bonusMaxSelections.imp.maxTotalSelections"
@@ -165,6 +168,7 @@
         bonus-type="team"
         :bonuses="teamBonuses"
         v-model="selectedTeamBonus"
+        :empty-hint="emptyHint('team')"
         mode="single"
         :max-unique-selections="bonusMaxSelections.team.maxUniqueSelections"
         :max-total-selections="bonusMaxSelections.team.maxTotalSelections"
@@ -236,19 +240,19 @@
           </div>
           <div class="review-item">
             <span class="review-label">Unique Unit:</span>
-            <span class="review-value">{{ selectedUniqueUnit.length > 0 ? getUniqueUnitName() : 'Not set' }}</span>
+            <span class="review-value">{{ isCustomUUMode || selectedUniqueUnit.length > 0 ? getUniqueUnitName() : notPicked('uu') }}</span>
           </div>
           <div class="review-item">
             <span class="review-label">Castle Tech:</span>
-            <span class="review-value">{{ selectedCastleTech.length > 0 ? 'Selected' : 'Not set' }}</span>
+            <span class="review-value">{{ selectedCastleTech.length > 0 ? 'Selected' : notPicked('castle') }}</span>
           </div>
           <div class="review-item">
             <span class="review-label">Imperial Tech:</span>
-            <span class="review-value">{{ selectedImpTech.length > 0 ? 'Selected' : 'Not set' }}</span>
+            <span class="review-value">{{ selectedImpTech.length > 0 ? 'Selected' : notPicked('imp') }}</span>
           </div>
           <div class="review-item">
             <span class="review-label">Team Bonus:</span>
-            <span class="review-value">{{ selectedTeamBonus.length > 0 ? 'Selected' : 'Not set' }}</span>
+            <span class="review-value">{{ selectedTeamBonus.length > 0 ? 'Selected' : notPicked('team') }}</span>
           </div>
           <div class="review-item">
             <span class="review-label">Tech Tree Points:</span>
@@ -324,7 +328,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { createDefaultCiv, architectures, languages, wonders, type CivConfig } from '~/composables/useCivData'
-import { getBonusCards, getBonusImageUrl, maxSelections as bonusMaxSelections } from '~/composables/useBonusData'
+import { getBonusCards, getBonusImageUrl, maxSelections as bonusMaxSelections, type BonusType } from '~/composables/useBonusData'
 import { PASTURES_BONUS_ID } from '~/composables/useCivConstants'
 import { BONUS_INDEX } from '~/../../shared/bonusConstants'
 import { isCustomUnit, upgradeCustomUnit, useCustomUU, type CustomUUData } from '~/composables/useCustomUU'
@@ -410,6 +414,19 @@ const uniqueUnits = computed(() => getBonusCards('uu'))
 const castleTechs = computed(() => getBonusCards('castle'))
 const impTechs = computed(() => getBonusCards('imp'))
 const teamBonuses = computed(() => getBonusCards('team'))
+
+/** The card that createModData() in process_mod/modData.js uses if nothing is picked */
+function getDefaultCardName(type: BonusType): string {
+  return getBonusCards(type).find(card => card.id === 0)?.name ?? ''
+}
+
+function emptyHint(type: BonusType): string {
+  return `Nothing picked. Your civilization will get: ${getDefaultCardName(type)}`
+}
+
+function notPicked(type: BonusType): string {
+  return `Not picked, will be: ${getDefaultCardName(type)}`
+}
 
 const selectedCivBonuses = ref<(number | [number, number])[]>([])
 const selectedUniqueUnit = ref<(number | [number, number])[]>([])
