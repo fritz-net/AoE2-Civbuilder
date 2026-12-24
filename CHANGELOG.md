@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.15.0](https://github.com/fritz-net/AoE2-Civbuilder/compare/v1.14.0...v1.15.0) (2026-12-24)
+
+
+### Features
+
+* **builder:** add a step to choose the buttons of units and techs ([#374](https://github.com/fritz-net/AoE2-Civbuilder/issues/374)) ([78bda60](https://github.com/fritz-net/AoE2-Civbuilder/commit/78bda6068a38cfd2847269a2bb6abdee9fc73652))
+* disable custom UU in /v2/build and /v2/draft via environment variable flags ([#303](https://github.com/fritz-net/AoE2-Civbuilder/issues/303)) ([ca41cc9](https://github.com/fritz-net/AoE2-Civbuilder/commit/ca41cc981a97a1a686aacb218ed93b5dfaa2d974))
+* **modding:** give every unit and tech its own button ([#372](https://github.com/fritz-net/AoE2-Civbuilder/issues/372)) ([594a4bd](https://github.com/fritz-net/AoE2-Civbuilder/commit/594a4bd64ffa025f33f1b00d95492f754d348ab1))
+* run on Windows without Docker ([#365](https://github.com/fritz-net/AoE2-Civbuilder/issues/365)) ([c622eb5](https://github.com/fritz-net/AoE2-Civbuilder/commit/c622eb55e720373c0a2dd27f7404339f0d1b6319))
+* **techtree:** bring back the Imperial Paladin and its extra row ([#371](https://github.com/fritz-net/AoE2-Civbuilder/issues/371)) ([a56484c](https://github.com/fritz-net/AoE2-Civbuilder/commit/a56484cb4681793a2fdc70e3f13b486c2eb589ff))
+* update genieutils submodule and move to DAT 8.9 ([#364](https://github.com/fritz-net/AoE2-Civbuilder/issues/364)) ([0036350](https://github.com/fritz-net/AoE2-Civbuilder/commit/0036350a7184dc6cf15d932f64e21148ff98a439))
+
+
+### Bug Fixes
+
+* castle choice and custom unique units in the v2 builder ([#369](https://github.com/fritz-net/AoE2-Civbuilder/issues/369)) ([f33b923](https://github.com/fritz-net/AoE2-Civbuilder/commit/f33b923f0d33a6939e5fcd74aa23f83d1ee877ff))
+* **docker:** move from Node.js 24 to 26 ([#377](https://github.com/fritz-net/AoE2-Civbuilder/issues/377)) ([c3b4142](https://github.com/fritz-net/AoE2-Civbuilder/commit/c3b414276a783a33df6ddeba914b152097b652c9))
+* **modding:** correct bonuses that point at wrong techs on DAT 8.9 ([#367](https://github.com/fritz-net/AoE2-Civbuilder/issues/367)) ([d34916e](https://github.com/fritz-net/AoE2-Civbuilder/commit/d34916e0c2c076e03437bc2dbe1ba6034b32e463))
+* **modding:** create the mod with "Mangonels can cut trees" ([#373](https://github.com/fritz-net/AoE2-Civbuilder/issues/373)) ([2373bbb](https://github.com/fritz-net/AoE2-Civbuilder/commit/2373bbb0c7898e0e2317833d262832971cc5dc2d))
+* **modding:** hide the regional units of the replaced civ ([#376](https://github.com/fritz-net/AoE2-Civbuilder/issues/376)) ([7ab9877](https://github.com/fritz-net/AoE2-Civbuilder/commit/7ab987724857e3894cf385154da94b944e501f99))
+* reorder castles array to match game release order ([#316](https://github.com/fritz-net/AoE2-Civbuilder/issues/316)) ([229798b](https://github.com/fritz-net/AoE2-Civbuilder/commit/229798bed1773270792e1ef41f9c20030b947ecc))
+* **server:** validate request data and update the Docker image ([#370](https://github.com/fritz-net/AoE2-Civbuilder/issues/370)) ([3ada72f](https://github.com/fritz-net/AoE2-Civbuilder/commit/3ada72f3213112643b1354994193c92ad1cc36f1))
+* set Discord and Donate buttons to matching width in UI v2 ([#315](https://github.com/fritz-net/AoE2-Civbuilder/issues/315)) ([3a05da8](https://github.com/fritz-net/AoE2-Civbuilder/commit/3a05da85e6cd07337fc8951a154f4d2de57bbdd3))
+* **techtree:** use the IDs from the dat and skip the Chronicles civs ([#366](https://github.com/fritz-net/AoE2-Civbuilder/issues/366)) ([137b077](https://github.com/fritz-net/AoE2-Civbuilder/commit/137b0775890007e5476e9650797dadddfe2ffff2))
+* **windows:** listen only on the own PC by default ([#375](https://github.com/fritz-net/AoE2-Civbuilder/issues/375)) ([a00f6f9](https://github.com/fritz-net/AoE2-Civbuilder/commit/a00f6f90967d849809381a3aee686bc06b780aae))
+
 ## [1.14.0](https://github.com/fritz-net/AoE2-Civbuilder/compare/v1.13.0...v1.14.0) (2026-02-18)
 
 
