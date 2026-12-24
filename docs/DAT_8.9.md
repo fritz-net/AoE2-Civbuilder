@@ -66,3 +66,12 @@ Units, techs and bonuses of Muisca, Mapuche, Tupi, Saxons, Varangians and Danes.
 
 - Civ bonus 400 turns on tech 773, which lets the Burgundians train the Flemish Militia at the Barracks from the Feudal Age. The mod builder retires that tech like the other civ bonus techs, so the preset has the card. Techs 774 and 797 make the unit stronger in the Castle and Imperial Age and belong to every civ.
 - Flemish Revolution enables the unit with -1 instead of 1. `modding/buttonlayout.cpp` counts both, otherwise a civ with only that tech loses the unit's place in the Barracks.
+
+## Bonuses of the game's civs that mods had lost
+
+Found by comparing every civ in the DAT with its preset in a finished mod.
+
+- Civ bonuses 401 and 402 are the tech discounts of the Turks and Poles. In the game they are part of the tech tree effect, which the mod builder replaces. 402 also covers the Hussar, because other civs don't have the Winged Hussar.
+- The Georgian preset has card 316 (Fortified Church). That card doesn't give the Warrior Priest, card 193 does.
+- These cards now give more than before, also to civs that were saved earlier: 67 (ships also +15/20% HP in the Castle and Imperial Age), 136 (Fishing Lines without wood; Fishing Lines, Caravan and Guilds faster), 342 (Careening and Dry Dock free instead of -75%), 345 (Villagers also for Wheelbarrow, Hand Cart, Fishing Lines, Gillnets, Caravan and Guilds) and Paper Money (more gold with each wood upgrade).
+- Some cards still have other numbers than the game: 32, 57, 105, 123, 128, 305 and 359.
