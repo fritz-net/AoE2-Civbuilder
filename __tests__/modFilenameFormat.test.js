@@ -9,6 +9,7 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { createModFolder, zipModFolder } = require('../process_mod/modFiles.ts');
 
 describe('Mod Filename Format E2E', () => {
   const projectRoot = path.join(__dirname, '..');
@@ -49,12 +50,9 @@ describe('Mod Filename Format E2E', () => {
     }
   });
 
-  test('should create mod folder structure for testing', () => {
-    // Create mod folder structure using the script
-    execSync(`bash ./process_mod/createModFolder.sh ./modding/requested_mods ${testId} ${projectRoot} 1`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+  test('should create mod folder structure for testing', async () => {
+    // Create mod folder structure
+    await createModFolder(testId, true);
 
     // Verify folder was created
     const modDirPath = path.join(modsDir, testId);
@@ -69,21 +67,15 @@ describe('Mod Filename Format E2E', () => {
     expect(fs.existsSync(path.join(modDirPath, `${testId}-ui`, 'thumbnail.jpg'))).toBe(true);
   });
 
-  test('should create zip with new filename format when custom filename provided', () => {
+  test('should create zip with new filename format when custom filename provided', async () => {
     // Create mod folder structure
-    execSync(`bash ./process_mod/createModFolder.sh ./modding/requested_mods ${testId} ${projectRoot} 1`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    await createModFolder(testId, true);
 
     // Generate a custom filename (simulating what server.js does)
     const customFilename = `2025-12-02T10-20-30Z_a1b2_v1.6.2`;
     
-    // Run zipModFolder.sh with custom filename
-    execSync(`bash ./process_mod/zipModFolder.sh ${testId} 1 ${customFilename}`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    // Zip the mod with custom filename
+    await zipModFolder(testId, true, customFilename);
 
     // Verify zip file was created with custom name
     const zipPath = path.join(modsDir, `${customFilename}.zip`);
@@ -99,18 +91,12 @@ describe('Mod Filename Format E2E', () => {
     }
   });
 
-  test('should create zip with default filename when no custom filename provided', () => {
+  test('should create zip with default filename when no custom filename provided', async () => {
     // Create mod folder structure
-    execSync(`bash ./process_mod/createModFolder.sh ./modding/requested_mods ${testId} ${projectRoot} 1`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    await createModFolder(testId, true);
 
-    // Run zipModFolder.sh without custom filename (backward compatibility)
-    execSync(`bash ./process_mod/zipModFolder.sh ${testId} 1`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    // Zip the mod without custom filename (backward compatibility)
+    await zipModFolder(testId, true);
 
     // Verify zip file was created with default testId name
     const zipPath = path.join(modsDir, `${testId}.zip`);
@@ -122,20 +108,14 @@ describe('Mod Filename Format E2E', () => {
     }
   });
 
-  test('zipModFolder.sh should maintain backward compatibility', () => {
+  test('zipModFolder should use the mod id as filename by default', async () => {
     // This test ensures that existing code that doesn't provide a custom filename still works
     
     // Create mod folder structure
-    execSync(`bash ./process_mod/createModFolder.sh ./modding/requested_mods ${testId} ${projectRoot} 0`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    await createModFolder(testId, false);
 
-    // Run zipModFolder.sh with only 2 arguments (old way)
-    execSync(`bash ./process_mod/zipModFolder.sh ${testId} 0`, {
-      cwd: projectRoot,
-      stdio: 'pipe'
-    });
+    // Zip the mod with only 2 arguments (old way)
+    await zipModFolder(testId, false);
 
     // Should create zip with testId as filename
     const zipPath = path.join(modsDir, `${testId}.zip`);

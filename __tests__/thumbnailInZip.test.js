@@ -1,6 +1,7 @@
 const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { createModFolder, zipModFolder } = require('../process_mod/modFiles.ts');
 
 describe('Thumbnail in Mod Zip', () => {
   const testId = 'test-thumbnail-' + Date.now();
@@ -31,30 +32,16 @@ describe('Thumbnail in Mod Zip', () => {
     }
   });
 
-  test('should check if zip command is available', () => {
-    expect(() => {
-      execSync('which zip', { stdio: 'pipe' });
-    }).not.toThrow();
-  });
-
-  test('should include thumbnail.jpg in mod zip after running createModFolder and zipModFolder scripts', () => {
+  test('should include thumbnail.jpg in mod zip after running createModFolder and zipModFolder', async () => {
     // Create mod folder structure (without UI mod for simplicity)
-    // Note: appDir is derived from __dirname and is not user-controlled
-    // The createModFolder.sh script is part of our codebase and safe to execute
-    execSync(`bash ./process_mod/createModFolder.sh ./modding/requested_mods ${testId} ${appDir} 0`, {
-      cwd: appDir,
-      stdio: 'pipe'
-    });
+    await createModFolder(testId, false);
 
     // Verify thumbnail was copied to the data folder
     const dataFolderThumbnail = path.join(modsDir, testId, `${testId}-data`, 'thumbnail.jpg');
     expect(fs.existsSync(dataFolderThumbnail)).toBe(true);
 
     // Create the zip file
-    execSync(`bash ./process_mod/zipModFolder.sh ${testId} 0`, {
-      cwd: appDir,
-      stdio: 'pipe'
-    });
+    await zipModFolder(testId, false);
 
     // Check that the zip file was created
     const zipPath = path.join(modsDir, `${testId}.zip`);
@@ -73,17 +60,12 @@ describe('Thumbnail in Mod Zip', () => {
     expect(zipContents).toContain(`${testId}-data.zip`);
   });
 
-  test('should include thumbnail.jpg in mod zip with UI mod', () => {
+  test('should include thumbnail.jpg in mod zip with UI mod', async () => {
     const testIdUI = testId + '-ui';
     
     try {
       // Create mod folder structure (with UI mod)
-      // Note: appDir is derived from __dirname and is not user-controlled
-      // The createModFolder.sh script is part of our codebase and safe to execute
-      execSync(`bash ./process_mod/createModFolder.sh ./modding/requested_mods ${testIdUI} ${appDir} 1`, {
-        cwd: appDir,
-        stdio: 'pipe'
-      });
+      await createModFolder(testIdUI, true);
 
       // Verify thumbnail was copied to both data and UI folders
       const dataFolderThumbnail = path.join(modsDir, testIdUI, `${testIdUI}-data`, 'thumbnail.jpg');
@@ -92,10 +74,7 @@ describe('Thumbnail in Mod Zip', () => {
       expect(fs.existsSync(uiFolderThumbnail)).toBe(true);
 
       // Create the zip file
-      execSync(`bash ./process_mod/zipModFolder.sh ${testIdUI} 1`, {
-        cwd: appDir,
-        stdio: 'pipe'
-      });
+      await zipModFolder(testIdUI, true);
 
       // Check that the zip file was created
       const zipPath = path.join(modsDir, `${testIdUI}.zip`);

@@ -55,6 +55,24 @@ jobs:
             echo "push=false" >> $GITHUB_OUTPUT
           fi
 
+      - name: Build image for the test
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.build-cpp
+          platforms: linux/amd64
+          load: true
+          tags: civbuilder:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Start the image and create mods
+        run: |
+          docker run -d --name civbuilder -e CIVBUILDER_HOSTNAME=http://localhost:4000/civbuilder civbuilder:test
+          docker cp windows/smoke-test.mjs civbuilder:/tmp/
+          docker exec civbuilder node /tmp/smoke-test.mjs /app /tmp/mods || { docker logs --tail 100 civbuilder; exit 1; }
+          docker rm -f civbuilder
+
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:

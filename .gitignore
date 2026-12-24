@@ -4,6 +4,7 @@
 modding/oldgenieutils
 node_modules
 modding/build
+modding/build-windows
 modding/vcpkg
 modding/requested_mods/*
 !modding/requested_mods/README.md
