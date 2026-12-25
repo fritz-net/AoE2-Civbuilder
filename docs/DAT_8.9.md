@@ -53,3 +53,27 @@ Units, techs and bonuses of Muisca, Mapuche, Tupi, Saxons, Varangians and Danes.
 - The Folwark collects resource 237. The mod sets it to 10% of resource 288, the food of a Pasture, for civs with Folwark and Pastures. The engine counts Pastures as fields, tested in the game.
 - The Hulk line and the new Dock techs of the naval rework have no switches on the website, so every civ gets them.
 - The six civs use the nearest existing voices.
+
+## Chronicles cards
+
+13 cards have effects of the Chronicles civs: civ bonuses 395 to 399, castle tech 68, imperial techs 65 to 67 and team bonuses 86 to 89. The effects are written out in `modding/civbuilder.cpp`, because the Chronicles civs and their techs must stay as they are.
+
+- Sparabaras covers all unique units instead of the Immortals, and Shipyard technologies became Dock technologies.
+- Sagaris adds an attack of class 31. Every unit has an armor of 0 against it, so it ignores armor. Most buildings have that too.
+- Vedic Teachings counts the same 12 University techs as the original.
+- The team bonuses for research speed multiply the time, like the civ bonus of the Achaemenids. The original team bonuses subtract seconds, which could go below 0 together with other bonuses.
+- Bonus 399 is effect function 1002 of the game (resource 33), so the healing itself is not in the DAT.
+- Bonus 398 gives each miner 0.25 food per second while mining, +15% for each Stone Mining tech. In the game that was 53 food next to 100 stone with both techs. Faster miners don't make more food.
+
+## Flemish Militia
+
+- Civ bonus 400 turns on tech 773, which lets the Burgundians train the Flemish Militia at the Barracks from the Feudal Age. The mod builder retires that tech like the other civ bonus techs, so the preset has the card. Techs 774 and 797 make the unit stronger in the Castle and Imperial Age and belong to every civ.
+- Flemish Revolution enables the unit with -1 instead of 1. `modding/buttonlayout.cpp` counts both, otherwise a civ with only that tech loses the unit's place in the Barracks.
+
+## Bonuses of the game's civs that mods had lost
+
+Found by comparing every civ in the DAT with its preset in a finished mod.
+
+- Civ bonuses 401 and 402 are the tech discounts of the Turks and Poles. In the game they are part of the tech tree effect, which the mod builder replaces. 402 also covers the Hussar, because other civs don't have the Winged Hussar.
+- The Georgian preset has card 316 (Fortified Church). That card doesn't give the Warrior Priest, card 193 does.
+- These cards now give more than before, also to civs that were saved earlier: 67 (ships also +15/20% HP in the Castle and Imperial Age), 136 (Fishing Lines without wood; Fishing Lines, Caravan and Guilds faster), 342 (Careening and Dry Dock free instead of -75%), 345 (Villagers also for Wheelbarrow, Hand Cart, Fishing Lines, Gillnets, Caravan and Guilds) and Paper Money (more gold with each wood upgrade).

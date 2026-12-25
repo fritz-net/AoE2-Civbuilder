@@ -147,6 +147,7 @@ const testBonusesGrouped = [
       { id: 348, name: 'Can recruit Xianbei Raiders' },
       { id: 355, name: 'Can recruit Grenadiers' },
       { id: 142, name: 'Can recruit Missionaries' },
+      { id: 400, name: 'Can recruit Flemish Militia' },
     ]
   },
   {

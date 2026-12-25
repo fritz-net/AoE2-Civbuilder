@@ -64,6 +64,17 @@ test.describe('TechTree Bonus-Granted Units', () => {
     await expect(page.getByText('Points Spent: 0')).toBeVisible();
   });
 
+  test('should enable the Flemish Militia with 0 cost when bonus 400 is selected', async ({ page }) => {
+    const enabled = page.getByText(/Techs Enabled: \d+/i);
+    const count = Number((await enabled.textContent())?.match(/\d+/)?.[0]);
+
+    await page.getByRole('checkbox', { name: /Can recruit Flemish Militia/i }).check();
+
+    // It has no elite upgrade
+    await expect(enabled).toHaveText(new RegExp(`Techs Enabled: ${count + 1}\\b`, 'i'));
+    await expect(page.getByText('Points Spent: 0')).toBeVisible();
+  });
+
   test('should enable multiple bonus units without consuming points', async ({ page }) => {
     // Get initial tech count
     const initialText = await page.getByText(/Techs Enabled: \d+/i).textContent();

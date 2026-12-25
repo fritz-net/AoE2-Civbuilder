@@ -3,12 +3,15 @@
 Descriptions for players, shown above the change list of each version on `/v2/updates`.
 See "Release descriptions" in `AGENTS.MD` for how to write them.
 
-## 1.17.0: Tech tree and bonus fixes
+## 1.17.0: Chronicles cards, tech tree and bonus fixes
 
 The tech tree now shows everything your bonuses give you, and what you switch off is really gone in the game.
 
+- **13 new cards from Chronicles:** five civ bonuses, four unique techs and four team bonuses, for example Skirmishers whose damage passes through units, Stone Miners that also bring in food, and Trade Carts that move 15% faster.
+- **Lost bonuses are back:** civs can recruit **Flemish Militia** again, and there are cards for the cheaper technologies of the Turks and Poles. The Burgundians, Turks, Poles and Georgians of the game have these bonuses and their Fortified Church in mods again.
+- **Stronger cards:** some cards of the Portuguese, Vietnamese, Wei and Wu were missing a part of their bonus and give all of it now, for example ships with +10/15/20% HP instead of +10%. Saved civs with these cards get stronger the next time you create a mod.
 - **Tech tree:** the Hulk line, Heavy Warships and the Pasture techs can be picked per civ. Galley, War Galley, Fire Ship, Demolition Ship and Palisade Wall can now really be switched off. Before, a civ kept them anyway.
-- **Bonuses:** many card texts and effects were corrected so that they match, and seven bonuses now have the same numbers as in the game. Saved civs with these cards change the next time you create a mod.
+- **Bonuses:** many card texts and effects were corrected so that they match, and seven bonuses now have the same numbers as in the game, for example gold miners work 25% faster instead of 20%. Saved civs with these cards change the next time you create a mod.
 - **Settlements, Folwark and Pastures** work together in one civ.
 - **Buttons step:** moving a button no longer needs a wait, and upgraded units are shown too.
 - **Builder:** it tells you which unique unit, unique tech or team bonus your civ gets if you don't pick one.

@@ -177,7 +177,7 @@ const civBonusStrings = [
 	"Siege Workshop units 15% cheaper",
 	"All units cost -20% gold",
 	"Foragers generate a trickle of wood (33%)",
-	"Ships +10% HP starting in Feudal Age",
+	"Ships +10/15/20% HP in Feudal/Castle/Imperial Age",
 	"Can build Feitoria in Imperial Age",
 	"Can build Caravels in docks",
 	"Foot archers fire 18% faster",
@@ -452,10 +452,10 @@ const civBonusStrings = [
 	"Military production buildings and Docks provide +55 food",
 	"Infantry regenerates 10/15/30 HP per minute in Feudal/Castle/Imperial Age",
 	"Shock Infantry and Hei Guang Cavalry +2 attack in Imperial Age",
-	"Dry Dock available one age earlier; Careening and Dry Dock cost and research time -75%",
+	"Careening and Dry Dock free and available one age earlier",
 	"Can recruit Jian Swordsmen",
 	"Gain access to Sun Jian",
-	"Receive one free Villager for each Mill, Lumber- and Mining Camp technology researched",
+	"Receive one free Villager for each economic upgrade researched",
 	"Hei Guang Cavalry and Xianbei Raider +20/30% HP in Castle/Imperial Age",
 	"Trebuchet units cost -25%",
 	"Can recruit Xianbei Raiders",
@@ -505,6 +505,14 @@ const civBonusStrings = [
 	"Loot 25% of the resource cost of each destroyed building",
 	"Barracks and Siege Workshop upgrades cost -66% gold",
 	"Varangian Guards and Longships move +10% faster",
+	"Infantry armor upgrades also apply to cavalry",
+	"Skirmishers regenerate 5/10 HP per minute in Feudal/Castle Age",
+	"Buildings and towers +3 line of sight",
+	"Stone Miners generate food in addition to stone",
+	"Stable units heal 25 HP per minute when no enemies are nearby, starting in Castle Age",
+	"Can recruit Flemish Militia at the Barracks",
+	"Bombard Tower and Elite Cannon Galleon technologies cost -50%",
+	"Bloodlines and Scout Cavalry-line upgrades cost -50% food",
 ];
 
 var uniqueCastleStrings = [
@@ -576,6 +584,7 @@ var uniqueCastleStrings = [
 	"Clerical Recruitment (Monks +1 conversion range; train +33% faster)",
 	"Vendel Legacy (Knight-line deals trample damage)",
 	"Hamask (Infantry deal more damage as they lose HP)",
+	"Sparabaras (Spearman-line and Unique Unit +2/+1P armor)",
 ];
 
 var uniqueImpStrings = [
@@ -583,7 +592,7 @@ var uniqueImpStrings = [
 	"Maghrebi Camels (Camel units regenerate 15 HP per minute)",
 	"Warwolf (Trebuchet units do blast damage and have 100% accuracy)",
 	"Bagains (Militia-line gains +5 melee armor)",
-	"Flemish Revolution (Upgrades all existing Villagers to Flemish Militia; create Flemish Militia at Town Centers)",
+	"Flemish Revolution (Upgrades all existing Villagers to Flemish Militia; create Flemish Militia at the Barracks)",
 	"Howdah (Elephant units +1/+1P armor)",
 	"Logistica (Unique Unit causes trample damage and gains +6 attack vs. infantry)",
 	"Furor Celtica (Siege Workshop units +40% HP)",
@@ -644,6 +653,9 @@ var uniqueImpStrings = [
 	"Shield Wall (Infantry gain additional armor when massed)",
 	"Gothikon (Varangian Guards throw axes periodically)",
 	"Northmen's Fury (Mangonel-line and Catapult Galleons +1 range; Siege Weapons and Siege Warships +40% attack vs buildings)",
+	"Sagaris (Cavalry +2 attack that ignores armor)",
+	"Peltasts (Skirmishers deal pass through damage)",
+	"Vedic Teachings (Villagers work 2% faster for each University technology, except naval ones and Bombard Tower)",
 ];
 
 const teamBonusStrings = [
@@ -733,6 +745,10 @@ const teamBonusStrings = [
 	"Repairers work +25% faster",
 	"Knight-line +1 attack vs. Infantry",
 	"Siege Weapons +2 line of sight",
+	"Stable technologies research 50% faster",
+	"Dock technologies research 50% faster",
+	"Barracks technologies research 50% faster",
+	"Trade Carts move 15% faster",
 ];
 
 function getCivType(techtree) {
@@ -911,6 +927,7 @@ function interperateLanguage(json_path, txt_path) {
 	uniqueCastleStrings[29] = "First Crusade (Each Town Center (maximum 5) spawns a one-time batch of 5 " + getUniqueName(29, "castletech") + "; units more resistant to conversion)";
 	uniqueCastleStrings[45] = "Paiks (" + getUniqueName(45, "castletech") + " and elephant units attack 20% faster)";
 	uniqueCastleStrings[55] = "Coiled Serpent Array (Spearman-line and " + getUniqueName(55, "castletech") + " gain additional HP when near each other)";
+	uniqueCastleStrings[68] = "Sparabaras (Spearman-line and " + getUniqueName(68, "castletech") + " +2/+1P armor)";
 	//	uniqueImpStrings[5] = "Manipur Cavalry (Cavalry and " + uniqueNames[civs.techtree[getIndexOf(civs.imptech, 5)][0]] + " +6 attack vs. buildings)"
 	uniqueImpStrings[6] = "Logistica (" + getUniqueName(6, "imptech") + " cause trample damage and gain +6 attack vs. infantry)";
 	uniqueImpStrings[8] = "Rocketry (" + getUniqueName(8, "imptech") + " +2, scorpion units +4 attack; Rocket Carts and Lou Chuans +25% attack; Lou Chuans fire rockets)";
@@ -1415,6 +1432,22 @@ function interperateLanguage(json_path, txt_path) {
 	stringStream.write('202401 "Research Shigeto Yumi (' + getUniqueName(53, "imptech") + ', Mounted Archers, and Towers attack 15% faster and deal +2 bonus damage vs. unique units)"\n');
 	stringStream.write('222401 "Research <b>Shigeto Yumi<b> (<cost>)\\n' + getUniqueName(53, "imptech") + ', Mounted Archers, and Towers attack 15% faster and deal +2 bonus damage vs. unique units."\n');
 	stringStream.write('211401 "Shigeto\\nYumi"\n');
+	stringStream.write('208152 "Sparabaras"\n');
+	stringStream.write('209152 "Research Sparabaras (Spearman-line and ' + getUniqueName(68, "castletech") + ' +2/+1P armor)"\n');
+	stringStream.write('229152 "Research <b>Sparabaras<b> (<cost>)\\nSpearman-line and ' + getUniqueName(68, "castletech") + ' +2/+1P armor."\n');
+	stringStream.write('218152 "Sparabaras"\n');
+	stringStream.write('208153 "Sagaris"\n');
+	stringStream.write('209153 "Research Sagaris (Cavalry +2 attack that ignores armor)"\n');
+	stringStream.write('229153 "Research <b>Sagaris<b> (<cost>)\\nCavalry +2 attack that ignores armor."\n');
+	stringStream.write('218153 "Sagaris"\n');
+	stringStream.write('208251 "Peltasts"\n');
+	stringStream.write('209251 "Research Peltasts (Skirmishers deal pass through damage)"\n');
+	stringStream.write('229251 "Research <b>Peltasts<b> (<cost>)\\nSkirmishers deal pass through damage."\n');
+	stringStream.write('218251 "Peltasts"\n');
+	stringStream.write('208252 "Vedic Teachings"\n');
+	stringStream.write('209252 "Research Vedic Teachings (Villagers work 2% faster for each University technology, except naval ones and Bombard Tower)"\n');
+	stringStream.write('229252 "Research <b>Vedic Teachings<b> (<cost>)\\nVillagers work 2% faster for each University technology, except naval ones and Bombard Tower."\n');
+	stringStream.write('218252 "Vedic\\nTeachings"\n');
 
 	stringStream.write(shipUpgradeStrings());
 
