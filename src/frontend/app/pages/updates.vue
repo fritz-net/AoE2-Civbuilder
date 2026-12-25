@@ -22,134 +22,24 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { parseChangelogMarkdown, parseReleaseNotes, type ReleaseNote } from '~/utils/changelog'
 
 const changelogHtml = ref('')
 const loading = ref(true)
 const error = ref(false)
 
-// Internal sections to ignore
-const IGNORED_SECTIONS = ['Reverts', 'Performance Improvements', 'Code Refactoring', 'Documentation', 'Styles', 'Tests', 'Build System', 'Continuous Integration', 'Chores']
-
-// Helper function to compare semantic versions
-function compareVersion(v1: string, v2: string): number {
-  const parts1 = v1.split('.').map(p => parseInt(p, 10))
-  const parts2 = v2.split('.').map(p => parseInt(p, 10))
-  
-  for (let i = 0; i < Math.max(parts1.length, parts2.length); i++) {
-    const p1 = parts1[i] || 0
-    const p2 = parts2[i] || 0
-    
-    if (p1 > p2) return 1
-    if (p1 < p2) return -1
+// The changelog is still useful without the descriptions, so a failure here is only logged
+async function loadReleaseNotes(): Promise<Map<string, ReleaseNote>> {
+  try {
+    const response = await fetch('/v2/release-notes.md')
+    if (!response.ok) {
+      throw new Error(`Status ${response.status}`)
+    }
+    return parseReleaseNotes(await response.text())
+  } catch (err) {
+    console.error('Error loading release notes:', err)
+    return new Map()
   }
-  
-  return 0
-}
-
-// Helper function to parse changelog markdown and convert to HTML
-function parseChangelogMarkdown(markdown: string): string {
-  // Matches both: ## [version](link) (YYYY-MM-DD) and ## [version] (YYYY-MM-DD)
-  const VERSION_PATTERN = /^## \[([^\]]+)\](?:\([^)]+\))? \((\d{4}-\d{2}-\d{2})\)/
-  const VERSION_PATTERN_UNRELEASED = /^## \[Unreleased\]/i
-  const SECTION_PATTERN = /^### (.+)/
-  const BULLET_PATTERN = /^[-*] /
-  const SKIP_PATTERNS = [
-    /^# Changelog/,
-    /^All notable changes/,
-    /^The format is based on/
-  ]
-  
-  const lines = markdown.split('\n')
-  let html = ''
-  let inList = false
-  let currentSection = ''
-  let skipSection = false
-  let inUnreleased = false
-  
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim()
-    
-    // Skip empty lines
-    if (line === '') {
-      continue
-    }
-    
-    // Skip header and preamble lines
-    if (SKIP_PATTERNS.some(pattern => pattern.test(line))) {
-      continue
-    }
-    
-    // Check for Unreleased section
-    if (VERSION_PATTERN_UNRELEASED.test(line)) {
-      inUnreleased = true
-      continue
-    }
-    
-    // Match version headers: ## [version](link) (YYYY-MM-DD) or ## [version] (YYYY-MM-DD)
-    const versionMatch = line.match(VERSION_PATTERN)
-    
-    if (versionMatch) {
-      inUnreleased = false
-      if (inList) {
-        html += '<br>'
-        inList = false
-      }
-      const version = versionMatch[1]
-      const date = versionMatch[2]
-      
-      // Reset section state
-      currentSection = ''
-      skipSection = false
-      
-      // Compare version to 0.1.0 to determine if we should add a GitHub release link
-      const shouldLink = compareVersion(version, '0.1.0') > 0
-      
-      if (shouldLink) {
-        html += `<div class="version-header"><span class="version-date">${date}</span> - <a href="https://github.com/fritz-net/AoE2-Civbuilder/releases/tag/v${version}" target="_blank" rel="noopener noreferrer" class="version-link">v${version}</a></div>`
-      } else {
-        html += `<div class="version-header"><span class="version-date">${date}</span> - <span class="version-number">v${version}</span></div>`
-      }
-      continue
-    }
-    
-    // Skip content in Unreleased section
-    if (inUnreleased) {
-      continue
-    }
-    
-    // Match section headers like ### Added, ### Fixed
-    const sectionMatch = line.match(SECTION_PATTERN)
-    if (sectionMatch) {
-      currentSection = sectionMatch[1]
-      skipSection = IGNORED_SECTIONS.some(s => currentSection.toLowerCase().includes(s.toLowerCase()))
-      
-      if (!skipSection) {
-        if (inList) {
-          html += '<br>'
-          inList = false
-        }
-        html += `<div class="section-header">${currentSection}</div>`
-      }
-      continue
-    }
-    
-    // Skip bullets in ignored sections
-    if (skipSection) {
-      continue
-    }
-    
-    // Match bullet points
-    if (BULLET_PATTERN.test(line)) {
-      let content = line.substring(2).trim()
-      // Replace markdown links with HTML links
-      content = content.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="changelog-link">$1</a>')
-      html += `<div class="changelog-item">• ${content}</div>`
-      inList = true
-      continue
-    }
-  }
-  
-  return html
 }
 
 onMounted(async () => {
@@ -157,12 +47,12 @@ onMounted(async () => {
     // CHANGELOG.md is served at /v2/CHANGELOG.md for the Vue UI
     // This works regardless of the server's route configuration (env vars)
     const changelogUrl = '/v2/CHANGELOG.md'
-    const response = await fetch(changelogUrl)
+    const [response, releaseNotes] = await Promise.all([fetch(changelogUrl), loadReleaseNotes()])
     if (!response.ok) {
       throw new Error('Failed to load changelog')
     }
     const markdownText = await response.text()
-    changelogHtml.value = parseChangelogMarkdown(markdownText)
+    changelogHtml.value = parseChangelogMarkdown(markdownText, releaseNotes)
     loading.value = false
   } catch (err) {
     console.error('Error loading changelog:', err)
@@ -234,6 +124,29 @@ onMounted(async () => {
 .changelog-content :deep(.version-link:hover) {
   color: hsl(52, 100%, 70%);
   text-decoration: underline;
+}
+
+.changelog-content :deep(.version-title) {
+  color: #ffffff;
+}
+
+.changelog-content :deep(.version-description) {
+  margin: 0.75rem 0 1rem;
+  padding: 0.75rem 1rem;
+  background: hsla(52, 100%, 50%, 0.08);
+  border-left: 3px solid hsl(52, 100%, 50%);
+}
+
+.changelog-content :deep(.version-description p) {
+  margin: 0 0 0.5rem;
+}
+
+.changelog-content :deep(.version-description p:last-child) {
+  margin-bottom: 0;
+}
+
+.changelog-content :deep(.version-description .changelog-item) {
+  margin-left: 0.5rem;
 }
 
 .changelog-content :deep(.section-header) {
