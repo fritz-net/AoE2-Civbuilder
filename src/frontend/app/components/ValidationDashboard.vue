@@ -166,7 +166,7 @@ const propertyRules = computed(() => {
     {
       field: 'speed',
       label: 'Speed',
-      current: props.unit.speed.toFixed(2),
+      current: Number(props.unit.speed).toFixed(2),
       min: 0.5,
       max: 1.65,
       status: props.unit.speed >= 0.5 && props.unit.speed <= 1.65 ? 'pass' : 'fail',

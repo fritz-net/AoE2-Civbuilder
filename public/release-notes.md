@@ -7,8 +7,8 @@ See "Release descriptions" in `AGENTS.MD` for how to write them.
 
 - **New cards:** 13 from Chronicles, plus lost bonuses such as **Flemish Militia** and the old Korean team bonus.
 - **Tech tree:** shows everything your bonuses give. Units that you switch off are really gone in the game.
-- **Corrected bonuses:** many cards now match their text or the game. Saved civs can get stronger or weaker in the next mod.
-- **Settlements, Folwark and Pastures** work together in one civ.
+- **Corrected bonuses:** many cards now match their text or the game, so saved civs can change. Settlements, Folwark and Pastures work together.
+- **Unique units:** the custom unit editor shows which values are not allowed, and the Saboteur and Warrior Monk get their upgrades.
 - **Downloads:** finished mods are deleted from the website after 24 hours.
 
 ## 1.16.0: The Last Chieftains and The Viking Sagas

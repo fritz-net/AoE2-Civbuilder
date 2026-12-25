@@ -68,6 +68,34 @@ describe('mod_tests', () => {
     expect(problems.sort()).toEqual([...KNOWN_PROBLEMS].sort());
   }, 120000);
 
+  test('custom units of each type have the stats of the editor', async () => {
+    const units = [
+      { unitType: 'infantry', baseUnit: 725, attackBonuses: [{ class: 8, amount: 7 }, { class: 8, amount: 2 }] },
+      { unitType: 'cavalry', baseUnit: 38, health: 111, attackBonuses: [{ class: 4, amount: 5 }] },
+      { unitType: 'archer', baseUnit: 8, range: 6, minRange: 1, lineOfSight: 8 },
+      { unitType: 'siege', baseUnit: 36, range: 12, minRange: 5, lineOfSight: 14, attackBonuses: [{ class: 11, amount: 10 }] },
+    ];
+    const mod = await build('custom', units.map((unit) => ({ ...loadCiv('Britons'), bonuses: [[], [{ ...customUnit, ...unit }], [0], [0], []] })));
+    expect(mod.civs.map((civ) => civ.customUnit.unitType)).toEqual(units.map(({ unitType }) => unitType));
+    expect(checkMod(mod).filter(({ check }) => check === 'custom unit')).toEqual([]);
+  }, 60000);
+
+  test('the upgrades in the tooltips of created units have an effect', async () => {
+    const SABOTEUR = 41;
+    const WARRIOR_MONK = 75;
+    const SIEGE_ENGINEERS = 377;
+    const SANCTITY = 231;
+    const FERVOR = 252;
+    const mod = await build('created', [SABOTEUR, WARRIOR_MONK].map((index) => ({ ...loadCiv('Britons'), bonuses: [[], [index], [0], [0], []] })));
+    const changes = (tech, unitID) => mod.dump.effects[mod.dump.techs[tech].effect].filter(([type, unit]) => type !== 2 && type !== 3 && unit === unitID).length;
+    const [saboteur, warriorMonk] = mod.civs;
+    for (const key of ['uniqueUnit', 'eliteUnit']) {
+      expect(changes(SIEGE_ENGINEERS, saboteur[key])).toBe(2);
+      expect(changes(SANCTITY, warriorMonk[key])).toBeGreaterThan(0);
+      expect(changes(FERVOR, warriorMonk[key])).toBeGreaterThan(0);
+    }
+  }, 60000);
+
   describe('with a small mod', () => {
     let mod;
     let test8;

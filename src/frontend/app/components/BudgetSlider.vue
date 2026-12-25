@@ -90,7 +90,7 @@ const fillPercentage = computed(() => thumbPercentage.value);
 // Display value with optional decimals
 const displayValue = computed(() => {
   const decimals = props.decimals ?? 0;
-  return decimals > 0 ? props.modelValue.toFixed(decimals) : Math.round(props.modelValue);
+  return decimals > 0 ? Number(props.modelValue).toFixed(decimals) : Math.round(props.modelValue);
 });
 
 const updateValue = (clientX: number) => {

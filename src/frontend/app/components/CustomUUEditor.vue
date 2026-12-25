@@ -90,9 +90,9 @@
           </div>
         </div>
         <div class="validation-status">
-          <span v-if="isValid && !hasWarnings" class="status-valid">✓ Valid</span>
+          <span v-if="!isValid" class="status-error">✗ Invalid</span>
           <span v-else-if="hasWarnings" class="status-warning">⚠ Has Warnings</span>
-          <span v-else class="status-error">✗ Invalid</span>
+          <span v-else class="status-valid">✓ Valid</span>
         </div>
       </div>
 
@@ -298,7 +298,7 @@
                 />
               </div>
               <div class="stat-value-row">
-                <span class="current-value">{{ customUnit.attackSpeed.toFixed(1) }}</span>
+                <span class="current-value">{{ Number(customUnit.attackSpeed).toFixed(1) }}</span>
                 <span class="help-text">Lower is faster (more expensive)</span>
               </div>
             </div>
@@ -387,7 +387,7 @@
                 />
               </div>
               <div class="stat-value-row">
-                <span class="current-value">{{ customUnit.speed.toFixed(2) }}</span>
+                <span class="current-value">{{ Number(customUnit.speed).toFixed(2) }}</span>
               </div>
             </div>
           </div>
@@ -402,14 +402,14 @@
                 v-model.number="customUnit.lineOfSight" 
                 type="number" 
                 min="3"
-                max="12"
+                :max="MAX_LINE_OF_SIGHT"
                 @input="onUnitChange"
               />
               <div class="slider-with-value">
                 <BudgetSlider
                   v-model="customUnit.lineOfSight"
                   :min="3"
-                  :max="12"
+                  :max="MAX_LINE_OF_SIGHT"
                   :budget-limit="null"
                   @change="onUnitChange"
                 />
@@ -610,7 +610,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
-import { upgradeCustomUnit, useCustomUU, type CustomUUData } from '~/composables/useCustomUU';
+import { getDefaultLineOfSight, getTotalCost, MAX_LINE_OF_SIGHT, upgradeCustomUnit, useCustomUU, type CustomUUData } from '~/composables/useCustomUU';
 import BudgetSlider from './BudgetSlider.vue';
 import ValidationDashboard from './ValidationDashboard.vue';
 
@@ -778,6 +778,7 @@ const selectBaseUnit = (id: number) => {
         customUnit.value.range = 0;
         customUnit.value.minRange = 0;
       }
+      customUnit.value.lineOfSight = Math.max(customUnit.value.lineOfSight, getDefaultLineOfSight(customUnit.value.range));
     }
     
     onUnitChange();
@@ -791,10 +792,7 @@ const eliteStats = computed(() => {
 
 const totalCost = computed(() => {
   if (!customUnit.value) return 0;
-  return customUnit.value.cost.food + 
-         customUnit.value.cost.wood + 
-         customUnit.value.cost.stone + 
-         customUnit.value.cost.gold;
+  return getTotalCost(customUnit.value.cost);
 });
 
 const powerBudget = computed(() => {

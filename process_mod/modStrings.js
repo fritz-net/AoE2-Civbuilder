@@ -1050,7 +1050,7 @@ function interperateLanguage(json_path, txt_path) {
 	stringStream.write('222551 "Create <b>Saboteur<b> (<cost>) \\nDemolition unit armed with explosives. Strong vs. buildings and siege. Weak vs. other units. Self-destructs when used.<i> Upgrades: attack (University); creation speed (Castle); more resistant to Monks (Monastery).<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');
 	stringStream.write('201552 "Elite Saboteur"\n');
 	stringStream.write('202552 "Create Elite Saboteur"\n');
-	stringStream.write('222552 "Create <b>Elite Saboteur<b> (<cost>) \\nDemolition unit armed with explosives. Strong vs. buildings and siege. Weak vs. ranged units. Self-destructs when used.<i> Upgrades: attack (University); creation speed (Castle); more resitant to Monks (Monastery).<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');
+	stringStream.write('222552 "Create <b>Elite Saboteur<b> (<cost>) \\nDemolition unit armed with explosives. Strong vs. buildings and siege. Weak vs. ranged units. Self-destructs when used.<i> Upgrades: attack (University); creation speed (Castle); more resistant to Monks (Monastery).<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');
 	stringStream.write('201553 "Elite Saboteur"\n');
 	stringStream.write('202553 "Upgrade to Elite Saboteur"\n');
 	stringStream.write('222553 "Upgrade to <b>Elite Saboteur<b> (<cost>) \\nUpgrades your Saboteurs to Elite Saboteurs, making them Castle demolition specialists."\n');
@@ -1067,10 +1067,10 @@ function interperateLanguage(json_path, txt_path) {
 	stringStream.write('203107 "Upgrade to Elite Flamethrower"\n');
 	stringStream.write('223107 "Upgrade to <b>Elite Flamethrower<b> (<cost>) \\nUpgrades your Flamethrowers to Elite Flamethrowers, which are more durable in close-quarters combat."\n');
 	stringStream.write('26016 "Create <b>Ninja<b> (<cost>) \\nLight and quick infantry. Attacks ignore armor. Strong vs. unique units and heroes.<i> Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed (Castle); more resistant to Monks (Monastery).<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');
-	stringStream.write('223203 "Create <b>Photonman<b> (<cost>) \\nSlow-moving astronaut equipped with a ray gun. High attack but long reload time. Strong vs. high armor.<i> Upgrades: attack (University); creation speed (Castle); more resistant to Monks (Monastery).<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');
+	stringStream.write('223203 "Create <b>Photonman<b> (<cost>) \\nSlow-moving astronaut equipped with a ray gun. High attack but long reload time. Strong vs. high armor.<i> Upgrades: armor (Blacksmith); creation speed (Castle); more resistant to Monks (Monastery).<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');
 	stringStream.write('202204 "Elite Photonman"\n');
 	stringStream.write('203204 "Create Elite Photonman"\n');
-	stringStream.write('223204 "Create <b>Elite Photonman<b> (<cost>) \\nSlow-moving astronaut equipped with a ray gun. High attack but long reload time. Strong vs. high armor<i> Upgrades: attack (University); creation speed (Castle); more resistant to Monks (Monastery)<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');
+	stringStream.write('223204 "Create <b>Elite Photonman<b> (<cost>) \\nSlow-moving astronaut equipped with a ray gun. High attack but long reload time. Strong vs. high armor.<i> Upgrades: armor (Blacksmith); creation speed (Castle); more resistant to Monks (Monastery).<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');
 	stringStream.write('202303 "Elite Photonman"\n');
 	stringStream.write('203303 "Upgrade to Elite Photonman"\n');
 	stringStream.write('223303 "Upgrade to <b>Elite Photonman<b> (<cost>) \\nIncreases the laser focus of your ray guns, giving them much greater range."\n');
@@ -1176,7 +1176,7 @@ function interperateLanguage(json_path, txt_path) {
 	stringStream.write('224652 "Create <b>Rajput<b> (<cost>) \\nFlexible cavalry unit. Strong vs. archers and cavalry archers. Weak vs. cavalry and infantry.<i> Upgrades: attack, armor (Blacksmith); speed, hit points (Stable); creation speed (Castle); resistant to Monks (Monastery).<i>\\n <hp> <attack> <armor> <piercearmor> <range>"\n');
 	stringStream.write('203653 "Elite Rajput"\n');
 	stringStream.write('204653 "Create Elite Rajput"\n');
-	stringStream.write('224653 "Create <b>Elite Rajput<b> (<cost>) \\nFlexible cavalry unit. Strong vs. archers and cavalry archers. Weak vs. cavalry and infantry.<i> Upgrades: attack, armor (<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');
+	stringStream.write('224653 "Create <b>Elite Rajput<b> (<cost>) \\nFlexible cavalry unit. Strong vs. archers and cavalry archers. Weak vs. cavalry and infantry.<i> Upgrades: attack, armor (Blacksmith); speed, hit points (Stable); creation speed (Castle); more resistant to Monks (Monastery).<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');
 	stringStream.write('203654 "Elite Rajput"\n');
 	stringStream.write('204654 "Upgrade to Elite Rajput"\n');
 	stringStream.write('224654 "Upgrade to <b>Elite Rajput<b> (<cost>) \\nUpgrades your Rajputs to Elite Rajputs, giving them the ability to melt any archers that dare to stand their ground"\n');
@@ -1307,7 +1307,7 @@ function interperateLanguage(json_path, txt_path) {
 	);
 	stringStream.write('206303 "Elite Silahtar"\n');
 	stringStream.write('207303 "Create Elite Silahtar"\n');
-	stringStream.write('227303 "Create <b>Elite Silahtar<b> (<cost>) \\n<i> Upgrades: <i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');
+	stringStream.write('227303 "Create <b>Elite Silahtar<b> (<cost>) \\nHonored personal guard of the Sultan. Strong vs. infantry and cavalry archers. Weak vs. camels and siege.<i> Upgrades: attack, range, armor (Blacksmith); speed, hit points (Stable); accuracy, armor (Archery Range); attack, accuracy (University); creation speed (Castle); more resistant to Monks (Monastery).<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n');
 	stringStream.write('206353 "Elite Silahtar"\n');
 	stringStream.write('207353 "Upgrade to Elite Silahtar"\n');
 	stringStream.write('227353 "Upgrade to <b>Elite Silahtar<b> (<cost>) \\nUpgrades your Silahtar Guard to Elite Silahtar Guard, greatly improving their combat prowess in every aspect."\n');
@@ -1332,12 +1332,12 @@ function interperateLanguage(json_path, txt_path) {
 	stringStream.write('207201 "Warrior Monk"\n');
 	stringStream.write('208201 "Create Warrior Monk"\n');
 	stringStream.write(
-		'228201 "Create <b>Warrior Monk<b> (<cost>) \\nInfantry unit that benefits from Monk upgrades and bonuses. Highly resistant to ranged attacks.<i> Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed (Castle); speed, hit points, bonus vs. monks, bonus vs. siege, regeneration, range, more resistant to Monks (Monastery).<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n'
+		'228201 "Create <b>Warrior Monk<b> (<cost>) \\nInfantry unit that benefits from Monk upgrades and bonuses. Highly resistant to ranged attacks.<i> Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed (Castle); hit points, speed, more resistant to Monks (Monastery).<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n'
 	);
 	stringStream.write('207202 "Elite Warrior Monk"\n');
 	stringStream.write('208202 "Create Elite Warrior Monk"\n');
 	stringStream.write(
-		'228202 "Create <b>Elite Warrior Monk<b> (<cost>) \\nInfantry unit that benefits from Monk upgrades and bonuses. Highly resistant to ranged attacks.<i> Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed (Castle); speed, hit points, bonus vs. monks, bonus vs. siege, regeneration, range, more resistant to Monks (Monastery).<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n'
+		'228202 "Create <b>Elite Warrior Monk<b> (<cost>) \\nInfantry unit that benefits from Monk upgrades and bonuses. Highly resistant to ranged attacks.<i> Upgrades: attack, armor (Blacksmith); speed (Barracks); creation speed (Castle); hit points, speed, more resistant to Monks (Monastery).<i>\\n<hp> <attack> <armor> <piercearmor> <range>"\n'
 	);
 	stringStream.write('207301 "Elite Warrior Monk"\n');
 	stringStream.write('208301 "Upgrade to Elite Warrior Monk"\n');
