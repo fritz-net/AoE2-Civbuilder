@@ -2,23 +2,15 @@
  * Tests for changelog parser functions
  */
 
-describe('Changelog Parser', () => {
-  // Helper function to compare semantic versions
-  function compareVersion(v1, v2) {
-    const parts1 = v1.split('.').map(p => parseInt(p, 10));
-    const parts2 = v2.split('.').map(p => parseInt(p, 10));
-    
-    for (let i = 0; i < Math.max(parts1.length, parts2.length); i++) {
-      const p1 = parts1[i] || 0;
-      const p2 = parts2[i] || 0;
-      
-      if (p1 > p2) return 1;
-      if (p1 < p2) return -1;
-    }
-    
-    return 0;
-  }
+const fs = require('fs');
+const path = require('path');
+const {
+  compareVersion,
+  parseChangelogMarkdown: parseChangelogMarkdownVue,
+  parseReleaseNotes,
+} = require('../src/frontend/app/utils/changelog.ts');
 
+describe('Changelog Parser', () => {
   // Legacy UI parser (from public/js/client.js)
   function parseChangelogMarkdownLegacy(markdown) {
     // Matches both: ## [version](link) (YYYY-MM-DD) and ## [version] (YYYY-MM-DD)
@@ -87,103 +79,6 @@ describe('Changelog Parser', () => {
         // Replace markdown links with HTML links
         content = content.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
         html += `&emsp;&emsp;• ${content}<br>`;
-        inList = true;
-        continue;
-      }
-    }
-    
-    return html;
-  }
-
-  // Vue UI parser (from src/frontend/app/pages/updates.vue)
-  function parseChangelogMarkdownVue(markdown) {
-    // Matches both: ## [version](link) (YYYY-MM-DD) and ## [version] (YYYY-MM-DD)
-    const VERSION_PATTERN = /^## \[([^\]]+)\](?:\([^)]+\))? \((\d{4}-\d{2}-\d{2})\)/;
-    const VERSION_PATTERN_UNRELEASED = /^## \[Unreleased\]/i;
-    const SECTION_PATTERN = /^### (.+)/;
-    const BULLET_PATTERN = /^[-*] /;
-    const SKIP_PATTERNS = [
-      /^# Changelog/,
-      /^All notable changes/,
-      /^The format is based on/
-    ];
-    
-    const IGNORED_SECTIONS = ['Reverts', 'Performance Improvements', 'Code Refactoring', 'Documentation', 'Styles', 'Tests', 'Build System', 'Continuous Integration', 'Chores'];
-    
-    const lines = markdown.split('\n');
-    let html = '';
-    let inList = false;
-    let currentSection = '';
-    let skipSection = false;
-    let inUnreleased = false;
-    
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
-      
-      if (line === '') {
-        continue;
-      }
-      
-      if (SKIP_PATTERNS.some(pattern => pattern.test(line))) {
-        continue;
-      }
-      
-      if (VERSION_PATTERN_UNRELEASED.test(line)) {
-        inUnreleased = true;
-        continue;
-      }
-      
-      const versionMatch = line.match(VERSION_PATTERN);
-      
-      if (versionMatch) {
-        inUnreleased = false;
-        if (inList) {
-          html += '<br>';
-          inList = false;
-        }
-        const version = versionMatch[1];
-        const date = versionMatch[2];
-        
-        currentSection = '';
-        skipSection = false;
-        
-        const shouldLink = compareVersion(version, '0.1.0') > 0;
-        
-        if (shouldLink) {
-          html += `<div class="version-header"><span class="version-date">${date}</span> - <a href="https://github.com/fritz-net/AoE2-Civbuilder/releases/tag/v${version}" target="_blank" rel="noopener noreferrer" class="version-link">v${version}</a></div>`;
-        } else {
-          html += `<div class="version-header"><span class="version-date">${date}</span> - <span class="version-number">v${version}</span></div>`;
-        }
-        continue;
-      }
-      
-      if (inUnreleased) {
-        continue;
-      }
-      
-      const sectionMatch = line.match(SECTION_PATTERN);
-      if (sectionMatch) {
-        currentSection = sectionMatch[1];
-        skipSection = IGNORED_SECTIONS.some(s => currentSection.toLowerCase().includes(s.toLowerCase()));
-        
-        if (!skipSection) {
-          if (inList) {
-            html += '<br>';
-            inList = false;
-          }
-          html += `<div class="section-header">${currentSection}</div>`;
-        }
-        continue;
-      }
-      
-      if (skipSection) {
-        continue;
-      }
-      
-      if (BULLET_PATTERN.test(line)) {
-        let content = line.substring(2).trim();
-        content = content.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="changelog-link">$1</a>');
-        html += `<div class="changelog-item">• ${content}</div>`;
         inList = true;
         continue;
       }
@@ -295,6 +190,43 @@ describe('Changelog Parser', () => {
       expect(result).not.toContain('Something new');
       expect(result).toContain('v1.0.0');
       expect(result).toContain('Released feature');
+    });
+
+    test('parses a version without brackets, like the first release', () => {
+      const result = parseChangelogMarkdownVue('## 1.0.0 (2025-11-24)\n\n### Features\n\n* first');
+
+      expect(result).toContain('v1.0.0');
+      expect(result).toContain('2025-11-24');
+    });
+
+    test('shows bold scopes and code, and escapes HTML', () => {
+      const result = parseChangelogMarkdownVue('## [1.3.0] (2025-11-26)\n\n### Features\n\n* **modding:** run `a.sh` with <b> ([#1](https://example.com/1))');
+
+      expect(result).toContain('<strong>modding:</strong> run <code>a.sh</code> with &lt;b&gt;');
+      expect(result).toContain('href="https://example.com/1"');
+      expect(result).not.toContain('**');
+    });
+  });
+
+  describe('Release notes', () => {
+    test('puts title and description above the changes of the version', () => {
+      const notes = parseReleaseNotes('# Release notes\n\nintro\n\n## 1.3.0: New DLC\n\nWith **six** civs.\n\n- one\n\n## 1.4.0: Not released');
+      const result = parseChangelogMarkdownVue('## [1.3.0] (2025-11-26)\n\n### Features\n\n* a change\n\n## [1.2.0] (2025-11-25)', notes);
+
+      expect(result).toContain('<span class="version-title">New DLC</span>');
+      expect(result).toContain('<p>With <strong>six</strong> civs.</p>');
+      expect(result.indexOf('• one')).toBeLessThan(result.indexOf('• a change'));
+      expect(result.match(/version-title/g)).toHaveLength(1);
+      expect(result).not.toContain('intro');
+      expect(result).not.toContain('Not released');
+    });
+
+    test('every entry in release-notes.md has a version, a title and a text', () => {
+      const markdown = fs.readFileSync(path.join(__dirname, '../public/release-notes.md'), 'utf8');
+      const notes = parseReleaseNotes(markdown);
+
+      expect(notes.size).toBe(markdown.match(/^## /gm).length);
+      expect([...notes].filter(([, note]) => !note.html)).toEqual([]);
     });
   });
 });

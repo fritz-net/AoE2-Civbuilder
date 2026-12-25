@@ -137,4 +137,16 @@ test.describe('Updates Page - Changelog Display', () => {
     // The URL should contain /v2/CHANGELOG.md
     expect(requestUrls[0]).toContain('/v2/CHANGELOG.md');
   });
+
+  test('should show the release description and formatted text', async ({ page }) => {
+    await page.goto('/v2/updates');
+
+    const header = page.locator('.version-header', { hasText: 'v1.16.0' });
+    await expect(header).toContainText('The Last Chieftains and The Viking Sagas');
+
+    const description = page.locator('.version-header:has-text("v1.16.0") + .version-description');
+    await expect(description.locator('strong').first()).toHaveText('Muisca, Mapuche and Tupi');
+
+    await expect(page.locator('.changelog-content')).not.toContainText('**');
+  });
 });
