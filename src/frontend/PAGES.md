@@ -129,7 +129,9 @@ This document describes all implemented pages in the Vue3/Nuxt4 frontend.
   - Version headers with dates
   - GitHub release links for versions > 0.1.0
   - Bullet points with proper indentation
+  - Bold text, code and links
   - Skips header/preamble lines
+- **Release Descriptions**: Title and description for players from `public/release-notes.md`
 - **Loading State**: "Loading changelog..." message
 - **Error Handling**: "Failed to load" message on error
 - Scrollable content area
