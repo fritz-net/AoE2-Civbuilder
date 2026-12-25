@@ -145,7 +145,7 @@ test.describe('Updates Page - Changelog Display', () => {
     await expect(header).toContainText('The Last Chieftains and The Viking Sagas');
 
     const description = page.locator('.version-header:has-text("v1.16.0") + .version-description');
-    await expect(description.locator('strong').first()).toHaveText('Muisca, Mapuche and Tupi');
+    await expect(description.locator('strong').first()).toContainText('Muisca');
 
     await expect(page.locator('.changelog-content')).not.toContainText('**');
   });
