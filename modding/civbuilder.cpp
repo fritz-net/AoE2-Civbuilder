@@ -192,7 +192,7 @@ void Civbuilder::initialize() {
     this->civBonuses[CIV_BONUS_29_GALLEYS_ATTACK_25_FASTER] = {404};
     this->civBonuses[CIV_BONUS_30_CAMEL_UNITS_25_HIT_POINTS] = {312};
     this->civBonuses[CIV_BONUS_31_GUNPOWDER_UNITS_25_HIT_POINTS] = {301};
-    this->civBonuses[CIV_BONUS_32_GOLD_MINERS_WORK_20_FASTER] = {300};
+    this->civBonuses[CIV_BONUS_32_GOLD_MINERS_WORK_25_FASTER] = {300};
     this->civBonuses[CIV_BONUS_33_SCOUT_CAVALRY_LIGHT_CAVALRY_HUSSAR_1_PIERCE_ARMOR] = {452};
     this->civBonuses[CIV_BONUS_34_WARSHIPS_COST_15_FEUDAL_AGE_15_CASTLE] = {395, 501, 502};
     this->civBonuses[CIV_BONUS_35_INFANTRY_20_HIT_POINTS_STARTING_IN_FEUDAL_AGE] = {416};
@@ -217,7 +217,7 @@ void Civbuilder::initialize() {
     this->civBonuses[CIV_BONUS_54_FISHERMEN_WORK_10_FASTER] = {469};
     this->civBonuses[CIV_BONUS_55_STABLE_UNITS_1P_ARMOR_IN_CASTLE_AND] = {338, 552};
     this->civBonuses[CIV_BONUS_56_VILLAGERS_COST_8_DARK_13_FEUDAL_18] = {496, 497, 498, 553};
-    this->civBonuses[CIV_BONUS_57_MILITARY_UNITS_COST_10_15_20_25] = {152, 153, 154, 155};
+    this->civBonuses[CIV_BONUS_57_MILITARY_UNITS_COST_15_20_25_30] = {152, 153, 154, 155};
     this->civBonuses[CIV_BONUS_58_BUILDINGS_COST_15_STONE] = {519};
     this->civBonuses[CIV_BONUS_59_HOUSES_SUPPORT_10_POPULATION] = {495};
     this->civBonuses[CIV_BONUS_60_VILLAGERS_AFFECTED_BY_BLACKSMITH_UPGRADES_STARTING_IN] = {474, 475, 476, 477, 478, 479};
@@ -265,7 +265,7 @@ void Civbuilder::initialize() {
     this->civBonuses[CIV_BONUS_102_EACH_GARRISONED_RELIC_GIVES_1_ATTACK_TO] = {699, 700, 701, 702};
     this->civBonuses[CIV_BONUS_103_CAVALIER_UPGRADE_AVAILABLE_IN_CASTLE_AGE] = {768};
     this->civBonuses[CIV_BONUS_104_GUNPOWDER_UNITS_25_ATTACK] = {769};
-    this->civBonuses[CIV_BONUS_105_ECONOMIC_UPGRADES_COST_33_FOOD_AND_AVAILABLE] = {758, 759, 760, 761, 762, 763, 764, 765, 766, 767};
+    this->civBonuses[CIV_BONUS_105_ECONOMIC_UPGRADES_COST_40_FOOD_AND_AVAILABLE] = {758, 759, 760, 761, 762, 763, 764, 765, 766, 767};
     this->civBonuses[CIV_BONUS_106_FORTIFICATIONS_BUILT_50_TOWN_CENTERS_BUILT_100] = {770};
     this->civBonuses[CIV_BONUS_107_SOLDIERS_RECEIVE_33_LESS_BONUS_DAMAGE] = {771};
     this->civBonuses[CIV_BONUS_108_FARM_UPGRADES_PROVIDE_125_ADDITIONAL_FOOD] = {TECH_C_BONUS_FARMS_EXTRA_FOOD};
@@ -1326,7 +1326,7 @@ void Civbuilder::setupData() {
 
     // Burgundian bonus also get discount
     Effect e = Effect();
-    this->createCivBonus(CIV_BONUS_105_ECONOMIC_UPGRADES_COST_33_FOOD_AND_AVAILABLE, e, "C-Bonus, Eco upgrades cost -33% food");
+    this->createCivBonus(CIV_BONUS_105_ECONOMIC_UPGRADES_COST_40_FOOD_AND_AVAILABLE, e, "C-Bonus, Eco upgrades cost -40% food");
 
     // Krepost heal task incase stronghold
     for (Civ &civ : df->Civs) {
@@ -3155,9 +3155,9 @@ void Civbuilder::createCivBonuses() {
     e.EffectCommands.push_back(createEC(5, 13, -1, 104, 0.85));
     this->createCivBonus(CIV_BONUS_122_15_FISHING_SHIP_COST, e, "C-Bonus, -15% fishing ship cost");
 
-    // Dock and university techs cost -33%
+    // Dock and university techs cost -25%
     e.EffectCommands.clear();
-    this->createCivBonus(CIV_BONUS_123_DOCK_UNIVERSITY_TECHS_COST_33, e, "C-Bonus, Dock and university techs cost -33%");
+    this->createCivBonus(CIV_BONUS_123_DOCK_UNIVERSITY_TECHS_COST_25, e, "C-Bonus, Dock and university techs cost -25%");
 
     // Advancing to Imp cost -33%
     e.EffectCommands.clear();
@@ -3186,12 +3186,12 @@ void Civbuilder::createCivBonuses() {
     e.EffectCommands.push_back(createEC(1, 195, 0, -1, 1.3));
     this->createCivBonus(CIV_BONUS_127_BUILDERS_30_FASTER, e, "C-Bonus, Builders 30% faster");
 
-    // Military units created 11% faster
+    // Military units created 15% faster
     e.EffectCommands.clear();
     for (int i = 0; i < militaryClasses.size(); i++) {
-        e.EffectCommands.push_back(createEC(5, -1, militaryClasses[i], 101, 0.9));
+        e.EffectCommands.push_back(createEC(5, -1, militaryClasses[i], 101, 1 / 1.15));
     }
-    this->createCivBonus(CIV_BONUS_128_MILITARY_UNITS_CREATED_11_FASTER, e, "C-Bonus, Military units created 11% faster");
+    this->createCivBonus(CIV_BONUS_128_MILITARY_UNITS_CREATED_15_FASTER, e, "C-Bonus, Military units created 15% faster");
 
     // Villagers carry +3
     e.EffectCommands.clear();
@@ -4407,7 +4407,7 @@ void Civbuilder::createCivBonuses() {
     };
 
     // Scorpions cheap and ballistics
-    this->civBonuses[CIV_BONUS_306_SCORPIONS_COST_60_GOLD_AND_BENEFIT_FROM] = {TECH_C_BONUS_CHEAPER_SCORPIONS};
+    this->civBonuses[CIV_BONUS_306_SCORPIONS_COST_50_GOLD_AND_BENEFIT_FROM] = {TECH_C_BONUS_CHEAPER_SCORPIONS};
 
     // Legionary
     this->civBonuses[CIV_BONUS_307_LEGIONARY_REPLACES_TWO_HANDED_SWORDSMAN_CHAMPION] = {
@@ -6098,11 +6098,11 @@ void Civbuilder::reconfigureEffects() {
         this->df->Effects[338].EffectCommands.push_back(createEC(5, settlement, -1, 100, 0.5));
     }
 
-    // Gold miners work 20% faster
-    this->df->Effects[this->df->Techs[300].EffectID].EffectCommands = {createEC(5, 579, -1, 13, 1.2), createEC(5, 581, -1, 13, 1.2)};
+    // Gold miners work 25% faster
+    this->df->Effects[this->df->Techs[300].EffectID].EffectCommands = {createEC(5, 579, -1, 13, 1.25), createEC(5, 581, -1, 13, 1.25)};
 
-    // Military units cost -10, 15, 20, 25% food, each age on top of the previous one
-    const map<int, float> militaryFoodCosts = {{152, 0.9}, {153, 0.85 / 0.9}, {154, 0.8 / 0.85}, {155, 0.75 / 0.8}};
+    // Military units cost -15, 20, 25, 30% food, each age on top of the previous one
+    const map<int, float> militaryFoodCosts = {{152, 0.85}, {153, 0.8 / 0.85}, {154, 0.75 / 0.8}, {155, 0.7 / 0.75}};
     for (const auto &[tech, multiplier] : militaryFoodCosts) {
         Effect &effect = this->df->Effects[this->df->Techs[tech].EffectID];
         effect.EffectCommands.clear();
@@ -6199,7 +6199,7 @@ void Civbuilder::reconfigureEffects() {
     this->df->Effects[663].EffectCommands.push_back(createEC(4, UNIT_IMP_SCORPION, -1, 107, 1));
     this->df->Effects[900].EffectCommands.clear();
     for (int scorpion : {UNIT_SCORPION, UNIT_HEAVY_SCORPION, UNIT_IMP_SCORPION}) {
-        this->df->Effects[900].EffectCommands.push_back(createEC(5, scorpion, -1, 105, 0.4));
+        this->df->Effects[900].EffectCommands.push_back(createEC(5, scorpion, -1, 105, 0.5));
     }
     this->df->Effects[93].EffectCommands.push_back(createEC(0, UNIT_IMP_SCORPION_PROJECTILE, -1, 19, 1));
     this->df->Effects[93].EffectCommands.push_back(createEC(0, UNIT_IMP_SCORPION_PROJECTILE_FIRE, -1, 19, 1));
@@ -6326,16 +6326,16 @@ void Civbuilder::reconfigureEffects() {
     customUnitClass.insert(customUnitClass.begin(), this->unitClasses["lightCav"].begin(), this->unitClasses["lightCav"].end());
     this->df->Effects[1011].EffectCommands.clear();
     for (int i = 0; i < customUnitClass.size(); i++) {
-        this->df->Effects[1011].EffectCommands.push_back(createEC(5, customUnitClass[i], -1, 101, 0.8));
+        this->df->Effects[1011].EffectCommands.push_back(createEC(5, customUnitClass[i], -1, 101, 1 / 1.15));
     }
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 197, -1, 2, 0.8));
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 429, -1, 2, 0.8));
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 98, -1, 2, 0.8));
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 655, -1, 2, 0.8));
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 430, -1, 2, 0.8));
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 254, -1, 2, 0.8));
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 428, -1, 2, 0.8));
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 786, -1, 2, 0.8));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 197, -1, 2, 1 / 1.15));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 429, -1, 2, 1 / 1.15));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 98, -1, 2, 1 / 1.15));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 655, -1, 2, 1 / 1.15));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 430, -1, 2, 1 / 1.15));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 254, -1, 2, 1 / 1.15));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 428, -1, 2, 1 / 1.15));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 786, -1, 2, 1 / 1.15));
 
     // Make effects that apply to one unique unit apply to all unique units
     vector<EffectCommand> &logistica = this->df->Effects[493].EffectCommands;
@@ -7294,7 +7294,7 @@ void Civbuilder::assignCivBonuses() {
                     }
                     break;
                 }
-                case CIV_BONUS_105_ECONOMIC_UPGRADES_COST_33_FOOD_AND_AVAILABLE: {
+                case CIV_BONUS_105_ECONOMIC_UPGRADES_COST_40_FOOD_AND_AVAILABLE: {
                     hasEarlyEcoTechs = true;
                     break;
                 }

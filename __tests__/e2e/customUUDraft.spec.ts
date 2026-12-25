@@ -138,6 +138,8 @@ test.describe('Custom UU Draft - Custom UU Phase', () => {
 
 test.describe('Custom UU Draft - Backend Integration', () => {
   test('should store custom UU in player bonuses array and complete full draft', async ({ page }) => {
+    // Creates a mod, which can wait in the queue behind the mods of other tests
+    test.setTimeout(90000);
     // This test verifies the complete custom UU integration:
     // 1. Custom UU is stored in bonuses[1] array when submitted
     // 2. Draft completes all rounds (civ bonuses → custom UU → castle → imperial → team bonuses)

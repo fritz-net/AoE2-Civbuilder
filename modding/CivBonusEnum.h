@@ -38,7 +38,7 @@ enum CivBonusIndex {
     CIV_BONUS_29_GALLEYS_ATTACK_25_FASTER = 29, // Galleys attack 25% faster
     CIV_BONUS_30_CAMEL_UNITS_25_HIT_POINTS = 30, // Camel units +25% hit points
     CIV_BONUS_31_GUNPOWDER_UNITS_25_HIT_POINTS = 31, // Gunpowder units +25% hit points
-    CIV_BONUS_32_GOLD_MINERS_WORK_20_FASTER = 32, // Gold miners work 20% faster
+    CIV_BONUS_32_GOLD_MINERS_WORK_25_FASTER = 32, // Gold miners work 25% faster
     CIV_BONUS_33_SCOUT_CAVALRY_LIGHT_CAVALRY_HUSSAR_1_PIERCE_ARMOR = 33, // Scout Cavalry, Light Cavalry, Hussar +1 pierce armor
     CIV_BONUS_34_WARSHIPS_COST_15_FEUDAL_AGE_15_CASTLE = 34, // Warships cost -15% Feudal Age, -15% Castle Age, -20% Imperial Age
     CIV_BONUS_35_INFANTRY_20_HIT_POINTS_STARTING_IN_FEUDAL_AGE = 35, // Infantry +20% hit points starting in Feudal Age
@@ -63,7 +63,7 @@ enum CivBonusIndex {
     CIV_BONUS_54_FISHERMEN_WORK_10_FASTER = 54, // Fishermen work 10% faster
     CIV_BONUS_55_STABLE_UNITS_1P_ARMOR_IN_CASTLE_AND = 55, // Stable units +1P armor in Castle and Imperial Age (+2 total)
     CIV_BONUS_56_VILLAGERS_COST_8_DARK_13_FEUDAL_18 = 56, // Villagers cost -8% Dark, -13% Feudal, -18% Castle, -23% Imperial Age
-    CIV_BONUS_57_MILITARY_UNITS_COST_10_15_20_25 = 57, // Military units cost -10, 15, 20, 25% food in Dark, Feudal, Castle, Imperial
+    CIV_BONUS_57_MILITARY_UNITS_COST_15_20_25_30 = 57, // Military units cost -15, 20, 25, 30% food in Dark, Feudal, Castle, Imperial
     CIV_BONUS_58_BUILDINGS_COST_15_STONE = 58, // Buildings cost -15% stone
     CIV_BONUS_59_HOUSES_SUPPORT_10_POPULATION = 59, // Houses support 10 population
     CIV_BONUS_60_VILLAGERS_AFFECTED_BY_BLACKSMITH_UPGRADES_STARTING_IN = 60, // Villagers affected by Blacksmith upgrades starting in the Castle Age
@@ -111,7 +111,7 @@ enum CivBonusIndex {
     CIV_BONUS_102_EACH_GARRISONED_RELIC_GIVES_1_ATTACK_TO = 102, // Each garrisoned relic gives +1 attack to Knights and Unique Unit (maximum +4)
     CIV_BONUS_103_CAVALIER_UPGRADE_AVAILABLE_IN_CASTLE_AGE = 103, // Cavalier upgrade available in Castle Age
     CIV_BONUS_104_GUNPOWDER_UNITS_25_ATTACK = 104, // Gunpowder units +25% attack
-    CIV_BONUS_105_ECONOMIC_UPGRADES_COST_33_FOOD_AND_AVAILABLE = 105, // Economic upgrades cost -33% food and available one age earlier
+    CIV_BONUS_105_ECONOMIC_UPGRADES_COST_40_FOOD_AND_AVAILABLE = 105, // Economic upgrades cost -40% food and available one age earlier
     CIV_BONUS_106_FORTIFICATIONS_BUILT_50_TOWN_CENTERS_BUILT_100 = 106, // Fortifications built 50%, Town Centers built 100% faster
     CIV_BONUS_107_SOLDIERS_RECEIVE_33_LESS_BONUS_DAMAGE = 107, // Soldiers receive 33% less bonus damage
     CIV_BONUS_108_FARM_UPGRADES_PROVIDE_125_ADDITIONAL_FOOD = 108, // Farm upgrades provide +125% additional food
@@ -120,12 +120,12 @@ enum CivBonusIndex {
     CIV_BONUS_120_FARMERS_WORK_15_FASTER = 120, // Farmers work 15% faster
     CIV_BONUS_121_15_AGE_UP_COST = 121, // C-Bonus, -15% age up cost
     CIV_BONUS_122_15_FISHING_SHIP_COST = 122, // C-Bonus, -15% fishing ship cost
-    CIV_BONUS_123_DOCK_UNIVERSITY_TECHS_COST_33 = 123, // C-Bonus, Dock and university techs cost -33%
+    CIV_BONUS_123_DOCK_UNIVERSITY_TECHS_COST_25 = 123, // C-Bonus, Dock and university techs cost -25%
     CIV_BONUS_124_IMPERIAL_COST_33 = 124, // C-Bonus, Imperial cost -33%
     CIV_BONUS_125_BLACKSMITH_UPGRADES_COST_NO_GOLD = 125, // C-Bonus, Blacksmith upgrades cost no gold
     CIV_BONUS_126_GUNPOWDER_FIRE_18_FASTER = 126, // C-Bonus, Gunpowder fire 18% faster
     CIV_BONUS_127_BUILDERS_30_FASTER = 127, // C-Bonus, Builders 30% faster
-    CIV_BONUS_128_MILITARY_UNITS_CREATED_11_FASTER = 128, // C-Bonus, Military units created 11% faster
+    CIV_BONUS_128_MILITARY_UNITS_CREATED_15_FASTER = 128, // C-Bonus, Military units created 15% faster
     CIV_BONUS_129_VILLAGERS_CARRY_3 = 129, // C-Bonus, Villagers carry +3
     CIV_BONUS_130_TREBUCHETS_35_ACCURACY = 130, // C-Bonus, Trebuchets +35% accuracy
     CIV_BONUS_131_NO_HOUSES_100_WOOD = 131, // C-Bonus, No houses, -100 wood
@@ -279,7 +279,7 @@ enum CivBonusIndex {
     CIV_BONUS_303_ELEPHANT_UNITS_1_1P_ARMOR = 303, // Elephant units +1/+1P armor
     CIV_BONUS_304_MONK_UNITS_3_3P_ARMOR = 304, // Monk units +3/+3P armor
     CIV_BONUS_305_INFANTRY_RECEIVES_DOUBLE_EFFECT_FROM_BLACKSMITH_ARMOR = 305, // Infantry receives double effect from Blacksmith armor upgrades
-    CIV_BONUS_306_SCORPIONS_COST_60_GOLD_AND_BENEFIT_FROM = 306, // Scorpions cost -60% gold and benefit from Ballistics research
+    CIV_BONUS_306_SCORPIONS_COST_50_GOLD_AND_BENEFIT_FROM = 306, // Scorpions cost -50% gold and benefit from Ballistics research
     CIV_BONUS_307_LEGIONARY_REPLACES_TWO_HANDED_SWORDSMAN_CHAMPION = 307, // Legionary replaces Two-Handed Swordsman / Champion
     CIV_BONUS_308_CAN_UPGRADE_HEAVY_SCORPIONS_TO_IMPERIAL_SCORPIONS = 308, // Can upgrade Heavy Scorpions to Imperial Scorpions
     CIV_BONUS_309_CAN_UPGRADE_ELITE_BATTLE_ELEPHANTS_TO_ROYAL = 309, // Can upgrade Elite Battle Elephants to Royal Battle Elephants
@@ -332,7 +332,7 @@ enum CivBonusIndex {
     CIV_BONUS_356_PASTURES_REPLACE_FARMS_AND_MILL_UPGRADES = 356, // Pastures replace Farms and Mill upgrades
     CIV_BONUS_357_SHEPHERDS_AND_HERDERS_GENERATE_10_ADDITIONAL_FOOD = 357, // Shepherds and Herders generate +10% additional food
     CIV_BONUS_358_MELEE_ATTACK_UPGRADE_EFFECTS_ARE_DOUBLED = 358, // Melee attack upgrade effects are doubled
-    CIV_BONUS_359_SKIRMISHERS_SPEARMAN_AND_SCOUT_CAVALRY_LINE_TRAIN = 359, // Skirmishers, Spearman- and Scout Cavalry-line train and upgrade +25% faster
+    CIV_BONUS_359_SKIRMISHERS_SPEARMAN_AND_SCOUT_CAVALRY_LINE_TRAIN = 359, // Skirmishers, Spearman- and Scout Cavalry-line train and upgrade +15% faster
     CIV_BONUS_360_HEAVY_CAVALRY_ARCHER_UPGRADE_AVAILABLE_IN_CASTLE = 360, // Heavy Cavalry Archer upgrade available in Castle Age and costs -50%
     CIV_BONUS_361_CAN_TRAIN_MOUNTED_TREBUCHETS = 361, // Can train Mounted Trebuchets
     CIV_BONUS_362_BONUS_362 = 362, // BONUS_362
