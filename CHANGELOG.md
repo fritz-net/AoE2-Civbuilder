@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.17.0](https://github.com/fritz-net/AoE2-Civbuilder/compare/v1.16.0...v1.17.0) (2026-12-25)
+
+
+### Features
+
+* add Chronicles cards and restore lost bonuses of the game's civs ([#387](https://github.com/fritz-net/AoE2-Civbuilder/issues/387)) ([e21921f](https://github.com/fritz-net/AoE2-Civbuilder/commit/e21921f98c19088d934bf400aa4cc22cc25045a0))
+* bring back the Mangonel-line minimum range team bonus ([#389](https://github.com/fritz-net/AoE2-Civbuilder/issues/389)) ([0d30043](https://github.com/fritz-net/AoE2-Civbuilder/commit/0d30043f83242cfd8ddc5b452d4bf9fe1c152da3))
+* **builder:** say which card a civ gets if none is picked ([#393](https://github.com/fritz-net/AoE2-Civbuilder/issues/393)) ([a6d0bb7](https://github.com/fritz-net/AoE2-Civbuilder/commit/a6d0bb75e73157602871f9e3009e9018ba10ba99))
+* **buttons:** show upgraded units and move buttons without waiting ([#392](https://github.com/fritz-net/AoE2-Civbuilder/issues/392)) ([78beeb6](https://github.com/fritz-net/AoE2-Civbuilder/commit/78beeb6a04958dd9a491adc00697a3427445aa65))
+* **server:** delete finished mods after 24 hours ([#390](https://github.com/fritz-net/AoE2-Civbuilder/issues/390)) ([73a9de0](https://github.com/fritz-net/AoE2-Civbuilder/commit/73a9de09c1c854ce09cfde2c32291696ba359eed))
+* **techtree:** pick the Hulk line, Heavy Warships and Pasture techs per civ ([#386](https://github.com/fritz-net/AoE2-Civbuilder/issues/386)) ([259cee6](https://github.com/fritz-net/AoE2-Civbuilder/commit/259cee650e999f9bcd41addd90cfc7e1281c6c27))
+* **techtree:** show and lock everything that a bonus gives ([#385](https://github.com/fritz-net/AoE2-Civbuilder/issues/385)) ([b95c4a0](https://github.com/fritz-net/AoE2-Civbuilder/commit/b95c4a0f97dd969b7f55dd1c7308ea88be6f4c9a))
+* **updates:** show release descriptions and bold text ([#396](https://github.com/fritz-net/AoE2-Civbuilder/issues/396)) ([917a904](https://github.com/fritz-net/AoE2-Civbuilder/commit/917a904740112c4c4241d0094296ca05296d7fa6))
+
+
+### Bug Fixes
+
+* correct created unique units and catch invalid custom units ([#394](https://github.com/fritz-net/AoE2-Civbuilder/issues/394)) ([b67526a](https://github.com/fritz-net/AoE2-Civbuilder/commit/b67526a8d1c4649f8aa5091493d696f75d2f3db9))
+* match card texts and bonus effects ([#384](https://github.com/fritz-net/AoE2-Civbuilder/issues/384)) ([4783bce](https://github.com/fritz-net/AoE2-Civbuilder/commit/4783bceb766fd0b125e8dd3f5098f9d3955746c6))
+* **modding:** let Settlements, the Folwark and Pastures work together ([#383](https://github.com/fritz-net/AoE2-Civbuilder/issues/383)) ([6a4103f](https://github.com/fritz-net/AoE2-Civbuilder/commit/6a4103fd5c8175cef5e4fabe3d0115664f4842ad))
+* **techtree:** show the in-game icon of the Imperial Paladin and uncover node names ([#391](https://github.com/fritz-net/AoE2-Civbuilder/issues/391)) ([a5dc268](https://github.com/fritz-net/AoE2-Civbuilder/commit/a5dc2681ed409a25d3d4f95a7f28ecdc9b9c80cf))
+* use the numbers of the game for seven civ bonuses ([#395](https://github.com/fritz-net/AoE2-Civbuilder/issues/395)) ([167b072](https://github.com/fritz-net/AoE2-Civbuilder/commit/167b072993546bcd765cfff15d4f1f65dbf91c11))
+
 ## [1.16.0](https://github.com/fritz-net/AoE2-Civbuilder/compare/v1.15.0...v1.16.0) (2026-12-24)
 
 
