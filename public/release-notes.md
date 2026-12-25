@@ -12,6 +12,8 @@ The tech tree now shows everything your bonuses give you, and what you switch of
 - **Settlements, Folwark and Pastures** work together in one civ.
 - **Buttons step:** moving a button no longer needs a wait, and upgraded units are shown too.
 - **Builder:** it tells you which unique unit, unique tech or team bonus your civ gets if you don't pick one.
+- **Custom unit editor:** it tells you which value is missing or not allowed, instead of crashing or failing when the mod is created. New units see at least as far as they shoot.
+- **Unique units:** Siege Engineers now improves the Saboteur, and Sanctity and Fervor improve the Warrior Monk, as their descriptions say. The Monkey Boy takes population, the Elite Teulu keeps the charge of the Teulu, and some wrong or empty descriptions were repaired.
 - **Downloads:** finished mods are deleted from the website after 24 hours, so download yours right away.
 
 ## 1.16.0: The Last Chieftains and The Viking Sagas
