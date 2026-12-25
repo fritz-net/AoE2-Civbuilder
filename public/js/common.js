@@ -1,8 +1,8 @@
 const hostname = "https://krakenmeister.com";
 const route = "/civbuilder";
 
-const num_cards = [395, 97, 68, 65, 86];
-const max_sizes = [395, 1, 1, 1, 86];
+const num_cards = [403, 97, 69, 68, 91];
+const max_sizes = [403, 1, 1, 1, 91];
 
 const numCivs = 56;
 
@@ -179,7 +179,7 @@ const card_descriptions = [
 		["Siege Workshop units 15% cheaper", 1, -23, 0],
 		["All units cost -20% gold", 4, -24, 0],
 		["Foragers generate a trickle of wood (33%)", 1, -24, 0],
-		["Ships +10% HP starting in Feudal Age", 1, -24, 0],
+		["Ships +10/15/20% HP in Feudal/Castle/Imperial Age", 1, -24, 0],
 		["Can build Feitoria in Imperial Age", 3, -24, 0],
 		["Can build Caravels in docks", 1, -24, 0],
 		["Foot archers fire 18% faster", 2, -25, 0],
@@ -454,10 +454,10 @@ const card_descriptions = [
 		["Military production buildings and Docks provide +55 food", 1, -50, 0],
 		["Infantry regenerates 10/15/30 HP per minute in Feudal/Castle/Imperial Age", 2, -50, 0],
 		["Shock Infantry and Hei Guang Cavalry +2 attack in Imperial Age", 1, -50, 0],
-		["Dry Dock available one age earlier; Careening and Dry Dock cost and research time -75%", 2, -50, 0],
+		["Careening and Dry Dock free and available one age earlier", 2, -50, 0],
 		["Can recruit Jian Swordsmen", 2, -50, 0],
 		["Gain access to Sun Jian", 3, -50, 0],
-		["Receive one free Villager for each Mill, Lumber- and Mining Camp technology researched", 3, -51, 0],
+		["Receive one free Villager for each economic upgrade researched", 3, -51, 0],
 		["Hei Guang Cavalry and Xianbei Raider +20/30% HP in Castle/Imperial Age", 1, -51, 0],
 		["Trebuchet units cost -25%", 1, -51, 0],
 		["Can recruit Xianbei Raiders", 2, -51, 0],
@@ -507,6 +507,14 @@ const card_descriptions = [
 		["Loot 25% of the resource cost of each destroyed building", 2, -62, 0],
 		["Barracks and Siege Workshop upgrades cost -66% gold", 2, -62, 0],
 		["Varangian Guards and Longships move +10% faster", 1, -62, 0],
+		["Infantry armor upgrades also apply to cavalry", 3, 1, 0],
+		["Skirmishers regenerate 5/10 HP per minute in Feudal/Castle Age", 1, 1, 0],
+		["Buildings and towers +3 line of sight", 0, 1, 0],
+		["Stone Miners generate food in addition to stone", 1, 1, 0],
+		["Stable units heal 25 HP per minute when no enemies are nearby, starting in Castle Age", 2, 1, 0],
+		["Can recruit Flemish Militia at the Barracks", 2, -36, 0],
+		["Bombard Tower and Elite Cannon Galleon technologies cost -50%", 0, -10, 0],
+		["Bloodlines and Scout Cavalry-line upgrades cost -50% food", 1, -38, 0],
 	],
 
 	[
@@ -678,6 +686,7 @@ const card_descriptions = [
 		["Clerical Recruitment (Monks +1 conversion range; train +33% faster) [350F 200G]", 1, -60, 0],
 		["Vendel Legacy (Knight-line deals trample damage) [500F 300G]", 3, -61, 0],
 		["Hamask (Infantry deal more damage as they lose HP) [250F 450G]", 2, -62, 0],
+		["Sparabaras (Spearman-line and Unique Unit +2/+1P armor) [350F 300G]", 2, 1, 0],
 	],
 
 	[
@@ -685,7 +694,7 @@ const card_descriptions = [
 		["Maghrebi Camels (Camel units regenerate 15 HP per minute) [700F 300G]", 1, -27, 0],
 		["Warwolf (Trebuchet units do blast damage and have 100% accuracy) [800W 400G]", 1, -1, 0],
 		["Bagains (Militia-line gains +5 melee armor) [900F 450G]", 2, -32, 0],
-		["Flemish Revolution (Upgrades all existing Villagers to Flemish Militia; create Flemish Militia at Town Centers) [200F 150G + 10F 5G per villager]", 0, -36, 0],
+		["Flemish Revolution (Upgrades all existing Villagers to Flemish Militia; create Flemish Militia at the Barracks) [200F 150G + 10F 5G per villager]", 0, -36, 0],
 		["Howdah (Elephant units +1/+1P armor) [400F 300W]", 1, -30, 0],
 		["Logistica (Unique Unit causes trample damage and gains +6 attack vs. infantry) [800F 600G]", 4, -7, 0],
 		["Furor Celtica (Siege Workshop units +40% HP) [750F 450G]", 1, -13, 0],
@@ -746,6 +755,9 @@ const card_descriptions = [
 		["Shield Wall (Infantry gain additional armor when massed) [525F 475G]", 3, -60, 0],
 		["Gothikon (Varangian Guards throw axes periodically) [475F 400G]", 2, -61, 0],
 		["Northmen's Fury (Mangonel-line and Catapult Galleons +1 range; Siege Weapons and Siege Warships +40% attack vs buildings) [950W 900G]", 3, -62, 0],
+		["Sagaris (Cavalry +2 attack that ignores armor) [600F 550G]", 2, 1, 0],
+		["Peltasts (Skirmishers deal pass through damage) [800W 900G]", 2, 1, 0],
+		["Vedic Teachings (Villagers work 2% faster for each University technology, except naval ones and Bombard Tower) [1100F 700G]", 2, 1, 0],
 	],
 
 	[
@@ -835,6 +847,11 @@ const card_descriptions = [
 		["Repairers work +25% faster", 0, -60, 0],
 		["Knight-line +1 attack vs. Infantry", 1, -61, 0],
 		["Siege Weapons +2 line of sight", 0, -62, 0],
+		["Stable technologies research 50% faster", 1, 1, 0],
+		["Dock technologies research 50% faster", 1, 1, 0],
+		["Barracks technologies research 50% faster", 1, 1, 0],
+		["Trade Carts move 15% faster", 1, 1, 0],
+		["Mangonel-line minimum range reduced", 0, 1, 0],
 	],
 ];
 

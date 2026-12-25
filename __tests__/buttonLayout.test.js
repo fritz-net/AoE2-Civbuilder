@@ -45,7 +45,7 @@ function config(civs) {
     description: each(() => ""),
     techtree: each(({ tree, uu = 1 }) => [uu, ...tree.slice(1)]),
     castletech: each(({ castletech = 0 }) => [castletech]),
-    imptech: each(() => [0]),
+    imptech: each(({ imptech = 0 }) => [imptech]),
     civ_bonus: each(({ bonuses = [] }) => bonuses.map((id) => [id, 1])),
     team_bonus: each(() => [0]),
     architecture: each(() => 1),
@@ -415,6 +415,15 @@ describe("Button layout", () => {
     const CONDOTTIERO = 882;
     run(new Array(19).fill({ tree: treeWith(KNIGHT) }));
     expect(trainedIn(19, BARRACKS)).toContain(CONDOTTIERO);
+  });
+
+  test("keeps the unit that Flemish Revolution enables", () => {
+    const [BURGUNDIANS, FLEMISH_REVOLUTION, FLEMISH_MILITIA] = [36, 4, 1699];
+    const civs = new Array(BURGUNDIANS).fill({ tree: treeWith(KNIGHT) });
+    run(civs);
+    expect(trainedIn(BURGUNDIANS, BARRACKS)).not.toContain(FLEMISH_MILITIA);
+    run(civs.with(-1, { tree: treeWith(KNIGHT), imptech: FLEMISH_REVOLUTION }));
+    expect(trainedIn(BURGUNDIANS, BARRACKS)).toContain(FLEMISH_MILITIA);
   });
 
   test("only uses hotkeys whose key is certain", () => {

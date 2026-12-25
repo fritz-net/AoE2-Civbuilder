@@ -3,90 +3,77 @@
 Descriptions for players, shown above the change list of each version on `/v2/updates`.
 See "Release descriptions" in `AGENTS.MD` for how to write them.
 
-## 1.17.0: Tech tree and bonus fixes
+## 1.17.0: Chronicles cards, tech tree and bonus fixes
 
-The tech tree now shows everything your bonuses give you, and what you switch off is really gone in the game.
-
-- **Tech tree:** the Hulk line, Heavy Warships and the Pasture techs can be picked per civ. Galley, War Galley, Fire Ship, Demolition Ship and Palisade Wall can now really be switched off. Before, a civ kept them anyway.
-- **Bonuses:** many card texts and effects were corrected so that they match, and seven bonuses now have the same numbers as in the game. Saved civs with these cards change the next time you create a mod.
-- **Settlements, Folwark and Pastures** work together in one civ.
-- **Buttons step:** moving a button no longer needs a wait, and upgraded units are shown too.
-- **Builder:** it tells you which unique unit, unique tech or team bonus your civ gets if you don't pick one.
-- **Custom unit editor:** it tells you which value is missing or not allowed, instead of crashing or failing when the mod is created. New units see at least as far as they shoot.
-- **Unique units:** Siege Engineers now improves the Saboteur, and Sanctity and Fervor improve the Warrior Monk, as their descriptions say. The Monkey Boy takes population, the Elite Teulu keeps the charge of the Teulu, and some wrong or empty descriptions were repaired.
-- **Downloads:** finished mods are deleted from the website after 24 hours, so download yours right away.
+- **New cards:** 13 from Chronicles, plus lost bonuses such as **Flemish Militia** and the old Korean team bonus.
+- **Tech tree:** shows everything your bonuses give. Units that you switch off are really gone in the game.
+- **Corrected bonuses:** many cards now match their text or the game, so saved civs can change. Settlements, Folwark and Pastures work together.
+- **Unique units:** the custom unit editor shows which values are not allowed, and the Saboteur and Warrior Monk get their upgrades.
+- **Downloads:** finished mods are deleted from the website after 24 hours.
 
 ## 1.16.0: The Last Chieftains and The Viking Sagas
 
-Both DLCs are supported: **Muisca, Mapuche and Tupi** from The Last Chieftains, **Saxons, Varangians and Danes** from The Viking Sagas.
+Adds **Muisca, Mapuche, Tupi, Saxons, Varangians and Danes** with their units, techs, bonuses, castles and wonders.
 
-- Their unique units, unique techs, civ bonuses and team bonuses can be picked for your own civs.
-- South American and Nordic architecture, and the castles and wonders of the six civs.
 - A mod can have all 56 civs. The limit was 50.
-- Civs of the game that your mod doesn't replace keep their unique units, techs and bonuses. Before, the game's own Goths couldn't train Huskarls in a mod with two civs, for example.
-- Civs get the wonder that you picked, not the one of their architecture.
+- Civs that your mod doesn't replace keep their unique units, techs and bonuses.
+- Civs get the wonder that you picked.
 
 ## 1.15.0: Works with the current game version again
 
-Mods are now made for the current version of the game, and many bonuses that had stopped working were repaired.
+Many bonuses and regional units that had stopped working are repaired.
 
-- **No more shared buttons:** units like the Knight and the Hei Guang Cavalry had the same button, so only one of them could be trained. Now every unit and tech has its own, and the new **Buttons** step lets you choose where it goes.
-- **Imperial Paladin:** a new upgrade after the Paladin, available as a civ bonus.
-- **Regional units** such as eagles, camels and battle elephants work again in created civs.
-- **Castles:** the new builder uses the castle that you picked. Before, every civ got the Briton one.
-- **Custom unique units** have the name, cost and stats that you gave them.
-- **Windows:** you can run the Civbuilder on your own PC, see the download on the release page.
+- **Buttons:** every unit and tech has its own button, and you can choose where it goes.
+- **Imperial Paladin:** a new upgrade after the Paladin, as a civ bonus.
+- **Castles and custom unique units** are now in the mod the way you chose them.
+- **Windows:** run the complete Civbuilder on your own PC, without installing anything else.
 
 ## 1.14.0: Castle selection and custom unit fixes
 
-You can pick a castle for your civ in the new builder and in drafts. The custom unit editor keeps your unit when you reload the page, and its base units and balancing were improved. The bonus that lets Husbandry raise the attack speed works again.
+Pick a castle for your civ in the new builder and in drafts. The custom unit editor keeps your unit when you reload the page.
 
 ## 1.13.0: Better tech trees
 
-The tech tree on the website and the one in the game now show units and techs that come from bonuses, for example Pastures, royal units and everything from "can train" or "can recruit" cards. Custom unique units from drafts now get into the finished mod.
+The tech trees on the website and in the game show units and techs that come from bonuses. Custom unique units from drafts now get into the mod.
 
 ## 1.12.1: Small builder improvements
 
-The builder no longer warns about unspent tech tree points, because there is no limit outside of drafts. The windows for architecture and wonder show two columns.
+The builder no longer warns about unspent tech tree points.
 
 ## 1.12.0: Nicer drafts, easier combining
 
-The draft pages were reworked, with pictures to choose architecture and wonder from. On the combine page you can load a whole mod's `data.json` with several civs at once. The points of the custom unit editor were rebalanced, and the tech tree needs fewer clicks to enable a tech with everything it requires.
+Drafts have pictures to choose architecture and wonder from. The combine page can load a whole mod with several civs at once.
 
 ## 1.11.0: Design your own unique unit
 
-The custom unit editor is now part of the builder and of drafts: **design your own unique unit** within a point budget instead of picking an existing one.
+**Design your own unique unit** in the builder and in drafts, within a point budget.
 
-- **Flags:** pick any colour, not only the presets. Uploaded flags work in drafts.
+- **Flags:** pick any colour.
 - **Combine page:** start with all civs of the game and replace the ones you want.
-- **Drafts:** choose how many bonuses are shown per page, and drop in an old draft config to reuse its settings.
 
 ## 1.10.3: Mod creation and Pasture fixes
 
-Some civ files could stop the creation of a mod, this is fixed. Civs with Pastures get the Pasture techs instead of the Farm ones, and others no longer get them. In drafts, everyone can watch the tech trees change live.
+Some civ files could stop the creation of a mod, this is fixed. In drafts, everyone can watch the tech trees change live.
 
 ## 1.10.2: Technical release
 
-A server crash with incomplete civ files was fixed. Nothing changed in the builder or in mods.
+A server crash was fixed. Nothing changed in the builder or in mods.
 
 ## 1.10.1: Technical release
 
-A server crash with incomplete civ files was fixed. Nothing changed in the builder or in mods.
+A server crash was fixed. Nothing changed in the builder or in mods.
 
 ## 1.10.0: First version of the custom unit editor
 
-An editor to design your own unique units, still as a separate page. The builder no longer limits you to 6 civ bonuses. Several server crashes were fixed, for example when opening a draft that no longer exists.
+Design your own unique units, still on a separate page. The builder no longer limits you to 6 civ bonuses.
 
 ## 1.9.0: Snake draft and unit editions
 
-Drafts can use **snake order**, so the turn order reverses every round. The host can choose whether unique units come from the game's civs, from the custom ones or from both. The builder counts tech tree points up from 0 without a limit, and drafts ask before you finish your tech tree.
+Drafts can use **snake order**, which reverses the turn order every round. The host can choose between unique units of the game and custom ones.
 
 ## 1.8.0: Timer and blind picks for drafts
 
-- **Timer:** an optional countdown for each pick, which can be paused.
-- **Look at other players:** click a player to see their bonuses and tech tree, or turn on **blind picks** to hide them.
-- **Civ files:** the download of a draft also contains each civ as its own file, so you can keep using it.
-- The civs of the game can be downloaded in the new UI too.
+Drafts can have a **timer** and **blind picks**. Click a player to see their bonuses and tech tree.
 
 ## 1.7.0: Game update 162286
 
@@ -94,15 +81,15 @@ Mods are made for game update 162286.
 
 ## 1.6.2: Draft fixes
 
-Many fixes for drafts in the new UI: flags show their symbols, unique units show their stats, and "Fill" in the tech tree stays within your points.
+Many fixes for drafts in the new UI, for example flags show their symbols.
 
 ## 1.6.1: Corrected texts and tech multipliers
 
-Bonuses and unique techs that you pick several times now count that often in the mod. The texts of Inquisition and of the Korean wood discount were corrected, and the Pasture techs are no longer free.
+Bonuses and unique techs that you pick several times now count that often in the mod.
 
 ## 1.6.0: Several mods at the same time
 
-The server can create several mods at once, so you wait less when others are using it too. Pastures are shown correctly in the tech tree, and Domestication comes one age earlier.
+You wait less for your mod when others create one too. Domestication for Pastures comes one age earlier.
 
 ## 1.5.0: Drafts in the new UI
 
@@ -110,11 +97,11 @@ You can now **draft civs with your friends** in the new UI too.
 
 ## 1.4.0: Create mods in the new UI
 
-The new UI can now create the finished mod, so you no longer need the classic one for it. Civ files can be loaded by drag and drop, and the flag creator shows the real symbols.
+The new UI can now create the finished mod. Civ files can be loaded by drag and drop.
 
 ## 1.3.0: More in the new builder
 
-The new builder lets you pick the Castle Age and Imperial Age unique techs, and the same bonus several times. Tooltips of unique units show all their stats.
+The new builder lets you pick unique techs, and the same bonus several times.
 
 ## 1.2.1: Fix for the new builder
 
@@ -122,15 +109,15 @@ Creating a mod from a civ of the new builder failed, this is fixed.
 
 ## 1.2.0: Bonuses, units and tech tree in the new builder
 
-The new builder got the selection of civ bonuses, team bonuses and unique units, and the tech tree. The bonus "Villagers work faster when nearby other villagers" was rebalanced.
+The new builder got the civ bonuses, team bonuses, unique units and the tech tree.
 
 ## 1.1.0: The new UI
 
-First version of the **new UI**, with a builder that leads you through the steps of a civ. The classic UI stays available.
+First version of the **new UI**. The classic UI stays available.
 
 ## 1.0.0: New maintainer, current game version
 
-The first release of this fork. Mods work with the game version of **October 2025**. Many units and bonuses were fixed, among them the hotkeys of unique units, the gunpowder and Obsidian Arrows bonuses, and Pastures. The rest of this release is technical.
+First release of this fork. Mods work with the game version of **October 2025**, and many units and bonuses were fixed.
 
 ## 0.1.0: The Three Kingdoms
 

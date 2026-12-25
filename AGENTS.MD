@@ -153,6 +153,7 @@ branch name should start with "agent/123-description-of-task" where 123 is the c
 - do NOT write descriptions into `CHANGELOG.md`, release-please regenerates the entry of the next version on every merge
 - if a PR changes something players notice, update the entry of the next version (see the open release PR). It is only shown once that version is released
 - if the release PR gets another version number, rename the entry
+- keep it short: one or two sentences. Only big releases get a list, with at most 5 points of one short sentence or two. Name the highlights, the full list is right below. If there are already 5 points, merge or replace one
 - write for players: what they can do now or what works again. No Docker, CI, server or code details
 - if nothing changes for players, use the title "Technical release" and say so in one sentence
 

@@ -78,6 +78,7 @@ const bonusNodes = {
 	348: { nodes: ["Unit:1952"] }, // Xianbei Raider
 	355: { nodes: ["Unit:1911"] }, // Grenadier
 	361: { nodes: ["Unit:1923"] }, // Mounted Trebuchet
+	400: { nodes: ["Unit:1699"] }, // Flemish Militia
 };
 
 const teamBonusNodes = {
@@ -101,6 +102,8 @@ const bonusOneAgeEarlier = {
 	105: ["Tech:14", "Tech:13", "Tech:12", "Tech:48", "Tech:15", "Tech:202", "Tech:203", "Tech:221", "Tech:278", "Tech:279", "Tech:55", "Tech:182", "Tech:213", "Tech:249"],
 	// Long Swordsman, Two-Handed Swordsman, Pikeman, Halberdier, Eagle Warrior, Elite Eagle Warrior
 	221: ["Unit:77", "Unit:473", "Unit:358", "Unit:359", "Unit:753", "Unit:752"],
+	// Careening, Dry Dock
+	342: ["Tech:374", "Tech:375"],
 	// Chemistry, Hand Cannoneer
 	283: ["Tech:47", "Unit:5"],
 };
