@@ -1,8 +1,8 @@
 const hostname = "https://krakenmeister.com";
 const route = "/civbuilder";
 
-const num_cards = [403, 97, 69, 68, 90];
-const max_sizes = [403, 1, 1, 1, 90];
+const num_cards = [403, 97, 69, 68, 91];
+const max_sizes = [403, 1, 1, 1, 91];
 
 const numCivs = 56;
 
@@ -851,6 +851,7 @@ const card_descriptions = [
 		["Dock technologies research 50% faster", 1, 1, 0],
 		["Barracks technologies research 50% faster", 1, 1, 0],
 		["Trade Carts move 15% faster", 1, 1, 0],
+		["Mangonel-line minimum range reduced", 0, 1, 0],
 	],
 ];
 

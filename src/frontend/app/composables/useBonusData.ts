@@ -25,7 +25,7 @@ export const numCards = {
   uu: 97,
   castle: 69,
   imp: 68,
-  team: 90
+  team: 91
 }
 
 /**
@@ -846,6 +846,7 @@ const cardDescriptions: [string, number, number, number][][] = [
     ["Dock technologies research 50% faster", 1, 1, 0],
     ["Barracks technologies research 50% faster", 1, 1, 0],
     ["Trade Carts move 15% faster", 1, 1, 0],
+    ["Mangonel-line minimum range reduced", 0, 1, 0],
   ],
 ]
 

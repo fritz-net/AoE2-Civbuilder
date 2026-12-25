@@ -749,6 +749,7 @@ const teamBonusStrings = [
 	"Dock technologies research 50% faster",
 	"Barracks technologies research 50% faster",
 	"Trade Carts move 15% faster",
+	"Mangonel-line minimum range reduced",
 ];
 
 function getCivType(techtree) {
