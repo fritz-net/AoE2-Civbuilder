@@ -56,6 +56,11 @@ int firstPageButton(int buttonID) {
     return buttonID > 20 ? buttonID - 20 : buttonID;
 }
 
+// Most techs enable a unit with 1. Flemish Revolution and the Flaming Camel do it with -1 and nothing in C
+bool enablesUnit(const EffectCommand &ec) {
+    return ec.B == 1 || (ec.B == -1 && ec.C == -1);
+}
+
 bool isFullTechTreeOnly(const Tech &tech) {
     // The game rearranges units with these if a civ has certain pairs of units
     return tech.Name.find("[FTT]") != string::npos;
@@ -145,6 +150,20 @@ int GridHotkeys::get(int buildingID, int buttonID) const {
     return any != this->byButton.end() ? any->second : -1;
 }
 
+// Adds the other units of the lines
+static void addLinked(set<int> &units, map<int, set<int>> &links) {
+    vector<int> open(units.begin(), units.end());
+    while (!open.empty()) {
+        const int id = open.back();
+        open.pop_back();
+        for (int linked : links[id]) {
+            if (units.insert(linked).second) {
+                open.push_back(linked);
+            }
+        }
+    }
+}
+
 ButtonLayout::ButtonLayout(DatFile *df, const GridHotkeys &hotkeys, int civID, const Json::Value &pins, set<int> uniqueUnits, vector<int> teamUnits,
                            int numOriginalUnits, int numOriginalTechs)
     : df(df),
@@ -166,6 +185,11 @@ void ButtonLayout::resolve() {
     this->apply();
 }
 
+set<int> ButtonLayout::findUnits() {
+    this->findAvailable();
+    return this->units;
+}
+
 const vector<EffectCommand> &ButtonLayout::commands(int effectID) const {
     static const vector<EffectCommand> none;
     return effectID >= 0 && effectID < (int)this->df->Effects.size() ? this->df->Effects[effectID].EffectCommands : none;
@@ -181,7 +205,7 @@ void ButtonLayout::findAvailable() {
 
     auto applyCommands = [&](const vector<EffectCommand> &ecs) {
         for (const EffectCommand &ec : ecs) {
-            if (ec.Type == EC_ENABLE_UNIT && ec.B == 1) {
+            if (ec.Type == EC_ENABLE_UNIT && enablesUnit(ec)) {
                 this->units.insert(ec.A);
             } else if (ec.Type == EC_UPGRADE_UNIT) {
                 this->upgrades[ec.A].insert(ec.B);
@@ -445,12 +469,7 @@ void ButtonLayout::addPins() {
     }
 }
 
-void ButtonLayout::place(int buildingID, Building &building) {
-    bool pinned = any_of(building.items.begin(), building.items.end(), [](const Item &item) { return item.pinned && item.button != item.origin; });
-    if (building.conflicts.empty() && !pinned) {
-        return;
-    }
-
+set<int> ButtonLayout::reservedButtons(int buildingID, const Building &building) const {
     set<int> reserved;
     const Civ &civ = this->df->Civs[this->civID];
     for (int unitID : this->teamUnits) {
@@ -461,7 +480,16 @@ void ButtonLayout::place(int buildingID, Building &building) {
             }
         }
     }
+    return reserved;
+}
 
+void ButtonLayout::place(int buildingID, Building &building) {
+    bool pinned = any_of(building.items.begin(), building.items.end(), [](const Item &item) { return item.pinned && item.button != item.origin; });
+    if (building.conflicts.empty() && !pinned) {
+        return;
+    }
+
+    const set<int> reserved = this->reservedButtons(buildingID, building);
     bool secondPage = any_of(building.items.begin(), building.items.end(), [](const Item &item) { return item.pinned && item.button > 20; });
     if (!this->tryPlace(building, reserved, secondPage) && !this->tryPlace(building, reserved, true)) {
         cerr << "[C++]: WARNING - Building " << buildingID << " of civ " << this->civID << " has more units and techs than buttons" << endl;
@@ -672,7 +700,7 @@ void ButtonLayout::hideUnits(const set<int> &unitIDs) {
             continue;
         }
         for (const EffectCommand &ec : this->commands(this->df->Techs[techID].EffectID)) {
-            if (ec.Type == EC_ENABLE_UNIT && ec.B == 1) {
+            if (ec.Type == EC_ENABLE_UNIT && enablesUnit(ec)) {
                 needed.insert(ec.A);
             }
         }
@@ -686,25 +714,18 @@ void ButtonLayout::hideUnits(const set<int> &unitIDs) {
             if (ec.Type % 10 == EC_UPGRADE_UNIT) {
                 links[ec.A].insert(ec.B);
                 links[ec.B].insert(ec.A);
-            } else if (ec.Type > 10 && ec.Type % 10 == EC_ENABLE_UNIT && ec.B == 1) {
+            } else if (ec.Type > 10 && ec.Type % 10 == EC_ENABLE_UNIT && enablesUnit(ec)) {
                 // An ally can bring this unit
                 needed.insert(ec.A);
             }
         }
     }
     // An upgrade has to stay as long as the civ has any unit of the line, no matter where the upgrade comes from
-    vector<int> open(needed.begin(), needed.end());
-    while (!open.empty()) {
-        int id = open.back();
-        open.pop_back();
-        for (int linked : links[id]) {
-            if (needed.insert(linked).second) {
-                open.push_back(linked);
-            }
-        }
-    }
+    addLinked(needed, links);
+    set<int> hidden = unitIDs;
+    addLinked(hidden, links);
 
-    for (int id : unitIDs) {
+    for (int id : hidden) {
         if (needed.count(id)) {
             continue;
         }
@@ -713,6 +734,40 @@ void ButtonLayout::hideUnits(const set<int> &unitIDs) {
             location.LocationID = -1;
         }
     }
+}
+
+vector<int> ButtonLayout::upgradesOf(const Item &item) const {
+    set<pair<int, int>> steps;
+    for (int techID : this->techs) {
+        for (const EffectCommand &ec : this->commands(this->df->Techs[techID].EffectID)) {
+            if (ec.Type == EC_UPGRADE_UNIT && ec.A != ec.B && item.ids.count(ec.A) && item.ids.count(ec.B)) {
+                steps.insert({ec.A, ec.B});
+            }
+        }
+    }
+    const int base = this->baseUnit(item);
+    vector<int> line = {base};
+    for (size_t i = 0; i < line.size(); i++) {
+        for (const auto &step : steps) {
+            if (step.first == line[i] && find(line.begin(), line.end(), step.second) == line.end()) {
+                line.push_back(step.second);
+            }
+        }
+    }
+    line.erase(line.begin());
+    // Later techs upgrade all earlier units of the line directly
+    auto earlierUnits = [&](int unitID) { return count_if(steps.begin(), steps.end(), [&](const auto &step) { return step.second == unitID; }); };
+    stable_sort(line.begin(), line.end(), [&](int unitA, int unitB) { return earlierUnits(unitA) < earlierUnits(unitB); });
+    return line;
+}
+
+Json::Value ButtonLayout::unitName(int unitID) const {
+    const Unit &unit = this->df->Civs[this->civID].Units[unitID];
+    Json::Value value;
+    value["id"] = unitID;
+    value["name"] = unit.LanguageDLLName;
+    value["internal_name"] = unit.Name;
+    return value;
 }
 
 Json::Value ButtonLayout::toJson() const {
@@ -726,21 +781,21 @@ Json::Value ButtonLayout::toJson() const {
         building["available"] = entry.first == TOWN_CENTER || this->units.count(entry.first) > 0;
         building["conflicts"] = Json::arrayValue;
         building["items"] = Json::arrayValue;
+        building["reserved"] = Json::arrayValue;
+        for (int button : this->reservedButtons(entry.first, entry.second)) {
+            building["reserved"].append(button);
+        }
         const vector<Item> &items = entry.second.items;
         for (const Item &item : items) {
             Json::Value value;
-            value["button"] = item.button;
-            value["origin"] = item.origin;
-            value["pinned"] = item.pinned;
-            if (this->needsHotkey(entry.first, item)) {
-                value["hotkey"] = this->hotkeys.get(entry.first, item.button);
-            }
             if (item.isUnit) {
                 int id = this->baseUnit(item);
+                value = this->unitName(id);
                 value["type"] = "unit";
-                value["id"] = id;
-                value["name"] = civ.Units[id].LanguageDLLName;
-                value["internal_name"] = civ.Units[id].Name;
+                value["upgrades"] = Json::arrayValue;
+                for (int upgrade : this->upgradesOf(item)) {
+                    value["upgrades"].append(this->unitName(upgrade));
+                }
                 // Units that are created for the mod have no fixed ID, so they can't be saved in a civ
                 if (item.unique) {
                     value["key"] = "unique";
@@ -753,17 +808,32 @@ Json::Value ButtonLayout::toJson() const {
                 value["id"] = id;
                 value["name"] = this->df->Techs[id].LanguageDLLName;
                 value["internal_name"] = this->df->Techs[id].Name;
-                // Upgrades have the name and icon of the unit
-                for (const EffectCommand &ec : this->commands(this->df->Techs[id].EffectID)) {
-                    if (item.line >= 0 && ec.Type == EC_UPGRADE_UNIT && items[item.line].ids.count(ec.B)) {
-                        value["upgrades_to"] = ec.B;
-                        value["name"] = civ.Units[ec.B].LanguageDLLName;
-                        break;
+                // The units that the tech, and the ones that follow it on the same button, upgrade to
+                value["upgrades"] = Json::arrayValue;
+                for (int upgrade : item.line >= 0 ? this->upgradesOf(items[item.line]) : vector<int>()) {
+                    if (any_of(item.ids.begin(), item.ids.end(), [&](int techID) {
+                            const auto &ecs = this->commands(this->df->Techs[techID].EffectID);
+                            return any_of(ecs.begin(), ecs.end(), [&](const EffectCommand &ec) { return ec.Type == EC_UPGRADE_UNIT && ec.B == upgrade; });
+                        })) {
+                        value["upgrades"].append(this->unitName(upgrade));
                     }
                 }
                 if (id < this->numOriginalTechs) {
                     value["key"] = id;
                 }
+            }
+            value["button"] = item.button;
+            value["origin"] = item.origin;
+            value["pinned"] = item.pinned;
+            value["line"] = item.line;
+            // The builder needs the rest to place the items itself
+            value["order"] = *item.ids.begin();
+            value["keys"] = Json::arrayValue;
+            for (int id : item.ids) {
+                value["keys"].append(item.isUnit ? id : this->originalTech(id));
+            }
+            if (this->needsHotkey(entry.first, item)) {
+                value["hotkey"] = this->hotkeys.get(entry.first, item.button);
             }
             building["items"].append(value);
         }

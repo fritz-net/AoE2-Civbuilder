@@ -24,6 +24,8 @@ describe('Share links of the classic UI', () => {
 
   test('civs without the new units keep the older link format', () => {
     const civ = JSON.parse(fs.readFileSync(path.join(presets, 'Wei.json'), 'utf8'));
+    // Trees from before Warships were in them
+    civ.tree = [civ.tree[0].filter((id) => id < 2550), civ.tree[1], civ.tree[2].filter((id) => ![34, 35, 1452].includes(id))];
     expect(context.encryptJson(civ).split('!')).toHaveLength(4);
   });
 });

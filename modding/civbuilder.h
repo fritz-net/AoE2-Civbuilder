@@ -38,8 +38,8 @@ class Civbuilder {
    private:
     map<int, vector<int>> civBonuses;
     map<int, pair<int, int>> uuTechIDs;
-    // The unique and regional units (and buildings) each civ has in the game
-    map<int, set<int>> vanillaSpecialUnits;
+    // The units each civ has in the game, and its unique and regional buildings
+    map<int, set<int>> vanillaUnits;
     map<int, int> castleUniqueTechIDs;
     map<int, int> impUniqueTechIDs;
     map<int, int> teamBonuses;
@@ -54,6 +54,7 @@ class Civbuilder {
 
     int numPlayerCivs;
 
+    vector<int> doubledMeleeBonusDamage;
     vector<vector<int>> duplicationUnits;
     vector<vector<int>> multipliedEffects;
 
@@ -105,7 +106,7 @@ class Civbuilder {
     bool hasCustomUnit(int civIndex);
     int getCustomUnitIndex(int civIndex);
     int getUniqueUnitIndex(int civIndex);
-    void findVanillaSpecialUnits();
+    void findVanillaUnits();
     void setupData();
     void createData();
     void assignData();
@@ -122,6 +123,8 @@ class Civbuilder {
     void recordUniqueTechID(int civIndex, const string &type, int sourceTech, int allocatedTech);
     void assignUniqueUnits();
     void sortEliteUpgrades();
+    map<int, int> separateShipUpgrades();
+    void describeShipUpgrades(int civ);
     void assignBasicTechs();
     void assignUniqueTechs();
     void assignCivBonuses();

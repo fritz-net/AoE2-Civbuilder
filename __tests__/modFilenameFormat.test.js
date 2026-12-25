@@ -18,6 +18,8 @@ describe('Mod Filename Format E2E', () => {
   
   // Generate unique test ID for this test run
   const testId = 'test-filename-' + Date.now();
+  // Like the names that server.js generates
+  const customFilename = '2025-12-02T10-20-30Z_a1b2_v1.6.2';
   let testDir;
 
   beforeEach(() => {
@@ -30,10 +32,10 @@ describe('Mod Filename Format E2E', () => {
       fs.rmSync(testDir, { recursive: true, force: true });
     }
 
-    // Clean up any zip files created
+    // Clean up the zip files of this test. Other tests create mods in the same folder at the same time.
     const files = fs.readdirSync(modsDir);
     files.forEach(file => {
-      if (file.startsWith(testId) || file.match(/^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z_[0-9a-f]{4}_v\d+\.\d+\.\d+\.zip$/)) {
+      if (file.startsWith(testId) || file === `${customFilename}.zip`) {
         const filePath = path.join(modsDir, file);
         try {
           fs.unlinkSync(filePath);
@@ -71,9 +73,6 @@ describe('Mod Filename Format E2E', () => {
     // Create mod folder structure
     await createModFolder(testId, true);
 
-    // Generate a custom filename (simulating what server.js does)
-    const customFilename = `2025-12-02T10-20-30Z_a1b2_v1.6.2`;
-    
     // Zip the mod with custom filename
     await zipModFolder(testId, true, customFilename);
 

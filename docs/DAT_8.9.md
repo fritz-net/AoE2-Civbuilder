@@ -14,27 +14,14 @@ Notes on moving the main DAT from VER 8.8 (December 2025) to VER 8.9 (Steam buil
 - Careening and Dry Dock one age earlier: 8.9 removed the requirement techs, so the mod creates its own.
 - Extra gold from stone, food from wood and wood from berries are now a share of the gathered amount. The techs that raised them for faster workers are gone, because they would count the speed twice.
 
-## Open: card text and game disagree
+## Restored: parts that the DAT no longer has
 
-Either side could be right, so these are unchanged.
+These are in the card texts, so `reconfigureEffects()` adds them again:
 
-| Bonus | Card | In the mod |
-|---|---|---|
-| 5 | foragers 10% faster | 15% |
-| 7 | villagers +5 attack vs. boar | missing in the 8.9 tech |
-| 16 | fishing ships +2 pierce armor | missing in the 8.9 tech |
-| 34 | warships -15/-15/-20% | -10/-15/-20% |
-| 180 | cavalry archers train 33% faster | 25% |
-| 250 | Forging, Iron Casting, Blast Furnace +1 vs. buildings | +1/+1/+2, given on reaching each age |
-| 297 | docks can garrison fishing ships | no effect, all docks can do this in 8.9 |
-| 306 | scorpions -60% gold, benefit from Ballistics | -50% (Imperial Scorpion -60%), and Ballistics covers scorpions for every civ in 8.9 |
-| 339 | military buildings +65 food | +55 |
-| 340 | infantry regenerates 10/20/30 HP | 10/15/30 |
-| 342 | Careening one age earlier | only Dry Dock, because both moved to the University, which needs the Castle Age |
-| 346 | Hei Guang and Xianbei +15/30% HP | +20/30% |
-| 351 | attack 20% faster | 25% |
-| Team 28 | foot archers +2 vs. buildings | +3 |
-| Team 48 | infantry +5 vs. elephants | +10 |
+- Villagers +5 attack vs. boar (bonus 7, last in the 3K DAT), Fishing Ships +2 pierce armor (bonus 16, last in the December 2025 DAT).
+- Gold from kills for Chieftains (last in the December 2025 DAT). It sets resources 274 and 33. In the game that gave 5 gold for a Villager and 20 for a Monk, but nothing for a Trade Cart, so all infantry also gets a task for Trade Carts. With that task, the game gives 20 for a Trade Cart as well.
+- Docks can garrison Fishing Ships for every civ, so bonus 297 gives +10 garrison space.
+- Scorpions cost -50% gold in 8.9, bonus 306 keeps -60%.
 
 ## Open: copied techs lose effect commands
 
@@ -66,3 +53,27 @@ Units, techs and bonuses of Muisca, Mapuche, Tupi, Saxons, Varangians and Danes.
 - The Folwark collects resource 237. The mod sets it to 10% of resource 288, the food of a Pasture, for civs with Folwark and Pastures. The engine counts Pastures as fields, tested in the game.
 - The Hulk line and the new Dock techs of the naval rework have no switches on the website, so every civ gets them.
 - The six civs use the nearest existing voices.
+
+## Chronicles cards
+
+13 cards have effects of the Chronicles civs: civ bonuses 395 to 399, castle tech 68, imperial techs 65 to 67 and team bonuses 86 to 89. The effects are written out in `modding/civbuilder.cpp`, because the Chronicles civs and their techs must stay as they are.
+
+- Sparabaras covers all unique units instead of the Immortals, and Shipyard technologies became Dock technologies.
+- Sagaris adds an attack of class 31. Every unit has an armor of 0 against it, so it ignores armor. Most buildings have that too.
+- Vedic Teachings counts the same 12 University techs as the original.
+- The team bonuses for research speed multiply the time, like the civ bonus of the Achaemenids. The original team bonuses subtract seconds, which could go below 0 together with other bonuses.
+- Bonus 399 is effect function 1002 of the game (resource 33), so the healing itself is not in the DAT.
+- Bonus 398 gives each miner 0.25 food per second while mining, +15% for each Stone Mining tech. In the game that was 53 food next to 100 stone with both techs. Faster miners don't make more food.
+
+## Flemish Militia
+
+- Civ bonus 400 turns on tech 773, which lets the Burgundians train the Flemish Militia at the Barracks from the Feudal Age. The mod builder retires that tech like the other civ bonus techs, so the preset has the card. Techs 774 and 797 make the unit stronger in the Castle and Imperial Age and belong to every civ.
+- Flemish Revolution enables the unit with -1 instead of 1. `modding/buttonlayout.cpp` counts both, otherwise a civ with only that tech loses the unit's place in the Barracks.
+
+## Bonuses of the game's civs that mods had lost
+
+Found by comparing every civ in the DAT with its preset in a finished mod.
+
+- Civ bonuses 401 and 402 are the tech discounts of the Turks and Poles. In the game they are part of the tech tree effect, which the mod builder replaces. 402 also covers the Hussar, because other civs don't have the Winged Hussar.
+- The Georgian preset has card 316 (Fortified Church). That card doesn't give the Warrior Priest, card 193 does.
+- These cards now give more than before, also to civs that were saved earlier: 67 (ships also +15/20% HP in the Castle and Imperial Age), 136 (Fishing Lines without wood; Fishing Lines, Caravan and Guilds faster), 342 (Careening and Dry Dock free instead of -75%), 345 (Villagers also for Wheelbarrow, Hand Cart, Fishing Lines, Gillnets, Caravan and Guilds) and Paper Money (more gold with each wood upgrade).

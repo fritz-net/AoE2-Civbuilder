@@ -150,7 +150,7 @@ void Civbuilder::initialize() {
     this->unitClasses["footArcher"] = {UNIT_ARCHER, UNIT_LONGBOWMAN, UNIT_CROSSBOWMAN, UNIT_CHU_KO_NU, UNIT_SLINGER, UNIT_ARBALESTER, UNIT_ELITE_LONGBOWMAN, UNIT_ELITE_CHU_KO_NU,
                                    UNIT_PLUMED_ARCHER, UNIT_ELITE_PLUMED_ARCHER, UNIT_GENOESE_CROSSBOWMAN, UNIT_ELITE_GENOESE_CROSSBOWMAN, UNIT_RATTAN_ARCHER, UNIT_ELITE_RATTAN_ARCHER, UNIT_COMPOSITE_BOWMAN, UNIT_ELITE_COMPOSITE_BOWMAN,
                                    UNIT_FIRE_ARCHER, UNIT_ELITE_FIRE_ARCHER, UNIT_BLACKWOOD_ARCHER, UNIT_ELITE_BLACKWOOD_ARCHER};
-    this->unitClasses["archerLine"] = {UNIT_ARCHER, UNIT_LONGBOWMAN, UNIT_ARBALESTER};
+    this->unitClasses["archerLine"] = {UNIT_ARCHER, UNIT_CROSSBOWMAN, UNIT_ARBALESTER};
     this->unitClasses["spear"] = {UNIT_SPEARMAN, UNIT_PIKEMAN, UNIT_HALBERDIER, UNIT_SPEARMAN_1, UNIT_PIKEMAN_1, UNIT_HALBERDIER_1};
     this->unitClasses["skirmisher"] = {UNIT_ELITE_SKIRMISHER, UNIT_SKIRMISHER, UNIT_IMPERIAL_SKIRMISHER, UNIT_GENIT, UNIT_GENITX, UNIT_GENITOUR, UNIT_ELITE_GENITOUR,
                                    UNIT_GUECHA_WARRIOR, UNIT_ELITE_GUECHA_WARRIOR};
@@ -192,7 +192,7 @@ void Civbuilder::initialize() {
     this->civBonuses[CIV_BONUS_29_GALLEYS_ATTACK_25_FASTER] = {404};
     this->civBonuses[CIV_BONUS_30_CAMEL_UNITS_25_HIT_POINTS] = {312};
     this->civBonuses[CIV_BONUS_31_GUNPOWDER_UNITS_25_HIT_POINTS] = {301};
-    this->civBonuses[CIV_BONUS_32_GOLD_MINERS_WORK_20_FASTER] = {300};
+    this->civBonuses[CIV_BONUS_32_GOLD_MINERS_WORK_25_FASTER] = {300};
     this->civBonuses[CIV_BONUS_33_SCOUT_CAVALRY_LIGHT_CAVALRY_HUSSAR_1_PIERCE_ARMOR] = {452};
     this->civBonuses[CIV_BONUS_34_WARSHIPS_COST_15_FEUDAL_AGE_15_CASTLE] = {395, 501, 502};
     this->civBonuses[CIV_BONUS_35_INFANTRY_20_HIT_POINTS_STARTING_IN_FEUDAL_AGE] = {416};
@@ -217,7 +217,7 @@ void Civbuilder::initialize() {
     this->civBonuses[CIV_BONUS_54_FISHERMEN_WORK_10_FASTER] = {469};
     this->civBonuses[CIV_BONUS_55_STABLE_UNITS_1P_ARMOR_IN_CASTLE_AND] = {338, 552};
     this->civBonuses[CIV_BONUS_56_VILLAGERS_COST_8_DARK_13_FEUDAL_18] = {496, 497, 498, 553};
-    this->civBonuses[CIV_BONUS_57_MILITARY_UNITS_COST_10_15_20_25] = {152, 153, 154, 155};
+    this->civBonuses[CIV_BONUS_57_MILITARY_UNITS_COST_15_20_25_30] = {152, 153, 154, 155};
     this->civBonuses[CIV_BONUS_58_BUILDINGS_COST_15_STONE] = {519};
     this->civBonuses[CIV_BONUS_59_HOUSES_SUPPORT_10_POPULATION] = {495};
     this->civBonuses[CIV_BONUS_60_VILLAGERS_AFFECTED_BY_BLACKSMITH_UPGRADES_STARTING_IN] = {474, 475, 476, 477, 478, 479};
@@ -227,7 +227,7 @@ void Civbuilder::initialize() {
     this->civBonuses[CIV_BONUS_64_SIEGE_WORKSHOP_UNITS_15_CHEAPER] = {511};
     this->civBonuses[CIV_BONUS_65_ALL_UNITS_COST_20_GOLD] = {559};
     this->civBonuses[CIV_BONUS_66_FORAGERS_GENERATE_A_TRICKLE_OF_WOOD_33] = {453};
-    this->civBonuses[CIV_BONUS_67_SHIPS_10_HP] = {560};
+    this->civBonuses[CIV_BONUS_67_SHIPS_10_HP] = {560, TECH_C_BONUS_SHIPS_PLUS_15_PERCENT_HP, TECH_C_BONUS_SHIPS_PLUS_20_PERCENT_HP};
     this->civBonuses[CIV_BONUS_68_CAN_BUILD_FEITORIA_IN_IMPERIAL_AGE] = {570};
     this->civBonuses[CIV_BONUS_69_CAN_BUILD_CARAVELS_IN_DOCKS] = {596, 597};
     this->civBonuses[CIV_BONUS_70_FOOT_ARCHERS_FIRE_18_FASTER] = {607};
@@ -265,7 +265,7 @@ void Civbuilder::initialize() {
     this->civBonuses[CIV_BONUS_102_EACH_GARRISONED_RELIC_GIVES_1_ATTACK_TO] = {699, 700, 701, 702};
     this->civBonuses[CIV_BONUS_103_CAVALIER_UPGRADE_AVAILABLE_IN_CASTLE_AGE] = {768};
     this->civBonuses[CIV_BONUS_104_GUNPOWDER_UNITS_25_ATTACK] = {769};
-    this->civBonuses[CIV_BONUS_105_ECONOMIC_UPGRADES_COST_33_FOOD_AND_AVAILABLE] = {758, 759, 760, 761, 762, 763, 764, 765, 766, 767};
+    this->civBonuses[CIV_BONUS_105_ECONOMIC_UPGRADES_COST_40_FOOD_AND_AVAILABLE] = {758, 759, 760, 761, 762, 763, 764, 765, 766, 767};
     this->civBonuses[CIV_BONUS_106_FORTIFICATIONS_BUILT_50_TOWN_CENTERS_BUILT_100] = {770};
     this->civBonuses[CIV_BONUS_107_SOLDIERS_RECEIVE_33_LESS_BONUS_DAMAGE] = {771};
     this->civBonuses[CIV_BONUS_108_FARM_UPGRADES_PROVIDE_125_ADDITIONAL_FOOD] = {TECH_C_BONUS_FARMS_EXTRA_FOOD};
@@ -1204,7 +1204,7 @@ void Civbuilder::restoreUniqueTechRequirements() {
 }
 
 // Has to run before the techs are taken from the civs of the game
-void Civbuilder::findVanillaSpecialUnits() {
+void Civbuilder::findVanillaUnits() {
     for (int civID = 1; civID < (int)this->df->Civs.size(); civID++) {
         if (isChroniclesCiv(civID)) {
             continue;
@@ -1226,10 +1226,17 @@ void Civbuilder::findVanillaSpecialUnits() {
             }
             for (const EffectCommand &ec : this->df->Effects[tech.EffectID].EffectCommands) {
                 if (ec.Type == 2 && ec.B == 1) {
-                    this->vanillaSpecialUnits[civID].insert(ec.A);
+                    this->vanillaUnits[civID].insert(ec.A);
                 } else if (ec.Type == 3) {
-                    this->vanillaSpecialUnits[civID].insert({ec.A, ec.B});
+                    this->vanillaUnits[civID].insert({ec.A, ec.B});
                 }
+            }
+        }
+        // Common units like the Hulk line. The game doesn't show common buildings that a civ can't build, for example the Palisade Wall.
+        ButtonLayout layout(this->df, this->hotkeys, civID, Value(arrayValue), {}, {}, this->df->Civs[civID].Units.size(), this->df->Techs.size());
+        for (int id : layout.findUnits()) {
+            if (this->df->Civs[civID].Units[id].Type != genie::UT_Building) {
+                this->vanillaUnits[civID].insert(id);
             }
         }
     }
@@ -1238,7 +1245,7 @@ void Civbuilder::findVanillaSpecialUnits() {
 void Civbuilder::setupData() {
     this->restoreUniqueTechRequirements();
 
-    this->findVanillaSpecialUnits();
+    this->findVanillaUnits();
 
     // Deactivate all civ bonuses tied to techs
     for (Tech &tech : this->df->Techs) {
@@ -1319,7 +1326,7 @@ void Civbuilder::setupData() {
 
     // Burgundian bonus also get discount
     Effect e = Effect();
-    this->createCivBonus(CIV_BONUS_105_ECONOMIC_UPGRADES_COST_33_FOOD_AND_AVAILABLE, e, "C-Bonus, Eco upgrades cost -33% food");
+    this->createCivBonus(CIV_BONUS_105_ECONOMIC_UPGRADES_COST_40_FOOD_AND_AVAILABLE, e, "C-Bonus, Eco upgrades cost -40% food");
 
     // Krepost heal task incase stronghold
     for (Civ &civ : df->Civs) {
@@ -2739,8 +2746,8 @@ void Civbuilder::createNewUnits() {
     attack0.Amount = 0;
     attack0.Class = 3;
     unit::AttackOrArmor attack1 = unit::AttackOrArmor();
-    attack0.Amount = 0;
-    attack0.Class = 11;
+    attack1.Amount = 0;
+    attack1.Class = 11;
     for (Civ &civ : this->df->Civs) {
         for (int i = 0; i < siegeTowers.size(); i++) {
             civ.Units[siegeTowers[i]].Type50.MaxRange = 8;
@@ -2949,6 +2956,42 @@ void Civbuilder::createUniqueTechs() {
         }
     }
     createUT(53, 1, e, "Shigeto Yumi", {750, 0, 0, 350}, 75, 201401);
+
+    // Sparabaras
+    e.EffectCommands.clear();
+    e.Name = "Sparabaras";
+    for (const char *unitClass : {"spear", "unique"}) {
+        for (int unitID : this->unitClasses[unitClass]) {
+            e.EffectCommands.push_back(createEC(4, unitID, -1, 8, amountTypetoD(2, 4)));
+            e.EffectCommands.push_back(createEC(4, unitID, -1, 8, amountTypetoD(1, 3)));
+        }
+    }
+    createUT(68, 0, e, "Sparabaras", {350, 0, 0, 300}, 50, 208152);
+
+    // Sagaris (every unit has an armor of 0 against class 31, so the damage ignores armor)
+    e.EffectCommands.clear();
+    e.Name = "Sagaris";
+    e.EffectCommands.push_back(createEC(4, -1, 12, 9, amountTypetoD(2, 31)));
+    e.EffectCommands.push_back(createEC(4, -1, 47, 9, amountTypetoD(2, 31)));
+    createUT(65, 1, e, "Sagaris", {600, 0, 0, 550}, 50, 208153);
+
+    // Peltasts
+    e.EffectCommands.clear();
+    e.Name = "Peltasts";
+    for (int unitID : this->unitClasses["skirmisher"]) {
+        e.EffectCommands.push_back(createEC(0, unitID, -1, 44, 0));
+    }
+    for (int projectileID : {365, 366, 376, 377}) {
+        e.EffectCommands.push_back(createEC(0, projectileID, -1, 67, 1));
+        e.EffectCommands.push_back(createEC(0, projectileID, -1, 68, 1));
+        e.EffectCommands.push_back(createEC(5, projectileID, -1, 69, 0.33333));
+    }
+    createUT(66, 1, e, "Peltasts", {0, 800, 0, 900}, 50, 208251);
+
+    // Vedic Teachings (assignUniqueTechs adds the techs that make Villagers faster)
+    e.EffectCommands.clear();
+    e.Name = "Vedic Teachings";
+    createUT(67, 1, e, "Vedic Teachings", {1100, 0, 0, 700}, 40, 208252);
 }
 
 void Civbuilder::createCivBonuses() {
@@ -3112,9 +3155,9 @@ void Civbuilder::createCivBonuses() {
     e.EffectCommands.push_back(createEC(5, 13, -1, 104, 0.85));
     this->createCivBonus(CIV_BONUS_122_15_FISHING_SHIP_COST, e, "C-Bonus, -15% fishing ship cost");
 
-    // Dock and university techs cost -33%
+    // Dock and university techs cost -25%
     e.EffectCommands.clear();
-    this->createCivBonus(CIV_BONUS_123_DOCK_UNIVERSITY_TECHS_COST_33, e, "C-Bonus, Dock and university techs cost -33%");
+    this->createCivBonus(CIV_BONUS_123_DOCK_UNIVERSITY_TECHS_COST_25, e, "C-Bonus, Dock and university techs cost -25%");
 
     // Advancing to Imp cost -33%
     e.EffectCommands.clear();
@@ -3143,12 +3186,12 @@ void Civbuilder::createCivBonuses() {
     e.EffectCommands.push_back(createEC(1, 195, 0, -1, 1.3));
     this->createCivBonus(CIV_BONUS_127_BUILDERS_30_FASTER, e, "C-Bonus, Builders 30% faster");
 
-    // Military units created 11% faster
+    // Military units created 15% faster
     e.EffectCommands.clear();
     for (int i = 0; i < militaryClasses.size(); i++) {
-        e.EffectCommands.push_back(createEC(5, -1, militaryClasses[i], 101, 0.9));
+        e.EffectCommands.push_back(createEC(5, -1, militaryClasses[i], 101, 1 / 1.15));
     }
-    this->createCivBonus(CIV_BONUS_128_MILITARY_UNITS_CREATED_11_FASTER, e, "C-Bonus, Military units created 11% faster");
+    this->createCivBonus(CIV_BONUS_128_MILITARY_UNITS_CREATED_15_FASTER, e, "C-Bonus, Military units created 15% faster");
 
     // Villagers carry +3
     e.EffectCommands.clear();
@@ -3211,6 +3254,10 @@ void Civbuilder::createCivBonuses() {
     for (int i = 0; i < ecoUpgrades.size(); i++) {
         e.EffectCommands.push_back(createEC(101, ecoUpgrades[i], 1, 0, 0));
         e.EffectCommands.push_back(createEC(103, ecoUpgrades[i], -1, 2, 0.5));
+    }
+    e.EffectCommands.push_back(createEC(101, TECH_FISHING_LINES, 1, 0, 0));
+    for (int tech : {TECH_FISHING_LINES, TECH_CARAVAN, TECH_GUILDS}) {
+        e.EffectCommands.push_back(createEC(103, tech, -1, 2, 0.5));
     }
     this->createCivBonus(CIV_BONUS_136_ECO_UPGRADES_NO_WOOD_FASTER, e, "C-Bonus, Eco upgrades no wood and faster");
 
@@ -4310,8 +4357,14 @@ void Civbuilder::createCivBonuses() {
         TECH_C_BONUS_PLUS_40_PERCENT_CAV_BONUS_DAMAGE
     };
 
-    // Garrison fishing ships
+    // Garrison fishing ships: every civ can do this since DAT 8.9, so the bonus also gives more space
     this->civBonuses[CIV_BONUS_297_CAN_GARRISON_DOCKS_WITH_FISHING_SHIPS] = {TECH_C_BONUS_DOCKS_GARRISON};
+    e.EffectCommands.clear();
+    for (int dock : docks) {
+        e.EffectCommands.push_back(createEC(4, dock, -1, 2, 10));
+    }
+    e.EffectCommands.push_back(createEC(4, UNIT_HARBOR, -1, 2, 10));
+    this->createCivBonus(CIV_BONUS_297_CAN_GARRISON_DOCKS_WITH_FISHING_SHIPS, e, "C-Bonus, Docks +10 garrison space");
 
     // Thirisadai
     this->civBonuses[CIV_BONUS_298_CAN_TRAIN_THIRISADAI_IN_DOCKS] = {TECH_THIRISADAI_MAKE_AVAIL};
@@ -4338,14 +4391,7 @@ void Civbuilder::createCivBonuses() {
     };
 
     // Galleys and Dromons armor
-    e.EffectCommands.clear();
-    e.EffectCommands.push_back(createEC(4, 21, -1, 8, amountTypetoD(1, 3)));
-    e.EffectCommands.push_back(createEC(4, 21, -1, 8, amountTypetoD(1, 4)));
-    e.EffectCommands.push_back(createEC(4, 442, -1, 8, amountTypetoD(2, 3)));
-    e.EffectCommands.push_back(createEC(4, 442, -1, 8, amountTypetoD(2, 4)));
-    e.EffectCommands.push_back(createEC(4, 1795, -1, 8, amountTypetoD(2, 3)));
-    e.EffectCommands.push_back(createEC(4, 1795, -1, 8, amountTypetoD(2, 4)));
-    this->createCivBonus(CIV_BONUS_302_NAVY_ARMOR, e, "C-Bonus, Navy armor");
+    this->civBonuses[CIV_BONUS_302_NAVY_ARMOR] = {TECH_C_BONUS_NAVY_ARMOR};
 
     // Battle Elephants +1/+1P armor
     this->civBonuses[CIV_BONUS_303_ELEPHANT_UNITS_1_1P_ARMOR] = {TECH_C_BONUS_BATTLE_ELEPHANT_ARMOR};
@@ -4361,7 +4407,7 @@ void Civbuilder::createCivBonuses() {
     };
 
     // Scorpions cheap and ballistics
-    this->civBonuses[CIV_BONUS_306_SCORPIONS_COST_60_GOLD_AND_BENEFIT_FROM] = {TECH_C_BONUS_CHEAPER_SCORPIONS};
+    this->civBonuses[CIV_BONUS_306_SCORPIONS_COST_50_GOLD_AND_BENEFIT_FROM] = {TECH_C_BONUS_CHEAPER_SCORPIONS};
 
     // Legionary
     this->civBonuses[CIV_BONUS_307_LEGIONARY_REPLACES_TWO_HANDED_SWORDSMAN_CHAMPION] = {
@@ -4543,7 +4589,7 @@ void Civbuilder::createCivBonuses() {
     t.Civ = 99;
     t.EffectID = meleeAttack1;
     this->df->Techs.push_back(t);
-    techIDs.push_back((int)(this->df->Techs.size() - 1));
+    this->doubledMeleeBonusDamage.push_back((int)(this->df->Techs.size() - 1));
 
     t = Tech();
     t.Name = "Double iron casting gives bonus damage";
@@ -4552,7 +4598,7 @@ void Civbuilder::createCivBonuses() {
     t.Civ = 99;
     t.EffectID = meleeAttack1;
     this->df->Techs.push_back(t);
-    techIDs.push_back((int)(this->df->Techs.size() - 1));
+    this->doubledMeleeBonusDamage.push_back((int)(this->df->Techs.size() - 1));
 
     t = Tech();
     t.Name = "Double blast furnace gives bonus damage";
@@ -4561,7 +4607,7 @@ void Civbuilder::createCivBonuses() {
     t.Civ = 99;
     t.EffectID = meleeAttack2;
     this->df->Techs.push_back(t);
-    techIDs.push_back((int)(this->df->Techs.size() - 1));
+    this->doubledMeleeBonusDamage.push_back((int)(this->df->Techs.size() - 1));
 
     // Ranged attack
     e.EffectCommands.clear();
@@ -4859,7 +4905,7 @@ void Civbuilder::createCivBonuses() {
     // Jian Swordsmen and Hei Guang Cavalry +2 attack in Imperial Age
     this->civBonuses[CIV_BONUS_341_JIAN_SWORDSMEN_AND_HEI_GUANG_CAVALRY_2] = {TECH_C_BONUS_JIAN_HEI_KUANG_ATTACK};
 
-    // Careening, Dry Dock available one age earlier, cost and research time -75%
+    // Careening, Dry Dock free and available one age earlier
     // The game no longer has requirement techs for this, so create our own
     this->civBonuses[CIV_BONUS_342_CAREENING_DRY_DOCK_AVAILABLE_ONE_AGE_EARLIER] = {TECH_C_BONUS_EARLY_CAREENING_DRY_DOCK};
     e.EffectCommands.clear();
@@ -4874,7 +4920,7 @@ void Civbuilder::createCivBonuses() {
     // Sun Jian
     this->civBonuses[CIV_BONUS_344_GAIN_ACCESS_TO_SUN_JIAN] = {TECH_SUN_JIAN_MAKE_AVAIL};
 
-    // Receive one free Villager for each Mill, Lumber- and Mining Camp technology researched
+    // Receive one free Villager for each economic upgrade researched
     this->civBonuses[CIV_BONUS_345_RECEIVE_ONE_FREE_VILLAGER_FOR_EACH_MILL] = {
         TECH_C_BONUS_FRE_VILL_PLUS_BIT_AXE, 
         TECH_C_BONUS_FRE_VILL_PLUS_BOW_SAW, 
@@ -4885,7 +4931,13 @@ void Civbuilder::createCivBonuses() {
         TECH_C_BONUS_FRE_VILL_PLUS_GOLD_MINING, 
         TECH_C_BONUS_FRE_VILL_PLUS_GOLD_SHAFT, 
         TECH_C_BONUS_FRE_VILL_PLUS_STONE_MINING, 
-        TECH_C_BONUS_FRE_VILL_PLUS_STONE_SHAFT
+        TECH_C_BONUS_FRE_VILL_PLUS_STONE_SHAFT,
+        TECH_C_BONUS_FRE_VILL_PLUS_WHEELBARROW,
+        TECH_C_BONUS_FRE_VILL_PLUS_HAND_CART,
+        TECH_C_BONUS_FRE_VILL_PLUS_GILLNETS,
+        TECH_C_BONUS_FRE_VILL_PLUS_CARAVAN,
+        TECH_C_BONUS_FRE_VILL_PLUS_GUILDS,
+        TECH_C_BONUS_FRE_VILL_PLUS_FISHING_LINES
     };
 
     // Hei Guang Cavalry and Xianbei Raider +15/30% HP in Castle/Imperial Age
@@ -5021,6 +5073,7 @@ void Civbuilder::createCivBonuses() {
         TECH_IBIRAPEMA_WARRIOR_MAKE_AVAIL,
         TECH_ELITE_IBIRAPEMA_WARRIOR
     };
+    this->civBonuses[CIV_BONUS_400_CAN_RECRUIT_FLEMISH_MILITIA] = {TECH_FLEMISH_MILITIA_MAKE_AVAIL};
     this->civBonuses[CIV_BONUS_383_DROP_SITES_PROVIDE_35_FOOD_AND_10_STONE] = {TECH_C_BONUS_DROPSITES_PLUS_35_FOOD_PLUS_10_STONE};
     this->civBonuses[CIV_BONUS_384_FOOT_SOLDIERS_COST_5_PER_TOWN_CENTER_OR_CASTLE] = {TECH_C_BONUS_CASTLE_AND_TC_FOOT_SOLDIERS_DISCOUNT};
     this->civBonuses[CIV_BONUS_385_TOWERS_AND_CASTLES_FIRE_100_ARROWS_IN_CASTLE_AGE] = {TECH_C_BONUS_TOWERS_AND_CASTLES_X2_ARROWS};
@@ -5039,6 +5092,58 @@ void Civbuilder::createCivBonuses() {
     this->civBonuses[CIV_BONUS_392_LOOT_25_OF_DESTROYED_BUILDINGS] = {TECH_C_BONUS_RAZING_BOUNTY};
     this->civBonuses[CIV_BONUS_393_BARRACKS_AND_SIEGE_WORKSHOP_UPGRADES_COST_66_GOLD] = {TECH_C_BONUS_BARRACKS_SIEGE_WORKSHOP_UPGRADES_CHEAPER_GOLD};
     this->civBonuses[CIV_BONUS_394_VARANGIAN_GUARDS_AND_LONGSHIPS_MOVE_10_FASTER] = {TECH_C_BONUS_LONGSHIPS_AND_VARANGIAN_GUARD_SPEED};
+
+    // Bonuses of the Chronicles civs. They are written out here instead of using the techs of the Chronicles civs, because those must stay untouched
+
+    // Infantry armor upgrades also apply to cavalry (reconfigureEffects fills the effects with those of the barding armors)
+    e.EffectCommands.clear();
+    for (const auto &[infantryArmor, bardingArmor] : sharedArmorTechs) {
+        this->createCivBonus(CIV_BONUS_395_INFANTRY_ARMOR_UPGRADES_APPLY_TO_CAVALRY, e, "C-Bonus, Cavalry shares infantry armor " + to_string(infantryArmor),
+                             {infantryArmor});
+    }
+
+    // Skirmishers regenerate 5/10 HP per minute in Feudal/Castle Age
+    e.EffectCommands.clear();
+    for (int unitID : this->unitClasses["skirmisher"]) {
+        e.EffectCommands.push_back(createEC(4, unitID, -1, 109, 5));
+    }
+    this->createCivBonus(CIV_BONUS_396_SKIRMISHERS_REGENERATE, e, "C-Bonus, Skirmishers regenerate in Feudal Age", {101});
+    this->createCivBonus(CIV_BONUS_396_SKIRMISHERS_REGENERATE, e, "C-Bonus, Skirmishers regenerate in Castle Age", {102});
+
+    // Buildings and towers +3 line of sight
+    e.EffectCommands.clear();
+    for (int buildingClass : {3, 52}) {
+        e.EffectCommands.push_back(createEC(4, -1, buildingClass, 1, 3));
+        e.EffectCommands.push_back(createEC(4, -1, buildingClass, 23, 3));
+    }
+    this->createCivBonus(CIV_BONUS_397_BUILDINGS_AND_TOWERS_3_LINE_OF_SIGHT, e, "C-Bonus, Buildings +3 line of sight");
+
+    // Stone Miners generate food (their task already produces it, scaled with resource 512, which is 0 without the bonus)
+    e.EffectCommands.clear();
+    e.EffectCommands.push_back(createEC(1, 512, 1, -1, 1));
+    this->createCivBonus(CIV_BONUS_398_STONE_MINERS_GENERATE_FOOD, e, "C-Bonus, Stone Miners generate food");
+    e.EffectCommands.clear();
+    e.EffectCommands.push_back(createEC(6, 512, -1, -1, 1.15));
+    this->createCivBonus(CIV_BONUS_398_STONE_MINERS_GENERATE_FOOD, e, "C-Bonus, Stone Mining food", {TECH_STONE_MINING});
+    this->createCivBonus(CIV_BONUS_398_STONE_MINERS_GENERATE_FOOD, e, "C-Bonus, Stone Shaft Mining food", {TECH_STONE_SHAFT_MINING});
+
+    // Stable units heal when no enemies are nearby (effect function 1002 of the game)
+    e.EffectCommands.clear();
+    e.EffectCommands.push_back(createEC(1, 33, 0, -1, 1002));
+    this->createCivBonus(CIV_BONUS_399_STABLE_UNITS_HEAL_WHEN_NO_ENEMIES_ARE_NEARBY, e, "C-Bonus, Stable units heal when no enemies are nearby", {102});
+
+    // Discounts that the Turks and Poles have in their tech tree effect in the game
+    e.EffectCommands.clear();
+    e.EffectCommands.push_back(createEC(101, TECH_BOMBARD_TOWER, 0, 2, 0.5));
+    e.EffectCommands.push_back(createEC(101, TECH_BOMBARD_TOWER, 1, 2, 0.5));
+    e.EffectCommands.push_back(createEC(101, TECH_ELITE_CANNON_GALLEY, 1, 2, 0.5));
+    e.EffectCommands.push_back(createEC(101, TECH_ELITE_CANNON_GALLEY, 3, 2, 0.5));
+    this->createCivBonus(CIV_BONUS_401_GUNPOWDER_TECHNOLOGIES_COST_50, e, "C-Bonus, Gunpowder techs cost -50%");
+    e.EffectCommands.clear();
+    for (int tech : {TECH_BLOODLINES, TECH_LIGHT_CAVALRY, TECH_HUSSAR, TECH_WINGED_HUSSAR}) {
+        e.EffectCommands.push_back(createEC(101, tech, 0, 2, 0.5));
+    }
+    this->createCivBonus(CIV_BONUS_402_BLOODLINES_AND_SCOUT_LINE_UPGRADES_COST_50_FOOD, e, "C-Bonus, Bloodlines and Scout line upgrades -50% food");
 
     // Make the trickle bonuses that are a fixed rate work with each other
     // (stone to gold, wood to food and berries to wood are a share of what is gathered, so faster workers are already included)
@@ -5530,6 +5635,7 @@ void Civbuilder::createTeamBonuses() {
     for (int i = 0; i < docks.size(); i++) {
         e.EffectCommands.push_back(createEC(5, docks[i], -1, 13, 1.2));
     }
+    e.EffectCommands.push_back(createEC(5, UNIT_HARBOR, -1, 13, 1.2));
     this->createTeamBonus(57, e, "Docks +20% work rate");
 
     // Monasteries 3x HP
@@ -5708,12 +5814,23 @@ void Civbuilder::createTeamBonuses() {
     // Danes TB
     this->teamBonuses[85] = 1457;
 
+    // Stable, Dock and Barracks technologies research 50% faster (assignTeamBonuses and recalculateTechDiscounts add the techs)
+    e.EffectCommands.clear();
+    this->createTeamBonus(86, e, "Team Bonus, Stable techs 50% faster");
+    this->createTeamBonus(87, e, "Team Bonus, Dock techs 50% faster");
+    this->createTeamBonus(88, e, "Team Bonus, Barracks techs 50% faster");
+
+    // Trade Carts move 15% faster
+    e.EffectCommands.clear();
+    e.EffectCommands.push_back(createEC(5, -1, 19, 5, 1.15));
+    this->createTeamBonus(89, e, "Team Bonus, Trade Carts 15% faster");
+
     // Mangonel-line minimum range reduced (the Koreans had this until the game gave them the Villager line of sight)
     e.EffectCommands.clear();
     for (int mangonel : {UNIT_MANGONEL, UNIT_ONAGER, UNIT_SIEGE_ONAGER}) {
         e.EffectCommands.push_back(createEC(0, mangonel, -1, 20, 1));
     }
-    this->createTeamBonus(86, e, "Mangonel-line minimum range reduced");
+    this->createTeamBonus(90, e, "Mangonel-line minimum range reduced");
 }
 
 void Civbuilder::reconfigureEffects() {
@@ -5735,6 +5852,8 @@ void Civbuilder::reconfigureEffects() {
     giveUnitsNewBonus(this->df, this->unitClasses["lightCav"], 22);
     giveUnitsNewBonus(this->df, this->unitClasses["lightCav"], 26);
     giveUnitsNewBonus(this->df, {82, 1251}, 11);
+    giveUnitsNewBonus(this->df, {82, 1251}, 1);
+    giveUnitsNewBonus(this->df, this->unitClasses["gunpowder"], 11);
     giveUnitsNewBonus(this->df, {236}, 17);
     giveClassNewBonus(this->df, 52, 8);
     giveUnitsNewBonus(this->df, this->unitClasses["lightCav"], 23);
@@ -5745,6 +5864,8 @@ void Civbuilder::reconfigureEffects() {
     giveUnitsNewBonus(this->df, this->unitClasses["unique"], 19);
     giveClassNewBonus(this->df, 52, 19);
     giveClassNewBonus(this->df, 36, 19);
+    giveClassNewBonus(this->df, 12, 31);
+    giveClassNewBonus(this->df, 47, 31);
 
     cout << "[C++]: Recompiling units lists..." << endl;
     // Recompile units list
@@ -5984,11 +6105,11 @@ void Civbuilder::reconfigureEffects() {
         this->df->Effects[338].EffectCommands.push_back(createEC(5, settlement, -1, 100, 0.5));
     }
 
-    // Gold miners work 20% faster
-    this->df->Effects[this->df->Techs[300].EffectID].EffectCommands = {createEC(5, 579, -1, 13, 1.2), createEC(5, 581, -1, 13, 1.2)};
+    // Gold miners work 25% faster
+    this->df->Effects[this->df->Techs[300].EffectID].EffectCommands = {createEC(5, 579, -1, 13, 1.25), createEC(5, 581, -1, 13, 1.25)};
 
-    // Military units cost -10, 15, 20, 25% food, each age on top of the previous one
-    const map<int, float> militaryFoodCosts = {{152, 0.9}, {153, 0.85 / 0.9}, {154, 0.8 / 0.85}, {155, 0.75 / 0.8}};
+    // Military units cost -15, 20, 25, 30% food, each age on top of the previous one
+    const map<int, float> militaryFoodCosts = {{152, 0.85}, {153, 0.8 / 0.85}, {154, 0.75 / 0.8}, {155, 0.7 / 0.75}};
     for (const auto &[tech, multiplier] : militaryFoodCosts) {
         Effect &effect = this->df->Effects[this->df->Techs[tech].EffectID];
         effect.EffectCommands.clear();
@@ -6083,10 +6204,17 @@ void Civbuilder::reconfigureEffects() {
     this->df->Effects[647].EffectCommands.push_back(createEC(4, UNIT_IMP_SCORPION, -1, 23, 1));
     this->df->Effects[663].EffectCommands.push_back(createEC(4, UNIT_IMP_SCORPION, -1, 102, 1));
     this->df->Effects[663].EffectCommands.push_back(createEC(4, UNIT_IMP_SCORPION, -1, 107, 1));
-    this->df->Effects[900].EffectCommands.push_back(createEC(5, UNIT_IMP_SCORPION, -1, 105, 0.4));
+    this->df->Effects[900].EffectCommands.clear();
+    for (int scorpion : {UNIT_SCORPION, UNIT_HEAVY_SCORPION, UNIT_IMP_SCORPION}) {
+        this->df->Effects[900].EffectCommands.push_back(createEC(5, scorpion, -1, 105, 0.5));
+    }
     this->df->Effects[93].EffectCommands.push_back(createEC(0, UNIT_IMP_SCORPION_PROJECTILE, -1, 19, 1));
     this->df->Effects[93].EffectCommands.push_back(createEC(0, UNIT_IMP_SCORPION_PROJECTILE_FIRE, -1, 19, 1));
-    this->df->Effects[483].EffectCommands.clear();
+    // Rocketry: flat attack for scorpions, the game's own effect for Rocket Carts and Lou Chuans
+    vector<EffectCommand> &rocketry = this->df->Effects[483].EffectCommands;
+    rocketry.erase(remove_if(rocketry.begin(), rocketry.end(), [](const EffectCommand &ec) {
+        return ec.A == 279 || ec.A == 542 || ec.A == 1120 || ec.A == 1122;
+    }), rocketry.end());
     this->df->Effects[483].EffectCommands.push_back(createEC(4, 279, -1, 9, amountTypetoD(4, 3)));
     this->df->Effects[483].EffectCommands.push_back(createEC(4, 542, -1, 9, amountTypetoD(4, 3)));
     this->df->Effects[483].EffectCommands.push_back(createEC(4, UNIT_IMP_SCORPION, -1, 9, amountTypetoD(4, 3)));
@@ -6195,13 +6323,6 @@ void Civbuilder::reconfigureEffects() {
     this->df->Effects[1076].EffectCommands.push_back(createEC(4, 1944, -1, 9, amountTypetoD(2, 4)));
     this->df->Effects[1076].EffectCommands.push_back(createEC(4, 1946, -1, 9, amountTypetoD(2, 4)));
 
-    // Make Wu research bonus actually use the new dat feature
-    this->df->Effects[1079].EffectCommands.clear();
-    this->df->Effects[1079].EffectCommands.push_back(createEC(8, 374, 17, -1, 0.25));
-    this->df->Effects[1079].EffectCommands.push_back(createEC(8, 374, -3, -1, 0.25));
-    this->df->Effects[1079].EffectCommands.push_back(createEC(8, 375, 17, -1, 0.25));
-    this->df->Effects[1079].EffectCommands.push_back(createEC(8, 375, -3, -1, 0.25));
-
     // Make Khitan bonuses actually use the new dat feature
     this->df->Effects[1004].EffectCommands.clear();
     this->df->Effects[1004].EffectCommands.push_back(createEC(8, 218, 17, -1, 0.5));
@@ -6212,16 +6333,16 @@ void Civbuilder::reconfigureEffects() {
     customUnitClass.insert(customUnitClass.begin(), this->unitClasses["lightCav"].begin(), this->unitClasses["lightCav"].end());
     this->df->Effects[1011].EffectCommands.clear();
     for (int i = 0; i < customUnitClass.size(); i++) {
-        this->df->Effects[1011].EffectCommands.push_back(createEC(5, customUnitClass[i], -1, 101, 0.8));
+        this->df->Effects[1011].EffectCommands.push_back(createEC(5, customUnitClass[i], -1, 101, 1 / 1.15));
     }
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 197, -1, 2, 0.8));
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 429, -1, 2, 0.8));
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 98, -1, 2, 0.8));
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 655, -1, 2, 0.8));
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 430, -1, 2, 0.8));
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 254, -1, 2, 0.8));
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 428, -1, 2, 0.8));
-    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 786, -1, 2, 0.8));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 197, -1, 2, 1 / 1.15));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 429, -1, 2, 1 / 1.15));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 98, -1, 2, 1 / 1.15));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 655, -1, 2, 1 / 1.15));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 430, -1, 2, 1 / 1.15));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 254, -1, 2, 1 / 1.15));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 428, -1, 2, 1 / 1.15));
+    this->df->Effects[1011].EffectCommands.push_back(createEC(103, 786, -1, 2, 1 / 1.15));
 
     // Make effects that apply to one unique unit apply to all unique units
     vector<EffectCommand> &logistica = this->df->Effects[493].EffectCommands;
@@ -6369,6 +6490,38 @@ void Civbuilder::reconfigureEffects() {
     this->df->Effects[481].EffectCommands.push_back(createEC(4, 1665, -1, 104, 70));
     this->df->Effects[481].EffectCommands.push_back(createEC(4, 1665, -1, 106, -70));
 
+    // Fortified Bastions affects Kreposts
+    this->df->Effects[this->df->Techs[TECH_FORTIFIED_BASTIONS].EffectID].EffectCommands.push_back(createEC(4, UNIT_KREPOST, -1, 109, 500));
+
+    // The -20% gold for all units leaves out Conquistadors and Arambai
+    this->df->Effects[this->df->Techs[TECH_C_BONUS_ALL_UNITS_20_PERCENT_GOLD].EffectID].EffectCommands.push_back(createEC(5, -1, 23, 105, 0.8));
+
+    // Parts of bonuses that later versions of the game removed
+    vector<EffectCommand> &hunting = this->df->Effects[this->df->Techs[TECH_C_BONUS_HUNTING_BONUSES].EffectID].EffectCommands;
+    addMissingEC(hunting, createEC(4, 122, -1, 9, amountTypetoD(5, 24)));
+    addMissingEC(hunting, createEC(4, 216, -1, 9, amountTypetoD(5, 24)));
+    addMissingEC(this->df->Effects[this->df->Techs[TECH_C_BONUS_BETTER_FISHING_SHIPS].EffectID].EffectCommands, createEC(4, -1, 21, 8, amountTypetoD(2, 3)));
+    vector<EffectCommand> &chieftains = this->df->Effects[this->df->Techs[TECH_CHIEFTAINS].EffectID].EffectCommands;
+    addMissingEC(chieftains, createEC(1, 274, 1, -1, 1));
+    addMissingEC(chieftains, createEC(1, 33, 0, -1, 5));
+    // The game only gives gold for Villagers and Monks after that. Resource 274 is 0 without Chieftains.
+    for (Civ &civ : this->df->Civs) {
+        if (civ.Units.size() <= UNIT_VARANGIAN_GUARD) continue; // Older DATs
+        Task goldForTradeCarts;
+        for (Task &task : civ.Units[UNIT_VARANGIAN_GUARD].Bird.TaskList) {
+            if (task.ActionType == 154 && task.ClassID == 18) goldForTradeCarts = task;
+        }
+        if (goldForTradeCarts.ActionType != 154) continue;
+        goldForTradeCarts.ClassID = 19;
+        goldForTradeCarts.ResourceMultiplier = 274;
+        goldForTradeCarts.WorkValue1 = 20;
+        for (Unit &unit : civ.Units) {
+            if (unit.Class != 6 || unit.Type != 70) continue;
+            goldForTradeCarts.ID = unit.Bird.TaskList.size();
+            unit.Bird.TaskList.push_back(goldForTradeCarts);
+        }
+    }
+
     // Fortifications built faster affects Kreposts
     this->df->Effects[795].EffectCommands.push_back(createEC(5, 1251, -1, 101, 0.66666667));
 
@@ -6439,6 +6592,13 @@ void Civbuilder::reconfigureEffects() {
     // Siege tower attack + svan towers
     // Siege tower attack + bonus damage vs cav
     // Siege tower attack + stronghold
+
+    // Cavalry shares the infantry armor upgrades, copied here so that the changes to the barding armors above are included
+    for (int i = 0; i < sharedArmorTechs.size(); i++) {
+        const int sharedTech = this->civBonuses[CIV_BONUS_395_INFANTRY_ARMOR_UPGRADES_APPLY_TO_CAVALRY][i];
+        const int bardingArmor = sharedArmorTechs[i].second;
+        this->df->Effects[this->df->Techs[sharedTech].EffectID].EffectCommands = this->df->Effects[this->df->Techs[bardingArmor].EffectID].EffectCommands;
+    }
 
     // This has to happen after effects are reconfigured because it uses effects directly
     this->assignTeamBonuses();
@@ -6608,7 +6768,7 @@ void Civbuilder::assignButtons() {
         ButtonLayout layout(this->df, this->hotkeys, getCivID(i), this->config["button_layout"][i], uniqueUnits, {UNIT_CONDOTTIERO_1, UNIT_GENITOUR},
                             this->numOriginalUnits, this->numOriginalTechs);
         layout.resolve();
-        layout.hideUnits(this->vanillaSpecialUnits[getCivID(i)]);
+        layout.hideUnits(this->vanillaUnits[getCivID(i)]);
         this->buttonLayouts.append(layout.toJson());
     }
 }
@@ -6680,7 +6840,66 @@ void Civbuilder::assignUniqueUnits() {
     }
 }
 
+// Warships upgrades the Galley, the Fire Galley and the Hulk at once. With one tech for each, civs can go without one of them.
+map<int, int> Civbuilder::separateShipUpgrades() {
+    const map<int, int> ships = {{WAR_GALLEY_INDEX, UNIT_GALLEY}, {FIRE_SHIP_INDEX, UNIT_FIRE_GALLEY}, {WAR_HULK_INDEX, UNIT_HULK}};
+    map<int, int> upgradeTechs;
+    for (const auto &[index, ship] : ships) {
+        vector<EffectCommand> &warships = this->df->Effects[this->df->Techs[TECH_WAR_GALLEY].EffectID].EffectCommands;
+        Effect effect;
+        for (const EffectCommand &ec : warships) {
+            if (ec.Type == 3 && ec.A == ship) {
+                effect.EffectCommands.push_back(ec);
+            }
+        }
+        // Older dats don't have all of these ships
+        if (effect.EffectCommands.empty()) {
+            continue;
+        }
+        warships.erase(remove_if(warships.begin(), warships.end(), [ship = ship](const EffectCommand &ec) { return ec.Type == 3 && ec.A == ship; }), warships.end());
+        effect.Name = "Warships, " + this->df->Civs[0].Units[ship].Name;
+        this->df->Effects.push_back(effect);
+
+        Tech tech;
+        tech.Name = effect.Name;
+        tech.Civ = -1;
+        tech.RequiredTechs.push_back(TECH_WAR_GALLEY);
+        tech.RequiredTechCount = 1;
+        tech.EffectID = (int)(this->df->Effects.size() - 1);
+        this->df->Techs.push_back(tech);
+        upgradeTechs[index] = (int)(this->df->Techs.size() - 1);
+    }
+    return upgradeTechs;
+}
+
+// The texts of Warships and Heavy Warships name all three ships. If a civ goes without some of them, it needs another one.
+// The texts are in process_mod/shipUpgrades.js, one for each combination. A tech that upgrades nothing is taken out.
+void Civbuilder::describeShipUpgrades(int civ) {
+    const int techs[] = {TECH_WAR_GALLEY, TECH_GALLEON};
+    const Json::Value &techtree = this->config["techtree"][civ];
+    // Heavy Warships need the Medium Warships, and Dragon Ships need the Heavy Warships
+    const Json::Value &bonuses = this->config["civ_bonus"][civ];
+    bool isNeeded = any_of(bonuses.begin(), bonuses.end(), [](const Json::Value &bonus) { return (bonus.isArray() ? bonus[0] : bonus) == CIV_BONUS_362_BONUS_362; });
+    for (int tier = 1; tier >= 0; tier--) {
+        const vector<int> &ships = SHIP_UPGRADE_INDICES[tier];
+        int combination = 0;
+        for (int bit = 0; bit < (int)ships.size(); bit++) {
+            // Trees from before the Hulk could be picked don't have all entries
+            if ((int)techtree.size() <= ships[bit] || techtree[ships[bit]] == 1) {
+                combination |= 1 << bit;
+            }
+        }
+        isNeeded |= combination != 0;
+        if (!isNeeded) {
+            this->disableTechs(civ, {techs[tier]});
+        } else if (combination != 7) {
+            this->df->Effects[techTreeIDs[civ]].EffectCommands.push_back(createEC(8, techs[tier], 8, -1, SHIP_UPGRADE_STRINGS + tier * 8 + combination));
+        }
+    }
+}
+
 void Civbuilder::assignBasicTechs() {
+    const map<int, int> shipUpgrades = this->separateShipUpgrades();
     // Regional units (eagles, camels, battle elephants, ...) are disabled for everyone unless the tech tree enables them
     set<int> regionalTechs;
     for (const EffectCommand &ec : this->df->Effects[this->df->Techs[TECH_DISABLE_REGIONALS].EffectID].EffectCommands) {
@@ -6693,14 +6912,21 @@ void Civbuilder::assignBasicTechs() {
         for (int j = 0; j < this->config["techtree"][i].size(); j++) {
             if (this->config["techtree"][i][j] == 0) {
                 // Disable tech
-                if (basicTechs[j] != -1) {
-                    ai["civs"][i]["tt"].append(basicTechs[j]);
-                    this->df->Effects[techTreeIDs[i]].EffectCommands.push_back(createEC(102, -1, -1, -1, basicTechs[j]));
+                const int tech = shipUpgrades.count(j) ? shipUpgrades.at(j) : basicTechs[j];
+                if (tech != -1) {
+                    ai["civs"][i]["tt"].append(tech);
+                    this->disableTechs(i, {tech});
+                }
+                // The game has a second tech for the Palisade Wall
+                if (j == PALISADE_WALL_INDEX) {
+                    this->disableTechs(i, {TECH_PALISADE_WALL_MAKE_AVAIL});
                 }
             } else if (regionalTechs.count(basicTechs[j])) {
                 this->df->Effects[techTreeIDs[i]].EffectCommands.push_back(createEC(8, basicTechs[j], 12, -1, 1));
             }
         }
+
+        this->describeShipUpgrades(i);
 
         // Default: scout start
         this->df->Civs[getCivID(i)].Resources[263] = 448;
@@ -6889,6 +7115,33 @@ void Civbuilder::assignUniqueTechs() {
             this->multipliedEffects.push_back({allocatedTech, impCopies});
 
             switch (impIndex) {
+                // Paper Money, the trickle grows with the wood upgrades (not once more for each copy, the trickle itself is multiplied)
+                case 35: {
+                    for (int woodTech : {TECH_PAPER_MONEY_PLUS_DOUBLE_BIT_AXE, TECH_PAPER_MONEY_PLUS_BOW_SAW, TECH_PAPER_MONEY_PLUS_TWO_MAN_SAW}) {
+                        allocateTech(this->df, woodTech, getCivID(i));
+                    }
+                    break;
+                }
+                // Vedic Teachings, Villagers work 2% faster for each of these University techs
+                case 67: {
+                    Effect fasterVillagers = Effect();
+                    fasterVillagers.Name = "Vedic Teachings, Villagers 2% faster";
+                    fasterVillagers.EffectCommands.push_back(createEC(5, -1, 4, 13, 1.02));
+                    this->df->Effects.push_back(fasterVillagers);
+                    int effectID = (int)(this->df->Effects.size() - 1);
+                    for (int universityTech : vedicTeachingsTechs) {
+                        Tech t = Tech();
+                        t.Name = "Vedic Teachings, " + this->df->Techs[universityTech].Name;
+                        t.RequiredTechs = {(int16_t)universityTech, (int16_t)allocatedTech};
+                        t.RequiredTechCount = 2;
+                        t.Civ = getCivID(i);
+                        t.EffectID = effectID;
+                        setResearchLocation(t, -1, 0, 0);
+                        this->df->Techs.push_back(t);
+                        this->multipliedEffects.push_back({(int)(this->df->Techs.size() - 1), impCopies});
+                    }
+                    break;
+                }
                 // Allow teammates to train ten of your unique unit for free
                 // Turn the free-kipchak into free-uniqueunit
                 case 9: {
@@ -6918,6 +7171,8 @@ void Civbuilder::disableTechs(int civIndex, const vector<int> &techs) {
 
 void Civbuilder::assignCivBonuses() {
     for (int i = 0; i < this->config["civ_bonus"].size(); i++) {
+        int bonusDamageCopies = 0;
+        bool hasDoubledMelee = false;
         bool hasSettlements = false;
         bool hasPastures = false;
         bool hasEarlyEcoTechs = false;
@@ -6934,6 +7189,11 @@ void Civbuilder::assignCivBonuses() {
                 civBonusCopies = this->config["civ_bonus"][i][j][1].asInt();
             }
             ai["civs"][i]["bn"].append(civBonusIndex);
+            if (civBonusIndex == CIV_BONUS_327_BLACKSMITH_UPGRADES_AFFECT_BONUS_DAMAGE) {
+                bonusDamageCopies = civBonusCopies;
+            } else if (civBonusIndex == CIV_BONUS_358_MELEE_ATTACK_UPGRADE_EFFECTS_ARE_DOUBLED) {
+                hasDoubledMelee = true;
+            }
 
             // Actually give the techs associated with that bonus
             for (int k = 0; k < this->civBonuses[civBonusIndex].size(); k++) {
@@ -7033,12 +7293,15 @@ void Civbuilder::assignCivBonuses() {
                 case CIV_BONUS_356_PASTURES_REPLACE_FARMS_AND_MILL_UPGRADES: {
                     hasPastures = true;
                     this->disableTechs(i, {TECH_FARMS_MAKE_AVAIL, TECH_HORSE_COLLAR, TECH_HEAVY_PLOW, TECH_CROP_ROTATION});
-                    for (int tech : {TECH_DOMESTICATION, TECH_PASTORALISM, TECH_TRANSHUMANCE}) {
-                        allocateTech(this->df, tech, getCivID(i));
+                    for (const auto &[index, tech] : map<int, int>{{DOMESTICATION_INDEX, TECH_DOMESTICATION}, {PASTORALISM_INDEX, TECH_PASTORALISM}, {TRANSHUMANCE_INDEX, TECH_TRANSHUMANCE}}) {
+                        const int allocatedTech = allocateTech(this->df, tech, getCivID(i));
+                        if ((int)this->config["techtree"][i].size() > index && this->config["techtree"][i][index] == 0) {
+                            this->disableTechs(i, {allocatedTech});
+                        }
                     }
                     break;
                 }
-                case CIV_BONUS_105_ECONOMIC_UPGRADES_COST_33_FOOD_AND_AVAILABLE: {
+                case CIV_BONUS_105_ECONOMIC_UPGRADES_COST_40_FOOD_AND_AVAILABLE: {
                     hasEarlyEcoTechs = true;
                     break;
                 }
@@ -7124,6 +7387,12 @@ void Civbuilder::assignCivBonuses() {
                 }
             }
         }
+        // These techs require the ones of bonus 358, and allocating them would hand those out too
+        if (bonusDamageCopies > 0 && hasDoubledMelee) {
+            for (int techID : this->doubledMeleeBonusDamage) {
+                this->multipliedEffects.push_back({allocateTech(this->df, techID, getCivID(i)), bonusDamageCopies});
+            }
+        }
 
         // Some of these bonuses only fit together once it's known which of them the civ has
         Civ &civ = this->df->Civs[getCivID(i)];
@@ -7207,6 +7476,14 @@ void Civbuilder::assignTeamBonuses() {
                 }
                 case 68: {
                     tbEffect.Name += ", Elite costs -20%.";
+                    break;
+                }
+                case 86:
+                case 87:
+                case 88: {
+                    for (int l = 0; l < teamBonusCopies; l++) {
+                        tbEffect.Name += fasterTeamTechs.at(teamBonusIndex).first + ";";
+                    }
                     break;
                 }
             }

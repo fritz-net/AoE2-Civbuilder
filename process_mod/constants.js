@@ -1,15 +1,15 @@
 const numBonuses = [
-	395, //Civ bonuses
+	403, //Civ bonuses
 	97, //Unique units
-	68, //Castle techs
-	65, //Imp techs
-	87, //Team bonuses
+	69, //Castle techs
+	68, //Imp techs
+	91, //Team bonuses
 ];
 
 const numCivs = 56;
 const numLanguages = 43; // folders in public/vanillaFiles/voiceFiles
 
-const numBasicTechs = 179;
+const numBasicTechs = 186;
 
 const numCastles = 56;
 
@@ -338,6 +338,9 @@ const indexDictionary = [
 		2703: 176,
 		2704: 177,
 		2633: 178,
+		2626: 179,
+		2627: 180,
+		2628: 181,
 	},
 	{
 		12: 137,
@@ -437,6 +440,10 @@ const indexDictionary = [
 		875: 155,
 		46: 161,
 		1452: 175,
+		35: 182,
+		1014: 183,
+		1013: 184,
+		1012: 185,
 	},
 ];
 

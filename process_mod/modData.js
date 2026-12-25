@@ -2,6 +2,7 @@ const { numBasicTechs, indexDictionary } = require("./constants.js");
 const { normalizeDescription } = require("./civDataUtils.js");
 const { loadVanillaPresets } = require("./vanillaGameFiles.js");
 const { BONUS_INDEX } = require("../src/shared/bonusConstants.js");
+const { upgradeTree } = require("../src/shared/civTree.js");
 const { sanitizeButtonLayout } = require("../src/shared/buttonLayout.js");
 
 module.exports = {
@@ -116,10 +117,11 @@ function createModData(civs, modifiers) {
 		}
 
 		//Tech Tree
-		if (civs[i]["tree"] && Array.isArray(civs[i]["tree"])) {
-			for (var j = 0; j < civs[i]["tree"].length; j++) {
-				for (var k = 0; k < civs[i]["tree"][j].length; k++) {
-					player_techtree[indexDictionary[j][civs[i]["tree"][j][k].toString()]] = 1;
+		const civTree = upgradeTree(civs[i]["tree"], civs[i]["bonuses"]?.[BONUS_INDEX.CIV]);
+		if (civTree && Array.isArray(civTree)) {
+			for (var j = 0; j < civTree.length; j++) {
+				for (var k = 0; k < civTree[j].length; k++) {
+					player_techtree[indexDictionary[j][civTree[j][k].toString()]] = 1;
 				}
 			}
 		}

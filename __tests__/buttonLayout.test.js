@@ -6,6 +6,8 @@ const {
   numBasicTechs,
   indexDictionary,
 } = require("../process_mod/constants.js");
+const { CHOOSABLE_BUTTONS } = require("../src/shared/buttonLayout.js");
+const { placeButtons } = require("../src/shared/buttonPlacement.js");
 
 const root = path.join(__dirname, "..");
 const build = path.join(root, "modding", "build");
@@ -19,6 +21,7 @@ const SIEGE_WORKSHOP = 49;
 const STABLE = 101;
 const CASTLE = 82;
 const KNIGHT = 38;
+const HULK = 2626;
 const HEI_GUANG = 1944;
 const EAGLE = 751;
 const FIRE_LANCER = 1901;
@@ -42,7 +45,7 @@ function config(civs) {
     description: each(() => ""),
     techtree: each(({ tree, uu = 1 }) => [uu, ...tree.slice(1)]),
     castletech: each(({ castletech = 0 }) => [castletech]),
-    imptech: each(() => [0]),
+    imptech: each(({ imptech = 0 }) => [imptech]),
     civ_bonus: each(({ bonuses = [] }) => bonuses.map((id) => [id, 1])),
     team_bonus: each(() => [0]),
     architecture: each(() => 1),
@@ -203,6 +206,96 @@ describe("Button layout", () => {
     expect(unit(twice, BARRACKS, FIRE_LANCER).button).toBe(4);
   });
 
+  test("places everything the same way in the builder as in the mod", () => {
+    let seed = 7;
+    const random = (max) => {
+      seed = (seed * 16807) % 2147483647;
+      return seed % max;
+    };
+    const pick = (list) => list[random(list.length)];
+    const civs = Array.from({ length: 40 }, (_, i) => ({
+      tree: i % 4 === 0 ? FULL_TREE : FULL_TREE.map(() => (random(4) ? 1 : 0)),
+      bonuses: Array.from({ length: i % 8 }, () => random(380)),
+      uu: random(80),
+    }));
+    const automatic = layout(...civs);
+    automatic.forEach((civ) =>
+      civ.forEach((building) =>
+        expect(placeButtons(building, []).items).toEqual(building.items),
+      ),
+    );
+
+    const choices = automatic.map((civ) =>
+      civ.flatMap((building) =>
+        Array.from({ length: random(5) }, () => {
+          const { type, key } = pick(building.items);
+          return {
+            building: building.id,
+            [type]: key,
+            button: pick(CHOOSABLE_BUTTONS),
+          };
+        }).filter((entry) => (entry.unit ?? entry.tech) !== undefined),
+      ),
+    );
+    const chosen = layout(
+      ...civs.map((civ, i) => ({ ...civ, buttons: choices[i] })),
+    );
+    // The hotkeys are set by the mod only
+    const placed = ({ items }) =>
+      items.map(({ button, pinned }) => ({ button, pinned }));
+    let moved = 0;
+    chosen.forEach((civ, i) =>
+      civ.forEach((building, j) => {
+        expect(placed(placeButtons(automatic[i][j], choices[i]))).toEqual(
+          placed(building),
+        );
+        moved += building.items.filter(
+          ({ button }, k) => button !== automatic[i][j].items[k].button,
+        ).length;
+      }),
+    );
+    expect(moved).toBeGreaterThan(500);
+  });
+
+  test("lists the units that replace a unit on its button", () => {
+    const [civ, withoutElite] = layout(
+      { tree: FULL_TREE },
+      { tree: treeWith(KNIGHT, FIRE_LANCER) },
+    );
+    const upgrades = (item) => item.upgrades.map(({ id }) => id);
+    const research = (building, line) =>
+      items(civ, building).filter(
+        (item) => item.type === "tech" && item.line === line,
+      );
+    const MILITIA_LINE = [75, 77, 473, 567];
+    expect(upgrades(unit(civ, BARRACKS, 74))).toEqual(MILITIA_LINE);
+    const militia = items(civ, BARRACKS).findIndex(({ id }) => id === 74);
+    expect(research(BARRACKS, militia).map(upgrades)).toEqual([MILITIA_LINE]);
+
+    // Moved together with its upgrade
+    expect(upgrades(unit(civ, BARRACKS, FIRE_LANCER))).toEqual([1903]);
+    expect(unit(withoutElite, STABLE, KNIGHT).upgrades).toEqual([]);
+  });
+
+  test("moves upgraded units along with the first unit of the line", () => {
+    const ELITE_FIRE_LANCER = 1903;
+    run([{ tree: FULL_TREE, buttons: [{ building: BARRACKS, unit: FIRE_LANCER, button: 22 }] }]);
+    const info = path.join(dir, "line.json");
+    execFileSync(extractDatInfo, [path.join(dir, "out.dat"), info, "", 1], {
+      stdio: "ignore",
+    });
+    const { units } = JSON.parse(fs.readFileSync(info, "utf8"));
+    const location = (unitID) =>
+      units
+        .find(({ id }) => id === unitID)
+        .train_locations.find(({ unit_id }) => unit_id === BARRACKS);
+    expect(location(FIRE_LANCER)).toMatchObject({ button_id: 22 });
+    expect(location(ELITE_FIRE_LANCER)).toMatchObject({
+      button_id: 22,
+      hotkey_id: location(FIRE_LANCER).hotkey_id,
+    });
+  });
+
   test("ignores broken entries", () => {
     const [civ] = layout({
       tree: treeWith(KNIGHT),
@@ -282,11 +375,55 @@ describe("Button layout", () => {
     );
   });
 
+  test("hides common units that are switched off", () => {
+    const LINES = {
+      GALLEY: [539, 21, 442],
+      FIRE_GALLEY: [1103, 529, 532],
+      HULK: [2626, 2627, 2628],
+      DEMOLITION_RAFT: [1104, 527, 528],
+      CANNON_GALLEON: [420, 691],
+    };
+    // One civ without any of the ships, one for each line that has only its first ship, and one with everything
+    run([
+      { tree: treeWith(KNIGHT) },
+      ...Object.values(LINES).map(([first]) => ({
+        tree: treeWith(KNIGHT, first),
+      })),
+      { tree: FULL_TREE },
+    ]);
+    const linesIn = (civ) => {
+      const ids = trainedIn(civ, DOCK);
+      return Object.keys(LINES).filter((line) =>
+        LINES[line].some((id) => ids.includes(id)),
+      );
+    };
+    expect(linesIn(1)).toEqual([]);
+    // Not all of the replaced civs have the Cannon Galleon, then the game doesn't show it either
+    Object.keys(LINES).forEach((line, i) =>
+      expect(
+        linesIn(i + 2).filter(
+          (other) => other === line || other !== "CANNON_GALLEON",
+        ),
+      ).toEqual([line]),
+    );
+    expect(linesIn(7)).toEqual(Object.keys(LINES));
+    expect(trainedIn(1, STABLE)).toContain(KNIGHT);
+  });
+
   test("keeps units that an ally can bring", () => {
     // Italians, their Condottiero comes from a team bonus
     const CONDOTTIERO = 882;
     run(new Array(19).fill({ tree: treeWith(KNIGHT) }));
     expect(trainedIn(19, BARRACKS)).toContain(CONDOTTIERO);
+  });
+
+  test("keeps the unit that Flemish Revolution enables", () => {
+    const [BURGUNDIANS, FLEMISH_REVOLUTION, FLEMISH_MILITIA] = [36, 4, 1699];
+    const civs = new Array(BURGUNDIANS).fill({ tree: treeWith(KNIGHT) });
+    run(civs);
+    expect(trainedIn(BURGUNDIANS, BARRACKS)).not.toContain(FLEMISH_MILITIA);
+    run(civs.with(-1, { tree: treeWith(KNIGHT), imptech: FLEMISH_REVOLUTION }));
+    expect(trainedIn(BURGUNDIANS, BARRACKS)).toContain(FLEMISH_MILITIA);
   });
 
   test("only uses hotkeys whose key is certain", () => {
@@ -309,7 +446,7 @@ describe("Button layout", () => {
   test("gives a rearranged Dock one hotkey per button", () => {
     const [changed, unchanged] = layout(
       { tree: FULL_TREE, bonuses: [50, 51, 69] },
-      { tree: treeWith(KNIGHT) },
+      { tree: treeWith(KNIGHT, HULK) },
     );
     const dock = items(changed, DOCK);
     const page = (from, to) =>

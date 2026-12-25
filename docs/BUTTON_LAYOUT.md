@@ -29,11 +29,15 @@ All units of an upgrade line stay on one button, otherwise the unit is gone afte
 - Units belong to a civ in the dat, so they are changed there.
 - Techs are shared by all civs. They are moved for one civ with effect commands (type 8, attribute 5 for the button and 11 for the hotkey), the same way the game does it for the Mapuche.
 - The game's own "[FTT] Move ..." techs are disabled for created civs, because they would move units again.
-- The game shows units that only the replaced civ has as dark buttons, for example the Teutonic Knight in the Teutons' slot or the Fire Lancer in the Chinese one. Unique and regional units and special buildings are taken out for that civ, unless it can train them, has another unit of the line, or an ally can bring them.
+- The game shows units that the replaced civ has and the created one doesn't as dark buttons, for example the Teutonic Knight in the Teutons' slot, the Fire Lancer in the Chinese one, or the Hulk if it is switched off. These units and special buildings are taken out for that civ, unless it can train them, has another unit of the line, or an ally can bring them.
 
 ## Choosing buttons
 
-The Buttons step of the builder saves the choices as `button_layout` in the civ's JSON file. It asks `POST /button-layout` for the preview, which runs the same code as the mod. Drafts have no such step and use the automatic layout. `/create` refuses a civ with two entries for one button.
+The Buttons step of the builder saves the choices as `button_layout` in the civ's JSON file. It asks `POST /button-layout` once for the content of the buildings, which runs the same code as the mod and takes seconds. After that `src/shared/buttonPlacement.js` places the items in the browser, so that a change shows right away. It has the same rules as `ButtonLayout::place`, so change both together. `__tests__/buttonLayout.test.js` compares them.
+
+A unit shows the later units of its line as small pictures, because they stay on its button. Techs that upgrade a unit are marked as upgrades.
+
+Drafts have no such step and use the automatic layout. `/create` refuses a civ with two entries for one button.
 
 In the fifth column buttons can't be chosen.
 

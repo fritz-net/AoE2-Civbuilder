@@ -153,6 +153,7 @@ export const TOWN_CENTER_2 = 621
 export const PALISADE_GATE = 792
 export const PASTURE = 1889
 export const SETTLEMENT = 2556
+export const CITY_WALL = 370
 
 // Unit IDs
 export const ARCHER = 4
@@ -233,6 +234,10 @@ export const CHAMPI_SCOUT = 2550
 export const CHAMPI_RUNNER = 2588
 export const CHAMPI_WARRIOR = 2552
 export const ELITE_CHAMPI_WARRIOR = 2554
+export const HULK = 2626
+export const WAR_HULK = 2627
+export const CARRACK = 2628
+export const CANOE = 778
 export const CATAPULT_GALLEON = 2633
 export const MOUNTED_CROSSBOWMAN = 2700
 export const HEAVY_MOUNTED_CROSSBOWMAN = 2701
@@ -260,11 +265,22 @@ export const XIANBEI_RAIDER = 1952
 export const WAR_CHARIOT = 1962
 export const ELITE_WAR_CHARIOT = 1964
 export const JIAN_SWORDSMAN = 1974
+export const FLEMISH_MILITIA = 1699
 export const BOLAS_RIDER = 2569
 export const ELITE_BOLAS_RIDER = 2571
 export const IBIRAPEMA_WARRIOR = 2582
 export const ELITE_IBIRAPEMA_WARRIOR = 2584
 export const TEMPLE_GUARD = 2586
+export const FLAMING_CAMEL = 1263
+export const DRAGON_SHIP = 1302
+export const GENITOUR = 1010
+export const ELITE_GENITOUR = 1012
+export const CONDOTTIERO = 882
+export const IMPERIAL_SKIRMISHER = 1155
+// Units that create-data-mod adds on fixed IDs
+export const IMPERIAL_SCORPION = 1179
+export const ROYAL_BATTLE_ELEPHANT = 1180
+export const ROYAL_LANCER = 1181
 export const ELITE_TEMPLE_GUARD = 2587
 // Note: No Elite Jian Swordsman exists in game
 
@@ -297,9 +313,12 @@ export const CARAVEL = 1004
 export const ELITE_CARAVEL = 1006
 export const KREPOST = 1251
 export const DONJON = 1665
+export const CARAVANSERAI = 1754
+export const MULE_CART = 1808
 export const GOLD_MINING = 55
 export const KEEP_TECH = 63
 export const BOMBARD_TOWER_TECH = 64
+export const HEAVY_WARSHIPS = 35
 export const GILLNETS = 65
 export const FORGING = 67
 export const IRON_CASTING = 68

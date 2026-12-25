@@ -27,6 +27,15 @@ EffectCommand createEC(int type, int A, int B, int C, float D) {
     return effect_command;
 }
 
+void addMissingEC(vector<EffectCommand> &commands, const EffectCommand &command) {
+    for (const EffectCommand &ec : commands) {
+        if (ec.Type == command.Type && ec.A == command.A && ec.B == command.B && ec.C == command.C && ec.D == command.D) {
+            return;
+        }
+    }
+    commands.push_back(command);
+}
+
 // Helper function to safely extract integer from JSON value that could be array or scalar
 int getJsonInt(const Json::Value& value, int index) {
     // Handle negative index
@@ -98,6 +107,18 @@ void addRequiredTech(Tech &tech, int requiredTechID) {
 
 void recalculateTechDiscounts(DatFile *df) {
     for (Effect &effect : df->Effects) {
+        if (effect.Name.rfind("Team Bonus, ", 0) == 0) {
+            // The name contains the marker once for each copy of the bonus
+            for (const auto &[bonusID, techs] : fasterTeamTechs) {
+                for (size_t found = effect.Name.find(techs.first + ";"); found != string::npos; found = effect.Name.find(techs.first + ";", found + 1)) {
+                    for (int i = 0; i < df->Techs.size(); i++) {
+                        if (getResearchLocation(df->Techs[i]) == techs.second && df->Techs[i].ResearchLocations[0].QueueTime > 0) {
+                            effect.EffectCommands.push_back(createEC(103, i, -1, 2, 0.666667));
+                        }
+                    }
+                }
+            }
+        }
         if (effect.Name.find("Elite costs -20%") != string::npos) {
             // Check for duplicated elite techs
             for (int i = 0; i < df->Techs.size(); i++) {
@@ -115,11 +136,11 @@ void recalculateTechDiscounts(DatFile *df) {
         } else if (effect.Name == "C-Bonus, Imperial cost -33%") {
             effect.EffectCommands.clear();
             effect.EffectCommands.push_back(createEC(8, 103, 17, -1, 0.66667));
-        } else if (effect.Name == "C-Bonus, Dock and university techs cost -33%") {
+        } else if (effect.Name == "C-Bonus, Dock and university techs cost -25%") {
             effect.EffectCommands.clear();
             for (int i = 0; i < df->Techs.size(); i++) {
                 if ((getResearchLocation(df->Techs[i]) == 45) || (getResearchLocation(df->Techs[i]) == 209)) {
-                    effect.EffectCommands.push_back(createEC(8, i, 17, -1, 0.66667));
+                    effect.EffectCommands.push_back(createEC(8, i, 17, -1, 0.75));
                 }
             }
         } else if (effect.Name == "C-Bonus, -50% food blacksmith+siege techs") {
@@ -136,12 +157,26 @@ void recalculateTechDiscounts(DatFile *df) {
                     effect.EffectCommands.push_back(createEC(8, i, 17, -1, 0.5));
                 }
             }
-        } else if (effect.Name == "C-Bonus, Eco upgrades cost -33% food") {
+        } else if (effect.Name == "C-Bonus, Eco upgrades cost -40% food") {
             effect.EffectCommands.clear();
             for (int i = 0; i < df->Techs.size(); i++) {
                 if ((getResearchLocation(df->Techs[i]) == 562) || (getResearchLocation(df->Techs[i]) == 68) || (getResearchLocation(df->Techs[i]) == 584) ||
-                    (getResearchLocation(df->Techs[i]) == 84) || (i == 65)) {
-                    effect.EffectCommands.push_back(createEC(8, i, 13, -1, 0.66667));
+                    (getResearchLocation(df->Techs[i]) == 84) || (i == 65) || (i == 213) || (i == 249)) {
+                    effect.EffectCommands.push_back(createEC(8, i, 13, -1, 0.6));
+                }
+            }
+        } else if (effect.Name == "C-Bonus, Barracks + Range tech discount") {
+            effect.EffectCommands.clear();
+            for (int i = 0; i < df->Techs.size(); i++) {
+                if ((getResearchLocation(df->Techs[i]) == 12) || (getResearchLocation(df->Techs[i]) == 87)) {
+                    effect.EffectCommands.push_back(createEC(101, i, 0, 2, 0.5));
+                }
+            }
+        } else if (effect.Name == "C-Bonus, Barracks & Siege Workshop upgrades no gold") {
+            effect.EffectCommands.clear();
+            for (int i = 0; i < df->Techs.size(); i++) {
+                if ((getResearchLocation(df->Techs[i]) == 12) || (getResearchLocation(df->Techs[i]) == 49)) {
+                    effect.EffectCommands.push_back(createEC(101, i, 3, 2, 0.34));
                 }
             }
         } else if (effect.Name == "C-Bonus, Feudal cost -25%") {

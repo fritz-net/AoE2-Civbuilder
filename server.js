@@ -20,6 +20,7 @@ const { normalizeDescription } = require("./process_mod/civDataUtils.js");
 const { extractBonusId, createModData, addVanillaCivs } = require("./process_mod/modData.js");
 const commonJs = require("./public/js/common.js");
 const { integrateNuxt } = require("./nuxt-integration.js");
+const { upgradeTree } = require("./src/shared/civTree.js");
 const { sanitizeButtonLayout, findSharedButton } = require("./src/shared/buttonLayout.js");
 const { previewButtonLayout } = require("./process_mod/buttonLayoutPreview.ts");
 const { generateModFilename, generateModFilenameNoExt } = require("./process_mod/modFilename.js");
@@ -68,6 +69,18 @@ try {
 } catch (error) {
 	console.error(`Can't write to ${modsDir}, change its owner to the user of the server (uid ${process.getuid?.()}):`, error.message);
 	process.exit(1);
+}
+
+// Finished mods are only needed for the download
+const modRetentionHours = modFiles.parseRetentionHours(process.env.MOD_RETENTION_HOURS);
+if (modRetentionHours > 0) {
+	const deleteOldMods = () =>
+		modFiles
+			.deleteOldMods(modRetentionHours)
+			.then((deleted) => deleted.length && console.log(`Deleted ${deleted.length} mod(s) older than ${modRetentionHours} hours`))
+			.catch((error) => console.error("Could not delete old mods:", error));
+	deleteOldMods();
+	setInterval(deleteOldMods, 10 * 60 * 1000).unref();
 }
 
 app.set("view engine", "pug");
@@ -1036,7 +1049,12 @@ router.post("/download", (req, res) => {
 		return res.status(404).json({ error: "Draft does not exist" });
 	}
 	const filename = draft.modFilename ? draft.modFilename : req.body.draftID;
-	res.download(__dirname + "/modding/requested_mods/" + filename + ".zip");
+	const file = path.join(modsDir, `${filename}.zip`);
+	if (draft.modFilename && !fs.existsSync(file)) {
+		const reason = modRetentionHours > 0 ? ` Finished mods are kept for ${modRetentionHours} hours.` : "";
+		return res.status(410).render(__dirname + "/public/pug/error", { error: `This mod was deleted from the server.${reason}` });
+	}
+	res.download(file);
 });
 
 // Helper function to update timer_remaining based on elapsed time
@@ -1305,9 +1323,10 @@ async function createDraftMod(draft) {
 		}
 		mod_data.imptech.push(imptechs);
 		//Tech Tree
-		for (var j = 0; j < draft["players"][i]["tree"].length; j++) {
-			for (var k = 0; k < draft["players"][i]["tree"][j].length; k++) {
-				player_techtree[indexDictionary[j][draft["players"][i]["tree"][j][k].toString()]] = 1;
+		const tree = upgradeTree(draft["players"][i]["tree"], draft["players"][i]["bonuses"]?.[0]);
+		for (var j = 0; j < tree.length; j++) {
+			for (var k = 0; k < tree[j].length; k++) {
+				player_techtree[indexDictionary[j][tree[j][k].toString()]] = 1;
 			}
 		}
 		mod_data.techtree.push(player_techtree);

@@ -4,6 +4,7 @@
  */
 import type { CivConfig } from './useCivData'
 import { CHOOSABLE_BUTTONS, isSameButtonItem } from '~/../../shared/buttonLayout'
+import { placeButtons } from '~/../../shared/buttonPlacement'
 
 /** A button the player has chosen for a unit or a tech */
 export interface ButtonLayoutEntry {
@@ -11,6 +12,12 @@ export interface ButtonLayoutEntry {
   unit?: number | 'unique'
   tech?: number
   button: number
+}
+
+/** A unit that takes the place of an earlier one in its line */
+export interface ButtonUpgrade {
+  id: number
+  name: string
 }
 
 export interface ButtonItem {
@@ -25,7 +32,13 @@ export interface ButtonItem {
   pinned: boolean
   /** The unique unit of the civ, or its copy in another building */
   unique: boolean
-  upgrades_to?: number
+  /** Units: what they turn into on the same button. Techs: the units they upgrade to, one after the other. */
+  upgrades: ButtonUpgrade[]
+  /** Techs: index of the unit they upgrade, -1 for other research */
+  line: number
+  /** All IDs that an entry can have for this item, and the lowest one in the mod */
+  keys: number[]
+  order: number
 }
 
 export interface ButtonBuilding {
@@ -34,6 +47,8 @@ export interface ButtonBuilding {
   items: ButtonItem[]
   /** Indexes of units that share a button in the game's data */
   conflicts: number[][]
+  /** Buttons that are kept free for units of an ally */
+  reserved: number[]
 }
 
 export const PAGE_ARROW = 15
@@ -50,19 +65,30 @@ export function canChoose(button: number): boolean {
   return CHOOSABLE_BUTTONS.includes(button)
 }
 
-/** Asks the server, so that the preview has the same rules as the mod */
-export async function fetchButtonLayout(civ: CivConfig, signal?: AbortSignal): Promise<ButtonBuilding[]> {
+/** Everything of a civ that changes what is in its buildings. The flag is not needed and can be large. */
+export function layoutRequest(civ: CivConfig): string {
+  return JSON.stringify({ civ: { ...civ, customFlagData: '', button_layout: [] } })
+}
+
+/**
+ * Asks the server what is in the buildings, without the buttons the player has chosen.
+ * This takes seconds, so it is only done when the civ has changed. placeLayout does the rest.
+ */
+export async function fetchButtonLayout(body: string, signal?: AbortSignal): Promise<ButtonBuilding[]> {
   const response = await fetch('/button-layout', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    // The flag is not needed and can be large
-    body: JSON.stringify({ civ: { ...civ, customFlagData: '' } }),
+    body,
     signal
   })
   if (!response.ok) {
     throw new Error(`Button layout failed: ${response.statusText}`)
   }
   return response.json()
+}
+
+export function placeLayout(buildings: ButtonBuilding[], layout: ButtonLayoutEntry[]): ButtonBuilding[] {
+  return buildings.map((building) => placeButtons(building, layout) as ButtonBuilding)
 }
 
 function toEntry(building: ButtonBuilding, item: ButtonItem, button: number): ButtonLayoutEntry {

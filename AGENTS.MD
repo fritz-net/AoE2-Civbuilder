@@ -148,6 +148,14 @@ branch name should start with "agent/123-description-of-task" where 123 is the c
 - create commits after each step/task
 - commit msg should follow conventional commit style
 
+## Release descriptions
+- `public/release-notes.md` has a title and a description for each version, `/v2/updates` shows them above the list from `CHANGELOG.md`
+- do NOT write descriptions into `CHANGELOG.md`, release-please regenerates the entry of the next version on every merge
+- if a PR changes something players notice, update the entry of the next version (see the open release PR). It is only shown once that version is released
+- if the release PR gets another version number, rename the entry
+- write for players: what they can do now or what works again. No Docker, CI, server or code details
+- if nothing changes for players, use the title "Technical release" and say so in one sentence
+
 ## Ending a Task/Conversation/Session
 - at the end scan similar files and evaluate if there is similar/duplicated code;
   - refactor those BUT only if it is safe and minimal
